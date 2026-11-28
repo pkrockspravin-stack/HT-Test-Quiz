@@ -109,13 +109,50 @@ async function changeMyPw(form){
 const ytId=u=>{const m=String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/);return m&&m[1]};
 const okUrl=u=>/^https?:\/\/\S+$/i.test(String(u||'').trim());
 const linkify=t=>esc(t).replace(/https?:\/\/[^\s<]+/g,m=>`<a href="${m}" target="_blank" rel="noopener noreferrer">${m}</a>`);
+const FB=String(window.CLOUD_DB_URL||'').trim().replace(/\/+$/,'');
+const MAXFILE=15*1024*1024,CH=900000;
+const fileKind=n=>{const e=(String(n).split('.').pop()||'').toLowerCase();return e==='pdf'?'PDF':/^docx?$/.test(e)?'Word':/^pptx?$/.test(e)?'PowerPoint':/^(xlsx?|csv)$/.test(e)?'Excel':/^(png|jpe?g|gif|webp)$/.test(e)?'Image':'File'};
+const fmtSize=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+const typeLabel=t=>t.type==='file'?fileKind(t.fileName):t.type==='link'?(ytId(t.content)?'Video':'Link'):'Notes';
+async function fb(path,opt){const r=await fetch(FB+path+'.json',opt);if(!r.ok)throw new Error('HTTP '+r.status);return r}
+const toB64=file=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(r.error);r.readAsDataURL(file)});
+async function uploadFile(file,onProg){
+ const fid=id(),b64=await toB64(file),n=Math.ceil(b64.length/CH);
+ try{for(let i=0;i<n;i++){let ok=false,err;for(let t=0;t<3&&!ok;t++){try{await fb('/files/'+fid+'/c'+i,{method:'PUT',body:JSON.stringify(b64.slice(i*CH,(i+1)*CH))});ok=true}catch(e){err=e}}if(!ok)throw err;onProg(Math.round((i+1)/n*100))}
+  await fb('/files/'+fid+'/n',{method:'PUT',body:JSON.stringify(n)})}
+ catch(e){fb('/files/'+fid,{method:'DELETE'}).catch(()=>{});throw e}
+ return fid}
+const fileCache=new Map();
+async function getFileBlob(t){
+ if(fileCache.has(t.fileId))return fileCache.get(t.fileId);
+ const o=await (await fb('/files/'+t.fileId)).json();if(!o||!o.n)throw new Error('File not found');
+ let b64='';for(let i=0;i<o.n;i++)b64+=o['c'+i]||'';
+ const blob=await (await fetch('data:'+(t.mime||'application/octet-stream')+';base64,'+b64)).blob();
+ fileCache.set(t.fileId,blob);return blob}
+function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+let pdfLoading;
+function loadPdfJs(){if(window.pdfjsLib)return Promise.resolve();return pdfLoading||(pdfLoading=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';res()};s.onerror=()=>{pdfLoading=null;rej(new Error('pdfjs'))};document.head.appendChild(s)}))}
+async function showPdf(box,blob){
+ await loadPdfJs();const pdf=await pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise;
+ const holder=document.createElement('div'),more=document.createElement('button');more.className='btn light';more.textContent='Show more pages';box.append(holder,more);let next=1;
+ async function draw(n){more.disabled=true;for(let i=0;i<n&&next<=pdf.numPages;i++,next++){const pg=await pdf.getPage(next),w=holder.clientWidth||360,sc=w/pg.getViewport({scale:1}).width,vp=pg.getViewport({scale:sc*Math.min(2,window.devicePixelRatio||1)}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;cv.style.cssText='width:100%;border:1px solid var(--line);border-radius:6px;margin:8px 0;background:#fff';holder.appendChild(cv);await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise}
+  more.disabled=false;more.classList.toggle('hidden',next>pdf.numPages)}
+ more.onclick=()=>draw(10);await draw(5)}
 function renderTrainingView(){
  view='participant';header();if(!activeUser)return renderLogin();
  const items=db.training.filter(t=>t.published!==false).sort((a,b)=>(a.subject||'').localeCompare(b.subject||'')||(a.created||0)-(b.created||0));
  const groups={};items.forEach(t=>(groups[t.subject||'General']||=[]).push(t));
- app.innerHTML=nav('participant')+`<section class="card"><h1>Training material</h1><p class="muted">Study material shared by your administrator. Available only to signed-in employees.</p><div id="trList">${items.length?Object.keys(groups).map(g=>`<h3 style="margin-top:20px">${esc(g)}</h3>`+groups[g].map(t=>`<article class="quiz"><div class="row"><div><b>${esc(t.title)}</b> <span class="pill">${t.type==='link'?(ytId(t.content)?'Video':'Link'):'Notes'}</span></div><div><button class="btn light" data-open="${t.id}">Open</button></div></div><div id="tr-${t.id}"></div></article>`).join('')).join(''):'<p class="muted">No training material has been added yet.</p>'}</div></section>`;
+ app.innerHTML=nav('participant')+`<section class="card"><h1>Training material</h1><p class="muted">Study material shared by your administrator. Available only to signed-in employees.</p><div id="trList">${items.length?Object.keys(groups).map(g=>`<h3 style="margin-top:20px">${esc(g)}</h3>`+groups[g].map(t=>`<article class="quiz"><div class="row"><div><b>${esc(t.title)}</b> <span class="pill">${typeLabel(t)}</span></div><div><button class="btn light" data-open="${t.id}">Open</button></div></div><div id="tr-${t.id}"></div></article>`).join('')).join(''):'<p class="muted">No training material has been added yet.</p>'}</div></section>`;
  setNav('participant');
- document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const t=db.training.find(x=>x.id===b.dataset.open),box=document.getElementById('tr-'+t.id);if(box.innerHTML){box.innerHTML='';b.textContent='Open';return}b.textContent='Close';
+ document.querySelectorAll('[data-open]').forEach(b=>b.onclick=async()=>{const t=db.training.find(x=>x.id===b.dataset.open),box=document.getElementById('tr-'+t.id);if(box.innerHTML){box.innerHTML='';b.textContent='Open';return}b.textContent='Close';
+  if(t.type==='file'){box.innerHTML='<p class="muted">Loading file…</p>';
+   try{const blob=await getFileBlob(t);if(b.textContent!=='Close')return;box.innerHTML=`<p class="small muted">${esc(t.fileName)} · ${fmtSize(t.fileSize)}</p><p><button class="btn" data-dl type="button">Download / open in phone app</button></p><div class="fview"></div>`;
+    box.querySelector('[data-dl]').onclick=()=>saveBlob(blob,t.fileName);
+    const k=fileKind(t.fileName),v=box.querySelector('.fview');
+    if(k==='PDF'){try{await showPdf(v,blob)}catch(e){v.innerHTML='<p class="small muted">Preview is not available right now. Use the Download button to open the file.</p>'}}
+    else if(k==='Image')v.innerHTML=`<img alt="" style="max-width:100%;border-radius:8px" src="${URL.createObjectURL(blob)}">`;
+    else v.innerHTML='<p class="small muted">Word, PowerPoint and Excel files open in the matching app on your phone after you tap Download.</p>'}
+   catch(e){box.innerHTML='<p class="err">Could not load the file. Check your internet connection and try again.</p>'}return}
   if(t.type==='link'){const y=ytId(t.content);box.innerHTML=(y?`<div style="position:relative;padding-top:56.25%;margin-top:12px"><iframe src="https://www.youtube.com/embed/${y}" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px" allowfullscreen loading="lazy"></iframe></div>`:'')+(okUrl(t.content)?`<p><a class="btn" style="display:inline-block;text-decoration:none;margin-top:10px" href="${esc(t.content.trim())}" target="_blank" rel="noopener noreferrer">${y?'Open on YouTube':'Open material'}</a></p>`:'<p class="err">Invalid link.</p>')}
   else box.innerHTML=`<div style="white-space:pre-wrap;margin-top:12px">${linkify(t.content)}</div>`})}
 
@@ -167,23 +204,39 @@ function renderTrainingAdmin(){
  const subjects=[...new Set(db.quizzes.map(q=>q.subject).concat(db.training.map(x=>x.subject)).filter(Boolean))].sort();
  app.innerHTML=nav('admin')+`<section class="card"><h1>Training content</h1><p class="muted">Add study material for employees. Only signed-in employees from the Employees list can view it.</p>
  <form id="trForm"><div class="row"><div><label>Title</label><input name="title" required maxlength="120" value="${esc(t?.title)}" placeholder="e.g. Furnace safety basics"></div><div><label>Subject / category</label><input name="subject" required maxlength="80" list="trSubjects" value="${esc(t?.subject)}" placeholder="e.g. Safety training"><datalist id="trSubjects">${subjects.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></div></div>
- <label>Type</label><select name="type" id="trType"><option value="text"${t?.type!=='link'?' selected':''}>Notes (typed text)</option><option value="link"${t?.type==='link'?' selected':''}>Web link, PDF, Google Drive or YouTube video</option></select>
- <label id="trLab">Content</label><textarea name="content" id="trContent" rows="6" required>${esc(t?.content)}</textarea>
+ <label>Type</label><select name="type" id="trType"><option value="file"${t?.type==='file'?' selected':''}>Upload a file (PDF, Word, PowerPoint, Excel, image)</option><option value="text"${t&&t.type==='text'?' selected':''}>Notes (typed text)</option><option value="link"${t?.type==='link'?' selected':''}>Web link, Google Drive or YouTube video</option></select>
+ <div id="trFileBox"><label>File (maximum 15 MB)</label><input type="file" id="trFile" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.csv,.txt,image/*">${FB?'':'<p class="small err">Online sync is not set up, so file upload is not available.</p>'}${t&&t.type==='file'?`<p class="small muted">Current file: ${esc(t.fileName)} (${fmtSize(t.fileSize)}). Choose a new file only if you want to replace it.</p>`:''}</div>
+ <div id="trTextBox"><label id="trLab">Content</label><textarea name="content" id="trContent" rows="6">${esc(t?.content)}</textarea></div>
  <label class="checkrow"><input type="checkbox" name="published"${t&&t.published===false?'':' checked'}> Visible to employees</label>
  <p><button class="btn">${t?'Save changes':'Add training content'}</button>${t?' <button type="button" class="btn gray" id="trCancel">Cancel</button>':''}</p></form><div id="msg" class="msg"></div></section>
- <section class="card"><h2>Added content <span class="pill">${db.training.length}</span></h2>${db.training.length?`<div class="scroll"><table><thead><tr><th>Title</th><th>Subject</th><th>Type</th><th>Status</th><th>Actions</th></tr></thead><tbody>${db.training.slice().sort((a,b)=>(a.subject||'').localeCompare(b.subject||'')||(a.created||0)-(b.created||0)).map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.subject)}</td><td>${x.type==='link'?(ytId(x.content)?'Video':'Link'):'Notes'}</td><td>${x.published===false?'<span class="pill err">Hidden</span>':'<span class="pill">Visible</span>'}</td><td style="white-space:nowrap"><button class="btn light" data-ta="edit" data-id="${x.id}">Edit</button> <button class="btn gray" data-ta="toggle" data-id="${x.id}">${x.published===false?'Show':'Hide'}</button> <button class="btn red" data-ta="del" data-id="${x.id}">Delete</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Nothing added yet.</p>'}</section>`;
+ <section class="card"><h2>Added content <span class="pill">${db.training.length}</span></h2>${db.training.length?`<div class="scroll"><table><thead><tr><th>Title</th><th>Subject</th><th>Type</th><th>Status</th><th>Actions</th></tr></thead><tbody>${db.training.slice().sort((a,b)=>(a.subject||'').localeCompare(b.subject||'')||(a.created||0)-(b.created||0)).map(x=>`<tr><td>${esc(x.title)}${x.type==='file'?`<br><span class="small muted">${esc(x.fileName)} · ${fmtSize(x.fileSize)}</span>`:''}</td><td>${esc(x.subject)}</td><td>${typeLabel(x)}</td><td>${x.published===false?'<span class="pill err">Hidden</span>':'<span class="pill">Visible</span>'}</td><td style="white-space:nowrap"><button class="btn light" data-ta="edit" data-id="${x.id}">Edit</button> <button class="btn gray" data-ta="toggle" data-id="${x.id}">${x.published===false?'Show':'Hide'}</button> <button class="btn red" data-ta="del" data-id="${x.id}">Delete</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Nothing added yet.</p>'}</section>`;
  setNav('admin');
- const sync=()=>{const l=$('#trType').value==='link';$('#trLab').textContent=l?'Web address (must start with https://)':'Content';$('#trContent').rows=l?2:6;$('#trContent').placeholder=l?'https://...':'Type or paste the training notes here'};$('#trType').onchange=sync;sync();
+ const sync=()=>{const v=$('#trType').value;$('#trFileBox').classList.toggle('hidden',v!=='file');$('#trTextBox').classList.toggle('hidden',v==='file');$('#trContent').required=v!=='file';const l=v==='link';$('#trLab').textContent=l?'Web address (must start with https://)':'Content';$('#trContent').rows=l?2:6;$('#trContent').placeholder=l?'https://...':'Type or paste the training notes here'};$('#trType').onchange=sync;sync();
  if($('#trCancel'))$('#trCancel').onclick=()=>{editTr=null;renderTrainingAdmin()};
  document.querySelectorAll('[data-ta]').forEach(b=>b.onclick=()=>{const x=db.training.find(y=>y.id===b.dataset.id),a=b.dataset.ta;if(!x)return;
   if(a==='edit'){editTr=x.id;renderTrainingAdmin();window.scrollTo(0,0)}
   if(a==='toggle'){x.published=x.published===false;save();renderTrainingAdmin()}
-  if(a==='del'&&confirm('Delete "'+x.title+'"?')){db.training=db.training.filter(y=>y.id!==x.id);save();renderTrainingAdmin()}})}
-function saveTraining(form){
- const f=new FormData(form),o={title:f.get('title').trim(),subject:f.get('subject').trim(),type:f.get('type'),content:f.get('content').trim(),published:!!f.get('published')};
- if(!o.title||!o.subject||!o.content)return;
- if(o.type==='link'&&!okUrl(o.content))return msg('Please enter a valid web address starting with http:// or https://','err');
- if(editTr){Object.assign(db.training.find(x=>x.id===editTr),o,{updated:Date.now()});editTr=null}else db.training.push({id:id(),...o,created:Date.now()});
+  if(a==='del'&&confirm('Delete "'+x.title+'"?')){if(x.fileId&&FB)fb('/files/'+x.fileId,{method:'DELETE'}).catch(()=>{});db.training=db.training.filter(y=>y.id!==x.id);save();renderTrainingAdmin()}})}
+async function saveTraining(form){
+ const f=new FormData(form),btn=form.querySelector('button.btn'),type=f.get('type'),cur=editTr?db.training.find(x=>x.id===editTr):null;
+ const o={title:f.get('title').trim(),subject:f.get('subject').trim(),type,content:type==='file'?'':f.get('content').trim(),published:!!f.get('published')};
+ if(!o.title||!o.subject)return;
+ if(type!=='file'&&!o.content)return;
+ if(type==='link'&&!okUrl(o.content))return msg('Please enter a valid web address starting with http:// or https://','err');
+ let oldFile=cur&&cur.type==='file'&&cur.fileId||null;
+ if(type==='file'){
+  const file=$('#trFile').files[0];
+  if(!file&&!(cur&&cur.type==='file'))return msg('Please choose a file to upload.','err');
+  if(file){
+   if(!FB)return msg('Online sync is not set up, so files cannot be uploaded.','err');
+   if(file.size>MAXFILE)return msg('This file is '+fmtSize(file.size)+'. The maximum is 15 MB. Compress the file or use a Google Drive link.','err');
+   btn.disabled=true;
+   try{const fid=await uploadFile(file,p=>msg('Uploading… '+p+'%'));Object.assign(o,{fileId:fid,fileName:file.name,fileSize:file.size,mime:file.type||'application/octet-stream'})}
+   catch(e){btn.disabled=false;return msg('Upload failed. Check your internet connection and try again.','err')}
+  }else{Object.assign(o,{fileId:cur.fileId,fileName:cur.fileName,fileSize:cur.fileSize,mime:cur.mime});oldFile=null}
+ }
+ if(cur){Object.assign(cur,o,{updated:Date.now()});if(type!=='file'){delete cur.fileId;delete cur.fileName;delete cur.fileSize;delete cur.mime}editTr=null}else db.training.push({id:id(),...o,created:Date.now()});
+ if(oldFile&&FB)fb('/files/'+oldFile,{method:'DELETE'}).catch(()=>{});
  save();renderTrainingAdmin();msg('Saved.','ok')}
 
 app.addEventListener('submit',e=>{const i=e.target.id;if(!['empForm','bulkForm','trForm','pwForm'].includes(i))return;e.preventDefault();
@@ -226,11 +279,11 @@ function build(cloud){
  return d}
 function cloudFlat(cloud){const o={};COLS.forEach(c=>{const m=cloud[c]||{};for(const id in m)o[c+'/'+id]=m[id]});
  const s=cloud.settings||{};for(const k in s)o['settings/'+k]=s[k];return o}
+async function fetchCore(){const ks=['users','quizzes','attempts','training','settings'];const rs=await Promise.all(ks.map(k=>fetch(BASE+'/'+k+'.json')));if(rs.some(r=>!r.ok))throw new Error('http');const js=await Promise.all(rs.map(r=>r.json()));const o={};ks.forEach((k,i)=>{if(js[i]!=null)o[k]=js[i]});return o}
 async function pull(){
  if(busy)return;
  if(booted&&Object.keys(diff()).length)return;
- try{const r=await fetch(BASE+'/.json');if(!r.ok)throw new Error(r.status);
-  const cloud=await r.json();
+ try{const cloud=await fetchCore();
   if(busy)return;
   if(booted&&Object.keys(diff()).length)return;
   const has=cloud&&(cloud.users||cloud.quizzes||cloud.attempts||cloud.training||cloud.settings);
