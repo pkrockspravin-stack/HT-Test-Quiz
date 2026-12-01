@@ -34,7 +34,113 @@
     catch (e) { }
 })();
 </script><link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-title" content="HT Training"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><style>
-:root{--blue:#005eb8;--ink:#202939;--muted:#667085;--line:#d0d5dd;--bg:#f4f6f9;--green:#067647;--red:#b42318;--surface:#fff;--line2:#e4e7ec;--line3:#eaecf0;--soft:#f8fafc;--soft2:#f9fafb;--tab:#eef2f6;--tabink:#344054;--tabact:#dbeafe;--tabactink:#1849a9;--lbtn:#eff6ff;--lbtnink:#1849a9;--pill:#f2f4f7;--shadow:#1018280a;--fs:15px}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.5 system-ui,Segoe UI,Arial,sans-serif}header{background:var(--surface);border-bottom:1px solid var(--line2);padding:14px max(calc((100vw - 1100px)/2),20px);display:flex;justify-content:space-between;align-items:center;gap:15px}header strong{font-size:18px}main{max-width:1100px;margin:28px auto;padding:0 18px}.card{background:var(--surface);border:1px solid var(--line2);border-radius:12px;padding:22px;margin:16px 0;box-shadow:0 2px 9px var(--shadow)}h1{font-size:26px;margin:0 0 5px}h2{font-size:19px;margin:0 0 15px}h3{font-size:16px;margin:0 0 10px}.muted{color:var(--muted)}.small{font-size:13px}label{display:block;font-weight:600;margin:12px 0 5px}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 11px;background:var(--surface);color:var(--ink);font:inherit}textarea{min-height:72px}.btn{border:0;border-radius:8px;background:var(--blue);color:white;padding:10px 15px;font:600 14px inherit;cursor:pointer}.btn.gray{background:#475467}.btn.red{background:#b42318}.btn.light{background:var(--lbtn);color:var(--lbtnink)}.btn:disabled{opacity:.55;cursor:not-allowed}.row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.row>div{flex:1;min-width:150px}.row button{flex:0 0 auto}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tab{background:var(--tab);color:var(--tabink);border:0;border-radius:8px;padding:9px 13px;cursor:pointer;font-weight:600}.tab.active{background:var(--tabact);color:var(--tabactink)}.hidden{display:none!important}.quiz{border:1px solid var(--line3);border-radius:10px;padding:16px;margin:12px 0}.choice{display:flex;gap:8px;align-items:center;font-weight:400}.choice input{width:auto}.pill{display:inline-block;background:var(--pill);border-radius:99px;padding:3px 9px;font-size:12px;color:var(--tabink)}.msg{margin:10px 0}.ok{color:var(--green)}.err{color:var(--red)}table{border-collapse:collapse;width:100%;margin-top:10px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line3)}th{background:var(--soft2)}.scroll{overflow:auto}.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.stat{background:var(--soft);border:1px solid var(--line3);padding:14px;border-radius:9px}.stat b{font-size:21px;display:block}.question{padding:14px;border:1px solid var(--line3);border-radius:9px;margin:12px 0}.question input[type=text]{margin:4px 0}.checkrow{display:flex;gap:8px;align-items:center;font-weight:400}.checkrow input{width:auto}.right{margin-left:auto}footer{padding:8px 0 35px;color:var(--muted)}@media print{header,.tabs,footer,.btn,#rpSubject,#rpPass{display:none!important}.card{box-shadow:none;border:0}}@media(max-width:600px){header{padding:12px 16px}.card{padding:16px}.row{align-items:stretch}.row button{width:100%}}
+:root{--blue:#005eb8;--ink:#152033;--muted:#586579;--line:#c8d0db;--bg:#e8ecf1;--green:#0a7a4a;--red:#b42318;--amber:#a15c07;--surface:#fff;--line2:#dce2ea;--line3:#e5eaf0;--soft:#f3f6f9;--soft2:#f3f6f9;--tab:#eaeff5;--tabink:#33415a;--tabact:#dbeafe;--tabactink:#1849a9;--lbtn:#e6eefa;--lbtnink:#174b96;--pill:#edf1f6;--shadow:rgba(16,24,40,.18);--hdr:rgba(255,255,255,.88);--fs:15px;--hh:58px;--t1:#efca72;--t2:#dba541;--t3:#b8742f;--t4:#8b4aa5;--t5:#3a63dc;--heat:linear-gradient(90deg,var(--t1),var(--t2) 26%,var(--t3) 50%,var(--t4) 76%,var(--t5))}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{position:sticky;top:0;z-index:60;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:var(--hh);padding:8px max(16px,calc((100vw - 1100px)/2));padding-top:calc(8px + env(safe-area-inset-top));background:var(--hdr);-webkit-backdrop-filter:saturate(1.5) blur(12px);backdrop-filter:saturate(1.5) blur(12px);border-bottom:1px solid var(--line2)}
+.hdrlogo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.015em;white-space:nowrap}.hdrlogo .htl{width:36px;height:36px;display:block;flex:0 0 36px}
+.hright{display:flex;align-items:center;gap:8px;min-width:0}
+.hchip{display:flex;align-items:center;gap:8px;background:var(--tab);border-radius:99px;padding:3px 12px 3px 3px;font-weight:600;font-size:13px;max-width:190px}
+.av{flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}
+.un{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#themeBtn{display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:12px;background:var(--tab);color:var(--tabink);cursor:pointer;padding:0;margin:0}
+#themeBtn:active{transform:scale(.94)}
+main{max-width:1100px;margin:14px auto 0;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+#app.enter{animation:pgin .3s ease-out}
+@keyframes pgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.025em;margin:0 0 6px}h2{font-size:20px;font-weight:750;letter-spacing:-.015em;margin:0 0 14px}h3{font-size:16px;font-weight:700;margin:0 0 10px}h4{font-size:14px;margin:0 0 6px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.card{background:var(--surface);border:1px solid var(--line2);border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 1px 2px rgba(16,24,40,.05),0 12px 30px -16px var(--shadow)}
+label{display:block;font-weight:650;font-size:14px;margin:14px 0 6px}
+input,textarea,select{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:10px 13px;background:var(--surface);color:var(--ink);font-size:15px;transition:border-color .15s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,94,184,.16)}
+input[type=file]{padding:9px 10px;min-height:0}
+textarea{min-height:84px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:0;border-radius:12px;background:var(--blue);color:#fff;padding:0 18px;font-weight:650;font-size:15px;cursor:pointer;transition:transform .1s,filter .15s}
+.btn:hover{filter:brightness(1.07)}.btn:active{transform:scale(.97)}
+.btn.gray{background:#4a5568}.btn.red{background:#b42318}.btn.light{background:var(--lbtn);color:var(--lbtnink)}.btn.ghost{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+.btn.big{min-height:52px;padding:0 26px;font-size:16px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.row>div{flex:1;min-width:150px}.row button{flex:0 0 auto}
+.right{margin-left:auto}.hidden{display:none!important}
+.pill{display:inline-block;background:var(--pill);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600;color:var(--tabink)}
+.msg{margin:10px 0}.msg:empty{display:none}.msg>span{display:block;padding:11px 14px;border-radius:12px;background:var(--soft);font-weight:600;animation:pgin .25s ease-out}.msg>span.ok{background:rgba(10,122,74,.12)}.msg>span.err{background:rgba(180,35,24,.1)}
+.ok{color:var(--green)}.err{color:var(--red)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
+th{font-size:12.5px;font-weight:700;color:var(--muted);background:var(--soft2);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line2);white-space:nowrap}
+td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line3);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}tbody tr:hover td{background:var(--soft)}
+.scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line3);border-radius:14px;margin-top:10px}.scroll table{margin:0}
+.checkrow{display:flex;gap:10px;align-items:flex-start;font-weight:450;margin:12px 0}.checkrow input{width:20px;min-height:0;height:20px;margin-top:2px;flex:0 0 20px;accent-color:var(--blue)}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--soft);border:1px solid var(--line3);padding:14px 16px;border-radius:14px;color:var(--muted);font-size:13px}.stat b{display:block;color:var(--ink);font-size:26px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}
+.quiz{border:1px solid var(--line3);border-left:5px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;background:var(--surface)}
+.quiz.st-new{border-left-color:var(--blue)}.quiz.st-done{border-left-color:var(--green)}.quiz.st-retest{border-left-color:var(--amber)}
+.question{border:1px solid var(--line3);border-radius:14px;padding:14px;margin:12px 0;min-width:0}.question input[type=text]{margin:4px 0}
+footer{padding:14px 0 6px;color:var(--muted);text-align:center}
+/* temper-colour progress: the scale steel shows as it is heated, straw to blue */
+.tbar{position:relative;height:10px;border-radius:99px;background:var(--heat);overflow:hidden}
+.tbar i{position:absolute;right:0;top:0;bottom:0;width:100%;background:var(--line3);transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.ringwrap{position:relative;width:132px;height:132px;flex:0 0 132px}
+.ring{width:100%;height:100%;display:block}.ring circle,.ring path{fill:none;stroke-width:10}.ring .trk{stroke:var(--line3)}.ring .rf{stroke-linecap:butt;transition:stroke-dashoffset 1.3s cubic-bezier(.2,.8,.2,1)}
+.ringtxt{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ringtxt b{font-size:30px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}.ringtxt small{font-size:15px;font-weight:700;margin-left:1px}.ringtxt em{font-style:normal;font-size:11.5px;opacity:.75;margin-top:3px}
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:22px;margin:6px 0 14px;color:#fff;background:linear-gradient(140deg,#0f2038,#183a66 62%,#1d3157);box-shadow:0 18px 40px -22px rgba(10,25,50,.7);display:flex;gap:16px;align-items:center;justify-content:space-between}
+.hero>*{position:relative;z-index:1}
+.hero.live::before{content:"";position:absolute;z-index:0;right:-110px;top:-170px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(240,130,45,.5),rgba(240,130,45,0) 64%);animation:glow 7s ease-in-out infinite alternate}
+@keyframes glow{from{transform:scale(.88);opacity:.65}to{transform:scale(1.12);opacity:1}}
+.hero h1{color:#fff;margin:2px 0 6px}.hero p{color:#c9d5e8;margin:0 0 12px}.hero .hello{font-size:13px;font-weight:650;color:#a9bbd6;margin:0}
+.hero .ring .trk{stroke:rgba(255,255,255,.16)}.hero .ringtxt{color:#fff}
+.hero-txt{min-width:0}.hero.compact{padding:18px 22px}@media(min-width:840px){.hero.compact{padding:22px 32px}}
+.hero.login{flex-direction:column;text-align:center;padding:30px 20px}.hero.login p{margin:0}
+.biglogo{display:block;width:92px;height:92px}.biglogo svg{width:100%;height:100%}
+.hero.res.fail::before{background:radial-gradient(circle,rgba(120,150,230,.45),rgba(120,150,230,0) 64%)}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:14px 0}.tiles.three{grid-template-columns:repeat(3,1fr)}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:var(--surface);border:1px solid var(--line2);border-radius:16px;padding:14px 16px;color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 10px 24px -18px var(--shadow);transition:transform .12s}
+.tile:active{transform:scale(.98)}.tile.static{cursor:default}.tile.static:active{transform:none}
+.tile .ti{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--tabact);color:var(--tabactink)}
+.tile b{font-size:28px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}.tile b small{font-size:15px;font-weight:700;color:var(--muted)}
+.tile .lb{font-size:13px;color:var(--muted);line-height:1.25}
+.grid2{display:grid;grid-template-columns:1fr;gap:14px}.grid2>.card{margin:0}
+.split{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.legend{flex:1;min-width:150px}.legend p{margin:0 0 6px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:var(--line)}.dot.ok{background:var(--green)}.dot.warn{background:var(--amber)}
+.feed{list-style:none;margin:0;padding:0}.feed li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line3)}.feed li:last-child{border-bottom:0}
+.fi{flex:0 0 32px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--tabact);color:var(--tabactink)}.fi.t{background:rgba(10,122,74,.14);color:var(--green)}
+.feed .tx{flex:1;min-width:0}.feed .tm{font-size:12px;color:var(--muted);white-space:nowrap}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.seg{display:flex;gap:4px;padding:4px;background:var(--tab);border-radius:14px;margin-bottom:6px}.segbtn{flex:1;min-height:42px;border:0;border-radius:11px;background:none;color:var(--tabink);font-weight:650;font-size:15px;cursor:pointer;transition:background .2s,color .2s}.segbtn.active{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px -2px var(--shadow)}
+.login-card{max-width:460px;margin-left:auto;margin-right:auto}
+/* navigation: bottom bar on phones, top bar on large screens */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;justify-content:space-around;margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--hdr);-webkit-backdrop-filter:saturate(1.5) blur(12px);backdrop-filter:saturate(1.5) blur(12px);border-top:1px solid var(--line2)}
+.tab{position:relative;isolation:isolate;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;border-radius:12px;padding:7px 2px 5px;color:var(--muted);font-weight:650;font-size:11px;line-height:1.2;cursor:pointer}
+.tab span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab svg{width:23px;height:23px;transition:transform .2s}
+.tab.active{color:var(--blue)}.tab.active svg{transform:translateY(-1px)}
+.tab.active::before{content:"";position:absolute;z-index:-1;top:3px;width:46px;height:30px;border-radius:15px;background:var(--tabact);animation:pillin .25s ease-out}
+@keyframes pillin{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
+.tab.sec,.tabs[data-role=admin] .tab.out{display:none}
+body.focus .tabs{display:none}body.focus main{padding-bottom:40px}
+#moreSheet .sheetbg{position:fixed;left:0;right:0;top:0;bottom:0;z-index:90;background:rgba(10,18,32,.5);animation:pgin .2s}
+#moreSheet .sheet{position:fixed;left:0;right:0;bottom:0;z-index:91;background:var(--surface);border-radius:24px 24px 0 0;padding:12px 16px calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:10px;animation:sheetup .25s ease-out}
+@keyframes sheetup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+#moreSheet .grab{grid-column:1/-1;width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 6px}
+.sheetbtn{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 14px;border-radius:14px;border:1px solid var(--line2);background:var(--soft);color:var(--ink);font-weight:650;font-size:15px;cursor:pointer;text-align:left}.sheetbtn svg{width:22px;height:22px;flex:0 0 22px;color:var(--blue)}
+@media(min-width:840px){
+ main{padding-bottom:40px}.hero{padding:28px 32px}.hero h1{font-size:34px}.ringwrap{width:150px;height:150px;flex-basis:150px}
+ .tiles{grid-template-columns:repeat(4,1fr)}.tiles.three{grid-template-columns:repeat(3,1fr)}.grid2{grid-template-columns:1fr 1fr}
+ .tabs{position:static;display:flex;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;gap:2px;margin:6px 0 10px;padding:5px;background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--line2);border-radius:16px}
+ .tab{flex:0 0 auto;flex-direction:row;gap:7px;padding:9px 12px;font-size:13.5px;color:var(--tabink)}.tab svg{width:18px;height:18px}
+ .tab.active{background:var(--blue);color:#fff}.tab.active::before{display:none}.tab.active svg{transform:none}
+ .tab.sec,.tabs[data-role=admin] .tab.out{display:flex}.tab.more{display:none}.tab.out{margin-left:auto}
+}
+@media(max-width:600px){.card{padding:16px;border-radius:16px}.row{align-items:stretch}.row button{width:100%}.hero h1{font-size:25px}.hero{padding:18px}.ringwrap{width:112px;height:112px;flex-basis:112px}.ringtxt b{font-size:25px}.tile b{font-size:24px}.hchip{max-width:128px}}
+@media(max-width:380px){.hero{flex-direction:column;align-items:flex-start}}
+@media print{header,.tabs,footer,.btn,#rpSubject,#rpPass{display:none!important}.card{box-shadow:none;border:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+
 </style><style>
 .htl .r{transform-origin:100px 100px;animation:htspin 10s linear infinite}
 .htl .r2{transform-origin:100px 100px;animation:htspin 6s linear infinite reverse}
@@ -51,24 +157,40 @@
 .hdrlogo{display:flex;align-items:center;gap:10px;font-weight:700}.hdrlogo .htl{width:34px;height:34px}
 @media (prefers-reduced-motion:reduce){.htl *,#splash *{animation:none!important}}
 </style><style>
-:root[data-mode=dark]{--ink:#e5e7eb;--muted:#9ca3af;--line:#334155;--bg:#0b1220;--surface:#162033;--line2:#263247;--line3:#2b3a52;--soft:#1b273b;--soft2:#1b273b;--tab:#222f45;--tabink:#cbd5e1;--tabact:#1e3a6e;--tabactink:#bfdbfe;--lbtn:#1e3a6e;--lbtnink:#bfdbfe;--pill:#243149;--shadow:#0006;--green:#4ade80;--red:#f87171;color-scheme:dark}
+:root[data-mode=dark]{--ink:#e6ebf3;--muted:#93a0b4;--line:#32415a;--bg:#0b1320;--surface:#141f31;--line2:#24324a;--line3:#2a3a54;--soft:#1a2740;--soft2:#1a2740;--tab:#1f2d46;--tabink:#c9d3e3;--tabact:#1e3a6e;--tabactink:#bcd2fb;--lbtn:#1e3a6e;--lbtnink:#bcd2fb;--pill:#223250;--shadow:rgba(0,0,0,.55);--hdr:rgba(20,31,49,.88);--green:#4ade80;--red:#f87171;--amber:#fbbf24;color-scheme:dark}
 [data-mode=dark] .btn.gray{background:#334155}
-#themeBtn{background:var(--tab);color:var(--tabink);border:0;border-radius:8px;padding:6px 10px;font-size:16px;cursor:pointer;margin-left:10px}
-#themePanel{position:fixed;top:56px;right:12px;width:270px;max-width:calc(100vw - 24px);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 8px 28px #0004;z-index:200}
-#themePanel h3{margin:0 0 8px;font-size:15px}#themePanel .lab{font-size:12px;color:var(--muted);margin:12px 0 6px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+#themePanel{position:fixed;top:calc(var(--hh) + env(safe-area-inset-top) + 6px);right:12px;width:280px;max-width:calc(100vw - 24px);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 14px 36px rgba(0,0,0,.28);z-index:200;animation:pgin .2s}
+#themePanel h3{margin:0 0 8px;font-size:15px}#themePanel .lab{font-size:12px;color:var(--muted);margin:12px 0 6px;font-weight:700}
 #themePanel .opts{display:flex;gap:6px;flex-wrap:wrap}
-#themePanel .opt{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 11px;cursor:pointer;font:600 13px system-ui}
+#themePanel .opt{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 12px;cursor:pointer;font:600 13px system-ui}
 #themePanel .opt.on{background:var(--blue);color:#fff;border-color:var(--blue)}
-#themePanel .sw{width:30px;height:30px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
+#themePanel .sw{width:32px;height:32px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
 #themePanel .sw.on{border-color:var(--ink)}
-</style><style>.hdrlogo{white-space:nowrap}@media(max-width:480px){#headerUser{max-width:105px;font-size:11px;line-height:1.25;text-align:right}#themeBtn{margin-left:6px}}</style><style>
-.timerbar{position:sticky;top:0;z-index:50;background:var(--surface);border:2px solid var(--blue);border-radius:10px;padding:8px 14px;font-weight:700;font-size:17px;margin:10px 0;display:flex;justify-content:space-between;box-shadow:0 2px 8px var(--shadow)}
-.timerbar.warn{border-color:var(--red);color:var(--red)}
-.rv{border:1px solid var(--line3);border-left-width:5px;border-radius:10px;padding:12px;margin:10px 0}
+</style><style></style><style>
+.syncbadge{position:fixed;left:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:55;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:3px 11px;font:600 11.5px system-ui,Arial,sans-serif;color:var(--ink);box-shadow:0 4px 14px -6px var(--shadow);max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.focus .syncbadge{bottom:12px}
+@media(min-width:840px){.syncbadge{bottom:12px;left:auto;right:14px}}
+.qintro{margin:6px 2px 0}.qintro .hello{font-size:13px;font-weight:650;color:var(--muted);margin:0}
+.qhead{position:sticky;top:calc(var(--hh) + env(safe-area-inset-top));z-index:40;background:var(--hdr);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);margin:10px -16px 8px;padding:10px 16px 12px;border-bottom:1px solid var(--line2)}
+.timerbar{display:flex;align-items:center;gap:8px;font-weight:650;color:var(--muted)}.timerbar span{flex:1}.timerbar b{font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.timerbar.warn,.timerbar.warn b{color:var(--red)}.timerbar.warn b{animation:tick 1s ease-in-out infinite}
+@keyframes tick{50%{transform:scale(1.12)}}
+.qprog{display:flex;align-items:center;gap:12px;margin-top:8px}.qprog .tbar{flex:1}.qprog span{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+#takeQuiz .question{border:1px solid var(--line2);background:var(--surface);border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 10px 26px -20px var(--shadow)}
+.qtitle{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px;line-height:1.4}.qtitle b{font-size:16.5px;font-weight:700}.qn{flex:0 0 30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--ink);color:var(--surface);font-weight:800;font-size:14px}
+.qhint{margin:-4px 0 8px 42px}
+.qpic{max-width:100%;max-height:340px;display:block;margin:6px 0 12px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:zoom-in}
+.choice{display:flex;gap:12px;align-items:center;font-weight:500;font-size:15.5px;margin:8px 0;padding:12px 14px;border:1.5px solid var(--line2);border-radius:14px;cursor:pointer;background:var(--soft);transition:border-color .15s,background .15s,transform .1s;position:relative}
+.choice input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;pointer-events:none}
+.choice .lt{flex:0 0 28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--surface);border:1.5px solid var(--line);font-weight:800;font-size:13px;color:var(--muted);transition:background .15s,color .15s,border-color .15s}
+.choice:active{transform:scale(.99)}.choice:focus-within{box-shadow:0 0 0 3px rgba(0,94,184,.2)}
+.choice.sel{border-color:var(--blue);background:var(--tabact)}.choice.sel .lt{background:var(--blue);border-color:var(--blue);color:#fff}
+.qactions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 8px}
+.rv{border:1px solid var(--line3);border-left-width:5px;border-radius:14px;padding:14px;margin:12px 0}
 .rvbad{border-left-color:var(--red)}.rvok{border-left-color:var(--green)}
-.rvc{padding:4px 9px;border-radius:6px;margin:3px 0}
+.rvc{padding:5px 10px;border-radius:9px;margin:4px 0}
 .rvc-ok{background:rgba(6,160,90,.15);font-weight:600}.rvc-bad{background:rgba(200,40,30,.15);font-weight:600}
-</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div style="display:flex;align-items:center"><div id="headerUser" class="small muted">Participant portal</div><button id="themeBtn" title="Theme settings" aria-label="Theme settings">🎨</button></div></header><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal</footer></main>
+</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal</footer></main>
 <script>var __rest = (this && this.__rest) || function (s, e) {
     var t = {};
     for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
@@ -115,8 +237,6 @@ catch (e) { } }, 400); }
 function saveNotice() { return persistent ? 'Saved in this browser; a JSON backup is downloaded after changes.' : 'Browser storage is unavailable; a JSON backup is downloaded after changes.'; }
 function id() { return Math.random().toString(36).slice(2, 9) + Date.now().toString(36); }
 function msg(t, kind = '') { $('#msg').innerHTML = `<span class="${kind}">${esc(t)}</span>`; }
-function header() { document.querySelector('#headerUser').textContent = activeUser ? `Signed in: ${activeUser.name}` : 'Participant & administrator portal'; }
-function renderLogin() { view = 'login'; activeUser = null; header(); app.innerHTML = `<section class="card"><h1>Training quiz portal</h1><p class="muted">Employees sign in with their Employee ID and password to take quizzes and view training material. Administrators sign in with the admin PIN.</p><div class="tabs"><button class="tab active" data-tab="participant">Employee login</button><button class="tab" data-tab="admin">Admin login</button></div><div id="loginForm"></div><div id="msg" class="msg" aria-live="polite"></div></section>`; $('#loginForm').innerHTML = participantForm(); document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('active', x === b)); $('#loginForm').innerHTML = b.dataset.tab === 'admin' ? adminForm() : participantForm(); }); }
 function participantForm() { return `<form id="pLogin"><label>Participant name</label><input name="name" required maxlength="80" placeholder="Enter your name"><label>Participant ID (optional)</label><input name="code" maxlength="40" placeholder="Employee or training ID"><button class="btn" style="margin-top:14px">Continue</button></form>`; }
 function adminForm() { return `<form id="aLogin"><label>Admin PIN</label><input name="pin" required type="password" inputmode="numeric" placeholder="Enter admin PIN"><button class="btn" style="margin-top:14px">Admin login</button></form>`; }
 app.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'pLogin') {
@@ -133,7 +253,6 @@ app.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'p
     submitQuiz(e.target); if (e.target.id === 'addQuizForm')
     addQuiz(e.target); if (e.target.id === 'settingsForm')
     settings(e.target); });
-function nav(role) { return `<div class="tabs"><button class="tab" data-nav="home">${role === 'admin' ? 'Dashboard' : 'Available quizzes'}</button>${role === 'admin' ? '<button class="tab" data-nav="quizzes">Manage quizzes</button><button class="tab" data-nav="participants">Participants & ranking</button><button class="tab" data-nav="reports">Reports</button><button class="tab" data-nav="settings">Settings</button><button class="tab" data-nav="employees">Employees</button><button class="tab" data-nav="training">Training</button><button class="tab" data-nav="trstatus">Training status</button>' : '<button class="tab" data-nav="training">Training' + (pendCount() ? ' (' + pendCount() + ')' : '') + '</button><button class="tab" data-nav="account">My account</button>'}<button class="tab right" data-nav="logout">Sign out</button></div>`; }
 function setNav(role) { document.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => { let n = b.dataset.nav; if (n === 'logout')
     renderLogin();
 else if (role === 'admin') {
@@ -160,28 +279,6 @@ else if (n === 'account')
     renderAccount();
 else
     renderParticipant(); }); }
-function renderParticipant() {
-    view = 'participant';
-    header();
-    const uid = activeUser.id, pm = rpPass(), mine = db.attempts.filter(a => a.userId === uid).sort((a, b) => b.submitted - a.submitted);
-    const qname = qid => { const q = db.quizzes.find(x => x.id === qid); return q ? esc(q.subject) + ' — ' + esc(q.title) : '(removed quiz)'; };
-    const nOf = a => a.attemptNo || db.attempts.filter(x => x.userId === a.userId && x.quizId === a.quizId && x.submitted <= a.submitted).length;
-    app.innerHTML = nav('participant') + `<section class="card"><div class="row"><h1>Welcome, ${esc(activeUser.name)}</h1><button class="btn light" id="refreshBoard" type="button">↻ Refresh</button></div><p class="muted">Select a quiz and enter its access PIN. A quiz can be taken again only when your administrator allows a retest. Pass mark: <b>${pm}%</b>.</p>${pendBanner()}<div id="msg" class="msg"></div>${mine.length ? `<h3 style="margin-top:16px">My test results</h3><div class="scroll"><table><thead><tr><th>Quiz</th><th>Attempt</th><th>Marks</th><th>Percent</th><th>Result</th><th>Time</th><th>Date</th><th>Review</th></tr></thead><tbody>${mine.map(a => `<tr><td>${qname(a.quizId)}</td><td>${nOf(a)}</td><td><b>${a.score}/${a.total}</b></td><td>${a.percent}%</td><td class="${a.percent >= pm ? 'ok' : 'err'}"><b>${a.percent >= pm ? 'Pass' : 'Fail'}</b></td><td>${a.duration != null ? fmtT(a.duration) : '—'}</td><td class="small">${new Date(a.submitted).toLocaleDateString()}</td><td>${a.review ? '<button class="btn light" data-review="' + a.id + '">View</button>' : ''}</td></tr>`).join('')}</tbody></table></div>` : ''}<h3 style="margin-top:20px">Quizzes</h3><div id="quizList"></div></section>`;
-    setNav('participant');
-    $('#refreshBoard').onclick = async () => { try {
-        if (window.cloudPull)
-            await window.cloudPull();
-    }
-    catch (e) { } renderParticipant(); };
-    const list = db.quizzes.filter(q => q.enabled);
-    $('#quizList').innerHTML = list.length ? list.map(q => {
-        const my = mine.filter(a => a.quizId === q.id), last = my[0], grant = db.grants.some(g => g.quizId === q.id && g.userId === uid && !g.used);
-        const status = !my.length ? '<button class="btn" data-unlock="' + q.id + '">Enter quiz PIN</button>' : grant ? '<span class="pill">Retest allowed</span> <button class="btn" data-unlock="' + q.id + '">Enter PIN for retest</button>' : '<span class="pill">Completed</span>';
-        const info = last ? `<p class="small">Latest marks: <b>${last.score}/${last.total} (${last.percent}%)</b> — <span class="${last.percent >= pm ? 'ok' : 'err'}"><b>${last.percent >= pm ? 'Pass' : 'Fail'}</b></span> · Attempts: ${my.length}${!grant && last.percent < pm ? '<br>Need another try? Ask your administrator to allow a retest, then tap Refresh.' : ''}</p>` : '';
-        return `<article class="quiz"><div class="row"><div><h3>${esc(q.subject)} — ${esc(q.title)}</h3><span class="pill">${q.questions.length} questions</span>${q.timeLimit > 0 ? ` <span class="pill">⏱ ${q.timeLimit} min</span>` : ''}</div><div>${status}</div></div><p class="small muted">${esc(q.description || '')}</p>${info}<div id="unlock-${q.id}"></div></article>`;
-    }).join('') : '<p class="muted">No quizzes are currently available. Contact the administrator.</p>';
-    document.querySelectorAll('[data-unlock]').forEach(b => b.onclick = () => { let q = db.quizzes.find(x => x.id === b.dataset.unlock); document.querySelector('#unlock-' + q.id).innerHTML = `<form class="pinForm" data-id="${q.id}"><label>Quiz access PIN</label><div class="row"><div><input name="pin" required type="password" inputmode="numeric" placeholder="PIN"></div><button class="btn">Unlock quiz</button></div></form><div class="small msg"></div>`; });
-}
 function checkQuizPin(form) { let q = db.quizzes.find(x => x.id === form.dataset.id); let out = form.parentElement.querySelector('.msg'); if (!q || !q.enabled) {
     out.textContent = 'Quiz is unavailable.';
     out.className = 'small msg err';
@@ -199,13 +296,6 @@ function checkQuizPin(form) { let q = db.quizzes.find(x => x.id === form.dataset
     out.className = 'small msg err';
     return;
 } renderTakeQuiz(q); }
-function renderTakeQuiz(q) { view = 'take'; const start = getQuizStart(q); app.innerHTML = nav('participant') + `<section class="card"><h1>${esc(q.subject)} — ${esc(q.title)}</h1><p class="muted">${esc(q.description || '')} · ${q.questions.length} questions</p><div id="quizTimer" class="timerbar"></div><form id="takeQuiz" data-id="${q.id}" data-start="${start}">${q.questions.map((item, i) => `<fieldset class="question"><legend><b>${i + 1}. ${esc(item.text)}</b></legend>${item.img || item.imgData ? `<img alt="Question diagram" data-qpic="${i}" style="max-width:100%;max-height:340px;display:block;margin:8px 0;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:zoom-in">` : ''}${item.choices.map((c, j) => `<label class="choice"><input type="${item.multiple ? 'checkbox' : 'radio'}" name="a${i}" value="${j}"${item.multiple ? '' : ' required'}> ${esc(c)}</label>`).join('')}</fieldset>`).join('')}<button class="btn">Submit test</button> <button class="btn gray" type="button" id="cancelTest">Cancel</button></form><div id="msg" class="msg"></div></section>`; setNav('participant'); $('#cancelTest').onclick = renderParticipant; startQuizTimer(q, start); q.questions.forEach(async (it, i) => { const im = document.querySelector('[data-qpic="' + i + '"]'); if (!im)
-    return; try {
-    im.src = await qImgSrc(it);
-}
-catch (e) {
-    im.replaceWith(Object.assign(document.createElement('span'), { className: 'err small', textContent: 'Picture could not be loaded.' }));
-} }); }
 function submitQuiz(form, opts = {}) {
     let q = db.quizzes.find(x => x.id === form.dataset.id);
     if (!q)
@@ -273,7 +363,7 @@ function startQuizTimer(q, start) {
         const used = Date.now() - start;
         if (q.timeLimit > 0) {
             const left = q.timeLimit * 60000 - used;
-            el.innerHTML = '<span>⏱ Time left</span><span>' + fmtT(left) + '</span>';
+            el.innerHTML = ico('clock', 20) + '<span>Time left</span><b>' + fmtT(left) + '</b>';
             el.classList.toggle('warn', left <= 60000);
             if (left <= 0) {
                 clearInterval(window.__qt);
@@ -285,7 +375,7 @@ function startQuizTimer(q, start) {
             }
         }
         else
-            el.innerHTML = '<span>⏱ Time taken</span><span>' + fmtT(used) + '</span>';
+            el.innerHTML = ico('clock', 20) + '<span>Time taken</span><b>' + fmtT(used) + '</b>';
     };
     tick();
     window.__qt = setInterval(tick, 1000);
@@ -310,15 +400,6 @@ function wireReview(rv) {
         im.remove();
     } });
 }
-function renderResult(q, attempt) {
-    view = 'participant';
-    const pm = rpPass(), pass = attempt.percent >= pm;
-    app.innerHTML = nav('participant') + `<section class="card"><h1>Test completed</h1><div class="statgrid"><div class="stat">Score<b>${attempt.score} / ${attempt.total}</b></div><div class="stat">Result<b>${attempt.percent}%</b></div><div class="stat">Time taken<b>${fmtT(attempt.duration || 0)}</b></div></div><p class="${pass ? 'ok' : 'err'}"><b>${pass ? 'Pass' : 'Fail'}</b> (pass mark ${pm}%) · Attempt ${attempt.attemptNo}${attempt.timedOut ? ' · Time was over, unanswered questions counted as wrong' : ''}</p><p>Your result has been recorded.${pass ? '' : ' You can ask your administrator to allow a retest.'}</p>${attempt.review ? reviewBlock(attempt.review) : ''}<p style="margin-top:16px"><button class="btn" id="backHome">Return to quizzes</button></p></section>`;
-    setNav('participant');
-    $('#backHome').onclick = renderParticipant;
-    if (attempt.review)
-        wireReview(attempt.review);
-}
 function renderReview(aid) {
     const a = db.attempts.find(x => x.id === aid);
     if (!a || !a.review)
@@ -332,7 +413,6 @@ function renderReview(aid) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-review]'); if (b)
     renderReview(b.dataset.review); });
-function renderAdmin() { view = 'admin'; header(); app.innerHTML = nav('admin') + `<section class="card"><h1>Administrator dashboard</h1><p class="muted">Create subject quizzes, generate access PINs, control participant limits, and review local results.</p><div class="statgrid"><div class="stat">Quizzes<b>${db.quizzes.length}</b></div><div class="stat">Participants<b>${db.users.length}</b></div><div class="stat">Submitted tests<b>${db.attempts.length}</b></div></div><p><button class="btn" data-nav="quizzes">Create/manage quizzes</button> <button class="btn light" data-nav="reports">Reports</button> <button class="btn gray" data-nav="participants">View ranking</button></p><p class="small muted">Data is synced online (Firebase), so quizzes, participants and results are shared across all devices. If the badge at the bottom shows 'Offline' or 'Not configured', data stays only in this browser.</p></section>`; setNav('admin'); }
 let editQuizId = null, _keepEdit = false;
 function renderQuizAdmin() { if (!_keepEdit)
     editQuizId = null; _keepEdit = false; view = 'admin'; header(); app.innerHTML = nav('admin') + `<section class="card"><h1>Manage subject quizzes</h1><div id="editBanner" class="hidden" style="background:var(--lbtn);color:var(--lbtnink);padding:10px 12px;border-radius:8px;margin:10px 0"></div><form id="addQuizForm"><div class="row"><div><label>Subject name</label><input name="subject" required placeholder="e.g. Safety training"></div><div><label>Quiz name</label><input name="title" required placeholder="e.g. Machine safety test"></div></div><label>Description (optional)</label><input name="description" placeholder="Training session or instructions"><div class="row"><div><label>Participant access PIN</label><input name="pin" required minlength="4" maxlength="12" placeholder="Set a PIN or generate one"></div><button class="btn light" type="button" id="genPin">Generate PIN</button><div><label>Participant limit (0 = no limit)</label><input name="limit" type="number" min="0" value="0"></div></div><div class="row"><div><label>Time limit in minutes (0 = no time limit)</label><input name="timeLimit" type="number" min="0" max="600" value="0"></div></div><label class="checkrow"><input name="enabled" type="checkbox" checked> Available to participants</label><label class="checkrow"><input name="showReview" type="checkbox" checked> Show wrong answers and correct answers to the participant after submitting</label><h3 style="margin-top:20px">Questions</h3><div class="row" style="margin:8px 0 14px"><div><label>Import questions from Excel, CSV, or Word (.docx)</label><input id="questionFile" type="file" accept=".xlsx,.xls,.csv,.docx"><div id="importQuestionStatus" class="small muted" aria-live="polite">Excel/CSV columns: Question, A, B, C, D, Correct (optional Type=multiple). Word: numbered questions, A) choices, Answer: B. Imported questions replace the current question draft.</div></div><button class="btn light" type="button" id="downloadTemplate">Download Excel template</button></div><div id="questionEditor"></div><button class="btn light" type="button" id="addQuestion">+ Add question</button><p><button class="btn" id="saveQuizBtn">Save quiz</button> <button class="btn gray hidden" type="button" id="cancelEdit">Cancel editing</button></p></form><div id="msg" class="msg"></div></section><section class="card"><h2>Existing quizzes</h2><p class="small muted">Tap <b>Edit</b> to change a quiz's questions, choices, correct answers, PIN or settings.</p><button class="btn light" type="button" id="quickBackup">Download data backup</button> <div id="quizTable"></div></section>`; setNav('admin'); draftQuestions = []; addQuestionEditor(); $('#addQuestion').onclick = addQuestionEditor; $('#genPin').onclick = () => { document.querySelector('[name=pin]').value = String(Math.floor(100000 + Math.random() * 900000)); }; $('#quickBackup').onclick = downloadBackup; drawQuizTable(); if (editQuizId)
@@ -938,8 +1018,8 @@ function renderTrainingView() {
         trSeg = pend.length ? 'pending' : 'all';
     const shown = trSeg === 'pending' ? pend : trSeg === 'completed' ? comp : items;
     const cats = [...new Set(shown.map(t => t.subject || 'Others'))].sort((a, b) => catIdx(a) - catIdx(b) || a.localeCompare(b));
-    const seg = (k, l, n) => `<button class="btn ${trSeg === k ? '' : 'light'}" type="button" data-seg="${k}">${l} (${n})</button>`;
-    app.innerHTML = nav('participant') + `<section class="card"><h1>Training</h1><p class="muted">Required trainings are assigned to you by your administrator. Open each topic, study it, then mark it as completed.</p><div class="row">${seg('pending', '⏳ Pending', pend.length)}${seg('completed', '✅ Completed', comp.length)}${seg('all', 'All material', items.length)}</div><div id="trList">${shown.length ? cats.map(c => `<h3 style="margin-top:20px">${esc(c)}</h3>` + shown.filter(t => (t.subject || 'Others') === c).sort((a, b) => (a.created || 0) - (b.created || 0)).map(t => { const d = trDone(t.id, uid); return `<article class="quiz"><div class="row"><div><b>${esc(t.title)}</b> <span class="pill">${typeLabel(t)}</span> ${req(t) ? (d ? `<span class="pill" style="color:var(--green)">✔ Completed ${dshort(d.at)}</span>` : '<span class="pill" style="color:var(--red)">⏳ Pending</span>') : '<span class="pill">Reading</span>'}</div><div><button class="btn light" data-open="${t.id}">Open</button></div></div><div id="tr-${t.id}"></div></article>`; }).join('')).join('') : `<p class="muted">${trSeg === 'pending' ? '🎉 You have no pending trainings.' : trSeg === 'completed' ? 'No completed trainings yet.' : 'No training material has been added yet.'}</p>`}</div></section>`;
+    const seg = (k, l, n) => `<button class="segbtn${trSeg === k ? ' active' : ''}" type="button" data-seg="${k}">${l} (${n})</button>`;
+    app.innerHTML = nav('participant') + `<section class="card"><h1>Training</h1><p class="muted">Required trainings are assigned to you by your administrator. Open each topic, study it, then mark it as completed.</p><div class="seg" style="margin-top:12px">${seg('pending', 'Pending', pend.length)}${seg('completed', 'Done', comp.length)}${seg('all', 'All', items.length)}</div><div id="trList">${shown.length ? cats.map(c => `<h3 style="margin-top:20px">${esc(c)}</h3>` + shown.filter(t => (t.subject || 'Others') === c).sort((a, b) => (a.created || 0) - (b.created || 0)).map(t => { const d = trDone(t.id, uid); return `<article class="quiz"><div class="row"><div><b>${esc(t.title)}</b> <span class="pill">${typeLabel(t)}</span> ${req(t) ? (d ? `<span class="pill" style="color:var(--green)">✔ Completed ${dshort(d.at)}</span>` : '<span class="pill" style="color:var(--red)">⏳ Pending</span>') : '<span class="pill">Reading</span>'}</div><div><button class="btn light" data-open="${t.id}">Open</button></div></div><div id="tr-${t.id}"></div></article>`; }).join('')).join('') : `<p class="muted">${trSeg === 'pending' ? '🎉 You have no pending trainings.' : trSeg === 'completed' ? 'No completed trainings yet.' : 'No training material has been added yet.'}</p>`}</div></section>`;
     setNav('participant');
     document.querySelectorAll('[data-seg]').forEach(b => b.onclick = () => { trSeg = b.dataset.seg; renderTrainingView(); });
     document.querySelectorAll('[data-open]').forEach(b => b.onclick = async () => {
@@ -1385,7 +1465,7 @@ function drawTrainingStatus() {
             html += `<h2 style="margin:22px 4px 8px">${esc(t.subject || 'Others')}</h2>`;
             last = t.subject;
         }
-        html += `<section class="card"><div class="row"><div><b>${esc(t.title)}</b> ${t.published === false ? '<span class="pill err">Hidden</span>' : ''}<br><span class="small muted">${typeLabel(t)} · ${trMode(t) === 'all' ? 'All employees' : 'Selected employees'} · Completed ${st.completed.length} of ${st.total} (${pct}%)</span></div></div><div style="background:var(--line3);border-radius:99px;height:8px;margin:8px 0 12px"><div style="width:${pct}%;background:${pct >= 100 ? 'var(--green)' : 'var(--blue)'};height:8px;border-radius:99px"></div></div>`
+        html += `<section class="card"><div class="row"><div><b>${esc(t.title)}</b> ${t.published === false ? '<span class="pill err">Hidden</span>' : ''}<br><span class="small muted">${typeLabel(t)} · ${trMode(t) === 'all' ? 'All employees' : 'Selected employees'} · Completed ${st.completed.length} of ${st.total} (${pct}%)</span></div></div><div style="margin:8px 0 14px">${tbar(pct)}</div>`
             + (tsF.stat !== 'pending' ? `<h4 style="margin:6px 0;color:var(--green)">✅ Training completed (${st.completed.length})</h4>${comp.length ? `<div class="scroll"><table><tbody>${comp.map(c => `<tr><td>${esc(c.u.name)}</td><td class="small">${esc(c.u.code)}</td><td class="small">${dshort(c.r.at)}${c.r.by === 'admin' ? ' · by admin' : ''}</td><td><button class="btn gray" data-tdone="${t.id}|${c.u.id}" data-act="undo">Undo</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="small muted">Nobody yet.</p>'}` : '')
             + (tsF.stat !== 'completed' ? `<h4 style="margin:12px 0 6px;color:var(--red)">⏳ Training pending (${st.pending.length})</h4>${pend.length ? `<div class="scroll"><table><tbody>${pend.map(u => `<tr><td>${esc(u.name)}</td><td class="small">${esc(u.code)}</td><td class="small">${esc(u.dept || '')}</td><td><button class="btn light" data-tdone="${t.id}|${u.id}" data-act="mark">Mark completed</button></td></tr>`).join('')}</tbody></table></div>${st.pending.length > 1 && !q ? `<p><button class="btn gray" data-tall="${t.id}">Mark all pending as completed</button></p>` : ''}` : '<p class="small muted">No pending participants. 🎉</p>'}` : '')
             + '</section>';
@@ -1448,13 +1528,179 @@ document.addEventListener('click', e => {
 });
 window.onCloudChange = () => { if (activeUser && activeUser.role === 'participant' && document.getElementById('quizList') && !document.querySelector('.pinForm'))
     renderParticipant(); };
+function header() { const el = document.querySelector('#headerUser'); if (!activeUser) {
+    el.innerHTML = '';
+    return;
+} const n = String(activeUser.name || '').trim(), ini = n.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?'; el.innerHTML = '<span class="hchip"><span class="av">' + esc(ini) + '</span><span class="un">' + esc(n) + '</span></span>'; }
+function nav(role) {
+    const adm = [['home', 'Dashboard', 'home', 0], ['quizzes', 'Quizzes', 'quiz', 0], ['training', 'Training', 'training', 0], ['employees', 'Employees', 'employees', 0], ['participants', 'Ranking', 'rank', 1], ['reports', 'Reports', 'report', 1], ['trstatus', 'Training status', 'trstatus', 1], ['settings', 'Settings', 'settings', 1]];
+    const pc = pendCount(), par = [['home', 'Quizzes', 'quiz', 0], ['training', 'Training' + (pc ? ' (' + pc + ')' : ''), 'training', 0], ['account', 'Account', 'account', 0]];
+    const list = role === 'admin' ? adm : par;
+    return '<nav class="tabs" data-role="' + role + '" aria-label="Main">' + list.map(x => '<button class="tab' + (x[3] ? ' sec' : '') + (window.__tab === x[0] ? ' active' : '') + '" data-nav="' + x[0] + '">' + ico(x[2]) + '<span>' + x[1] + '</span></button>').join('') + (role === 'admin' ? '<button class="tab more" type="button" data-more="1">' + ico('more') + '<span>More</span></button>' : '') + '<button class="tab out" data-nav="logout">' + ico('logout') + '<span>Sign out</span></button></nav>';
+}
+function renderLogin() {
+    view = 'login';
+    activeUser = null;
+    window.__tab = '';
+    header();
+    app.innerHTML = `<section class="hero live login"><span class="biglogo htl" id="heroLogo"></span><h1>HT Training</h1><p>Heat treatment learning and testing for the shop floor.</p></section><section class="card login-card"><div class="seg" role="tablist"><button class="segbtn active" data-tab="participant">Employee</button><button class="segbtn" data-tab="admin">Administrator</button></div><div id="loginForm"></div><div id="msg" class="msg" aria-live="polite"></div></section>`;
+    setTimeout(() => { const hl = document.getElementById('hdrLogo'), h = document.getElementById('heroLogo'); if (h && hl && !h.innerHTML)
+        h.innerHTML = hl.innerHTML; }, 80);
+    $('#loginForm').innerHTML = participantForm();
+    document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('active', x === b)); $('#loginForm').innerHTML = b.dataset.tab === 'admin' ? adminForm() : participantForm(); });
+}
+function renderAdmin() {
+    view = 'admin';
+    header();
+    const pm = rpPass(), last = latestAttempts(db.attempts), passed = last.filter(a => a.percent >= pm).length, avg = last.length ? Math.round(last.reduce((s, a) => s + a.percent, 0) / last.length) : 0, passPct = last.length ? Math.round(passed / last.length * 100) : 0;
+    const tracked = db.training.filter(t => trMode(t) !== 'open');
+    let req = 0, done = 0;
+    tracked.forEach(t => { const st = trStats(t); req += st.total; done += st.completed.length; });
+    const tpct = req ? Math.round(done / req * 100) : 0, act = db.users.filter(u => u.active !== false).length, qOn = db.quizzes.filter(q => q.enabled).length;
+    const qt = id => { const q = db.quizzes.find(x => x.id === id); return q ? q.title : 'a quiz'; };
+    const ev = db.attempts.map(a => ({ t: a.submitted, k: 'q', x: '<b>' + esc(a.name) + '</b> scored ' + a.score + '/' + a.total + ' (' + a.percent + '%) in ' + esc(qt(a.quizId)) })).concat(db.trainDone.map(r => { const u = db.users.find(x => x.id === r.uid), t = db.training.find(x => x.id === r.tid); return u && t ? { t: r.at, k: 't', x: '<b>' + esc(u.name) + '</b> completed ' + esc(t.title) } : null; }).filter(Boolean)).sort((a, b) => b.t - a.t).slice(0, 8);
+    app.innerHTML = nav('admin') + `<section class="hero live compact"><div class="hero-txt"><p class="hello">${greet()}</p><h1>Training overview</h1><p>${new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</p></div></section>
+ <div class="tiles"><button class="tile" data-nav="employees"><span class="ti">${ico('employees', 20)}</span><b data-count="${act}">0</b><span class="lb">Active employees</span></button><button class="tile" data-nav="quizzes"><span class="ti">${ico('quiz', 20)}</span><b><span data-count="${qOn}">0</span><small>/${db.quizzes.length}</small></b><span class="lb">Quizzes open</span></button><button class="tile" data-nav="participants"><span class="ti">${ico('rank', 20)}</span><b data-count="${db.attempts.length}">0</b><span class="lb">Tests submitted</span></button><button class="tile" data-nav="trstatus"><span class="ti">${ico('trstatus', 20)}</span><b data-count="${req - done}">0</b><span class="lb">Trainings pending</span></button></div>
+ <div class="grid2"><section class="card"><h3>Training completion</h3>${req ? `<div class="split">${ringHtml(tpct, 'completed')}<div class="legend"><p><i class="dot ok"></i><b>${done}</b> completed</p><p><i class="dot warn"></i><b>${req - done}</b> pending</p><p class="small muted">${tracked.length} required topic${tracked.length > 1 ? 's' : ''}</p><button class="btn light" data-nav="trstatus">See who is pending</button></div></div>` : `<p class="muted">No required trainings yet. Add a training and choose the participants who must complete it.</p><button class="btn" data-nav="training">Add a training</button>`}</section>
+ <section class="card"><h3>Quiz results</h3>${last.length ? `<div class="split">${ringHtml(passPct, 'passed')}<div class="legend"><p><b>${passed}</b> of ${last.length} passed</p><p>Average score <b>${avg}%</b></p><p class="small muted">Pass mark ${pm}%</p><button class="btn light" data-nav="participants">Open ranking</button></div></div>` : `<p class="muted">No tests submitted yet. Share a quiz PIN with your team to get started.</p><button class="btn" data-nav="quizzes">Manage quizzes</button>`}</section></div>
+ <section class="card"><h3>Recent activity</h3>${ev.length ? `<ul class="feed">${ev.map(e => `<li><span class="fi ${e.k === 't' ? 't' : ''}">${ico(e.k === 't' ? 'check' : 'quiz', 16)}</span><span class="tx">${e.x}</span><span class="tm">${ago(e.t)}</span></li>`).join('')}</ul>` : '<p class="muted">Test results and completed trainings will appear here.</p>'}</section>
+ <section class="card"><h3>Quick actions</h3><div class="actions"><button class="btn" data-nav="quizzes">${ico('plus', 18)} New quiz</button><button class="btn light" data-nav="employees">Add employees</button><button class="btn light" data-nav="training">Add training</button><button class="btn light" data-nav="reports">Reports</button><button class="btn light" data-nav="settings">Settings</button></div></section>`;
+    setNav('admin');
+}
+function renderParticipant() {
+    view = 'participant';
+    header();
+    const uid = activeUser.id, pm = rpPass(), mine = db.attempts.filter(a => a.userId === uid).sort((a, b) => b.submitted - a.submitted);
+    const qname = qid => { const q = db.quizzes.find(x => x.id === qid); return q ? esc(q.subject) + ' — ' + esc(q.title) : '(removed quiz)'; };
+    const nOf = a => a.attemptNo || db.attempts.filter(x => x.userId === a.userId && x.quizId === a.quizId && x.submitted <= a.submitted).length;
+    const reqT = db.training.filter(t => t.published !== false && trRequired(t, uid)), pendT = reqT.filter(t => !trDone(t.id, uid)).length, open = db.quizzes.filter(q => q.enabled);
+    const taken = new Set(mine.map(a => a.quizId)), qDone = open.filter(q => taken.has(q.id)).length, lb = latestAttempts(mine), avg = lb.length ? Math.round(lb.reduce((s, a) => s + a.percent, 0) / lb.length) : 0;
+    const ringPct = reqT.length ? (reqT.length - pendT) / reqT.length * 100 : (open.length ? qDone / open.length * 100 : 0);
+    app.innerHTML = nav('participant') + `<section class="hero live"><div class="hero-txt"><p class="hello">${greet()}</p><h1>${esc(activeUser.name)}</h1><p>${pendT ? 'You have ' + pendT + ' required training' + (pendT > 1 ? 's' : '') + ' to complete.' : reqT.length ? 'All required trainings are complete.' : 'Pick a quiz below to get started.'}</p><button class="btn ghost" id="refreshBoard" type="button">↻ Refresh</button></div>${ringHtml(ringPct, reqT.length ? 'training done' : 'quizzes done')}</section>
+ <div class="tiles three"><button class="tile" data-nav="training"><span class="lb">Trainings pending</span><b data-count="${pendT}">0</b></button><div class="tile static"><span class="lb">Quizzes taken</span><b><span data-count="${qDone}">0</span><small>/${open.length}</small></b></div><div class="tile static"><span class="lb">Average score</span><b><span data-count="${avg}">0</span><small>%</small></b></div></div>
+ <div id="msg" class="msg"></div>
+ <section class="card">${mine.length ? `<h3>My test results</h3><div class="scroll"><table><thead><tr><th>Quiz</th><th>Attempt</th><th>Marks</th><th>Percent</th><th>Result</th><th>Time</th><th>Date</th><th>Review</th></tr></thead><tbody>${mine.map(a => `<tr><td>${qname(a.quizId)}</td><td>${nOf(a)}</td><td><b>${a.score}/${a.total}</b></td><td>${a.percent}%</td><td class="${a.percent >= pm ? 'ok' : 'err'}"><b>${a.percent >= pm ? 'Pass' : 'Fail'}</b></td><td>${a.duration != null ? fmtT(a.duration) : '—'}</td><td class="small">${new Date(a.submitted).toLocaleDateString()}</td><td>${a.review ? '<button class="btn light" data-review="' + a.id + '">View</button>' : ''}</td></tr>`).join('')}</tbody></table></div>` : ''}<h3 style="margin-top:${mine.length ? '22px' : '0'}">Quizzes</h3><p class="small muted">Enter the quiz PIN to start. Pass mark ${pm}%. A quiz can be retaken only when your administrator allows a retest.</p><div id="quizList"></div></section>`;
+    setNav('participant');
+    $('#refreshBoard').onclick = async () => { try {
+        if (window.cloudPull)
+            await window.cloudPull();
+    }
+    catch (e) { } renderParticipant(); };
+    $('#quizList').innerHTML = open.length ? open.map(q => {
+        const my = mine.filter(a => a.quizId === q.id), last = my[0], grant = db.grants.some(g => g.quizId === q.id && g.userId === uid && !g.used);
+        const status = !my.length ? '<button class="btn" data-unlock="' + q.id + '">Enter quiz PIN</button>' : grant ? '<span class="pill">Retest allowed</span> <button class="btn" data-unlock="' + q.id + '">Enter PIN for retest</button>' : '<span class="pill">Completed</span>';
+        const info = last ? `<p class="small">Latest marks: <b>${last.score}/${last.total} (${last.percent}%)</b> — <span class="${last.percent >= pm ? 'ok' : 'err'}"><b>${last.percent >= pm ? 'Pass' : 'Fail'}</b></span> · Attempts: ${my.length}${!grant && last.percent < pm ? '<br>Need another try? Ask your administrator to allow a retest, then tap Refresh.' : ''}</p>` : '';
+        return `<article class="quiz ${!my.length ? 'st-new' : grant ? 'st-retest' : 'st-done'}"><div class="row"><div><h3>${esc(q.subject)} — ${esc(q.title)}</h3><span class="pill">${q.questions.length} questions</span>${q.timeLimit > 0 ? ` <span class="pill">${q.timeLimit} min limit</span>` : ''}</div><div>${status}</div></div><p class="small muted">${esc(q.description || '')}</p>${info}<div id="unlock-${q.id}"></div></article>`;
+    }).join('') : '<p class="muted">No quizzes are open right now. Your administrator will open one soon.</p>';
+    document.querySelectorAll('[data-unlock]').forEach(b => b.onclick = () => { let q = db.quizzes.find(x => x.id === b.dataset.unlock); document.querySelector('#unlock-' + q.id).innerHTML = `<form class="pinForm" data-id="${q.id}"><label>Quiz access PIN</label><div class="row"><div><input name="pin" required type="password" inputmode="numeric" placeholder="PIN"></div><button class="btn">Unlock quiz</button></div></form><div class="small msg"></div>`; });
+}
+function renderTakeQuiz(q) {
+    view = 'take';
+    const start = getQuizStart(q), L = 'ABCDEFGH', tot = q.questions.length;
+    app.innerHTML = nav('participant') + `<section class="qintro"><p class="hello">${esc(q.subject)}</p><h1>${esc(q.title)}</h1><p class="muted">${esc(q.description || '')}${q.description ? ' · ' : ''}${tot} questions${q.timeLimit > 0 ? ' · ' + q.timeLimit + ' min limit' : ''}</p></section><div class="qhead"><div id="quizTimer" class="timerbar"></div><div class="qprog">${tbar(0)}<span id="qprogTxt">0 / ${tot} answered</span></div></div><form id="takeQuiz" data-id="${q.id}" data-start="${start}">${q.questions.map((item, i) => `<fieldset class="question" aria-label="Question ${i + 1}"><div class="qtitle"><span class="qn">${i + 1}</span><b>${esc(item.text)}</b></div>${item.multiple ? '<p class="small muted qhint">Select all that apply</p>' : ''}${item.img || item.imgData ? `<img alt="Question diagram" class="qpic" data-qpic="${i}">` : ''}${item.choices.map((c, j) => `<label class="choice"><input type="${item.multiple ? 'checkbox' : 'radio'}" name="a${i}" value="${j}"${item.multiple ? '' : ' required'}><span class="lt">${L[j]}</span><span>${esc(c)}</span></label>`).join('')}</fieldset>`).join('')}<div class="qactions"><button class="btn big">Submit answers</button> <button class="btn gray" type="button" id="cancelTest">Leave quiz</button></div></form><div id="msg" class="msg"></div>`;
+    setNav('participant');
+    $('#cancelTest').onclick = renderParticipant;
+    startQuizTimer(q, start);
+    const form = $('#takeQuiz'), upd = () => { let n = 0; q.questions.forEach((it, i) => { const els = [...form.querySelectorAll('input[name="a' + i + '"]')]; els.forEach(x => x.closest('.choice').classList.toggle('sel', x.checked)); if (els.some(x => x.checked))
+        n++; }); const cv = document.querySelector('.qprog .tbar i'); if (cv)
+        cv.style.width = (100 - Math.round(n / tot * 100)) + '%'; $('#qprogTxt').textContent = n + ' / ' + tot + ' answered'; };
+    form.addEventListener('change', upd);
+    q.questions.forEach(async (it, i) => { const im = document.querySelector('[data-qpic="' + i + '"]'); if (!im)
+        return; try {
+        im.src = await qImgSrc(it);
+    }
+    catch (e) {
+        im.replaceWith(Object.assign(document.createElement('span'), { className: 'err small', textContent: 'Picture could not be loaded.' }));
+    } });
+}
+function renderResult(q, attempt) {
+    view = 'participant';
+    const pm = rpPass(), pass = attempt.percent >= pm;
+    app.innerHTML = nav('participant') + `<section class="hero live res ${pass ? 'pass' : 'fail'}"><div class="hero-txt"><p class="hello">${esc(q.subject)} · ${esc(q.title)}</p><h1>${pass ? 'You passed' : 'Not passed yet'}</h1><p>${attempt.score} of ${attempt.total} correct · pass mark ${pm}% · attempt ${attempt.attemptNo}${attempt.timedOut ? ' · time ran out, unanswered questions counted as wrong' : ''}</p></div>${ringHtml(attempt.percent, 'score')}</section><div class="tiles three"><div class="tile static"><span class="lb">Marks</span><b>${attempt.score}<small>/${attempt.total}</small></b></div><div class="tile static"><span class="lb">Time taken</span><b>${fmtT(attempt.duration || 0)}</b></div><div class="tile static"><span class="lb">Result</span><b class="${pass ? 'ok' : 'err'}">${pass ? 'Pass' : 'Fail'}</b></div></div><section class="card"><p>Your result is recorded.${pass ? '' : ' Ask your administrator to allow a retest if you want another attempt.'}</p>${attempt.review ? reviewBlock(attempt.review) : ''}<p style="margin-top:16px"><button class="btn" id="backHome">Return to quizzes</button></p></section>`;
+    setNav('participant');
+    $('#backHome').onclick = renderParticipant;
+    if (attempt.review)
+        wireReview(attempt.review);
+}
+/* ===== interface v2: icons, temper progress, dashboards, dynamic bits ===== */
+const IC = { home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', quiz: '<path d="M9 4h6a1 1 0 0 1 1 1v1h2a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h2V5a1 1 0 0 1 1-1z"/><path d="M9 14l2 2 4-4"/>', rank: '<path d="M5 21V11M12 21V4M19 21v-7"/>', report: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>', settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', employees: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.9 0 5 2.2 5 5.3"/>', training: '<path d="M3 5.5C5.5 4.3 8.5 4.3 12 6c3.5-1.7 6.5-1.7 9-.5V19c-2.5-1.2-5.5-1.2-9 .5-3.5-1.7-6.5-1.7-9-.5z"/><path d="M12 6v13.5"/>', trstatus: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.3 1.3L7 5M3.5 12l1.3 1.3L7 11M3.5 18l1.3 1.3L7 17"/>', account: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>', logout: '<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H10"/>', more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>', clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', theme: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/>' };
+const ico = (k, s = 22) => '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[k] + '</svg>';
+const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
+const ago = ts => { const s = Math.max(0, (Date.now() - ts) / 1000); return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' h ago' : Math.floor(s / 86400) + ' d ago'; };
+const clampP = p => Math.max(0, Math.min(100, Math.round(Number(p) || 0)));
+const tbar = p => { p = clampP(p); return '<div class="tbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p + '"><i data-w="' + (100 - p) + '"></i></div>'; };
+let _rg = 0;
+const TSTOPS = [[0, [239, 202, 114]], [.26, [219, 165, 65]], [.5, [184, 116, 47]], [.76, [139, 74, 165]], [1, [58, 99, 220]]];
+function tcolor(t) { for (let i = 1; i < TSTOPS.length; i++) {
+    if (t <= TSTOPS[i][0]) {
+        const a = TSTOPS[i - 1], b = TSTOPS[i], k = (t - a[0]) / (b[0] - a[0]);
+        return 'rgb(' + [0, 1, 2].map(j => Math.round(a[1][j] + (b[1][j] - a[1][j]) * k)).join(',') + ')';
+    }
+} return 'rgb(58,99,220)'; }
+function ringHtml(pct, sub) {
+    pct = clampP(pct);
+    const id = 'rg' + (++_rg), r = 55, c = +(2 * Math.PI * r).toFixed(1), N = 48;
+    let segs = '';
+    for (let i = 0; i < N; i++) {
+        const a0 = (i / N) * 2 * Math.PI - Math.PI / 2, a1 = ((i + 1) / N) * 2 * Math.PI - Math.PI / 2 + .04;
+        segs += '<path d="M' + (64 + r * Math.cos(a0)).toFixed(2) + ' ' + (64 + r * Math.sin(a0)).toFixed(2) + 'A' + r + ' ' + r + ' 0 0 1 ' + (64 + r * Math.cos(a1)).toFixed(2) + ' ' + (64 + r * Math.sin(a1)).toFixed(2) + '" stroke="' + tcolor(i / (N - 1)) + '"/>';
+    }
+    return '<div class="ringwrap"><svg class="ring" viewBox="0 0 128 128" aria-hidden="true"><defs><mask id="' + id + '" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><circle class="rf" cx="64" cy="64" r="' + r + '" stroke="#fff" data-c="' + c + '" data-pct="' + pct + '" stroke-dasharray="' + c + '" stroke-dashoffset="' + c + '" transform="rotate(-90 64 64)"/></mask></defs><circle class="trk" cx="64" cy="64" r="' + r + '"/><g mask="url(#' + id + ')" class="segs">' + segs + '</g></svg><div class="ringtxt"><b><span data-count="' + pct + '">0</span><small>%</small></b>' + (sub ? '<em>' + sub + '</em>' : '') + '</div></div>';
+}
+const reduceMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function countUp(el) { const to = Number(el.dataset.count) || 0; if (reduceMotion || !to) {
+    el.textContent = to;
+    return;
+} const t0 = performance.now(), D = 900, f = t => { const p = Math.min(1, (t - t0) / D); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1)
+    requestAnimationFrame(f); }; requestAnimationFrame(f); }
+function openMore() {
+    const old = document.getElementById('moreSheet');
+    if (old) {
+        old.remove();
+        return;
+    }
+    const items = [...document.querySelectorAll('.tabs .tab.sec,.tabs .tab.out')].map(b => ({ k: b.dataset.nav, l: b.querySelector('span').textContent, s: b.querySelector('svg').outerHTML }));
+    const d = document.createElement('div');
+    d.id = 'moreSheet';
+    d.innerHTML = '<div class="sheetbg"></div><div class="sheet"><div class="grab"></div>' + items.map(x => '<button class="sheetbtn" type="button" data-go="' + x.k + '">' + x.s + '<span>' + x.l + '</span></button>').join('') + '</div>';
+    document.body.appendChild(d);
+    d.onclick = e => { const b = e.target.closest('[data-go]'); if (b) {
+        const t = document.querySelector('.tabs [data-nav="' + b.dataset.go + '"]');
+        d.remove();
+        if (t)
+            t.click();
+    }
+    else if (e.target.classList.contains('sheetbg'))
+        d.remove(); };
+}
+let _lastKey = '';
+function postRender() {
+    document.body.classList.toggle('focus', view === 'take');
+    const m = document.getElementById('moreSheet');
+    if (m)
+        m.remove();
+    document.querySelectorAll('[data-more]').forEach(b => b.onclick = openMore);
+    document.querySelectorAll('[data-count]').forEach(countUp);
+    const key = view + '|' + window.__tab;
+    if (key !== _lastKey) {
+        _lastKey = key;
+        window.scrollTo(0, 0);
+    }
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+        document.querySelectorAll('.tbar i[data-w]').forEach(i => { i.style.width = i.dataset.w + '%'; });
+        document.querySelectorAll('.rf').forEach(c => { c.style.strokeDashoffset = (+c.dataset.c) * (1 - (+c.dataset.pct) / 100); });
+    }));
+}
+new MutationObserver(() => { app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); postRender(); }).observe(app, { childList: true });
+[['renderAdmin', 'home'], ['renderQuizAdmin', 'quizzes'], ['renderRanking', 'participants'], ['renderReports', 'reports'], ['renderSettings', 'settings'], ['renderEmployees', 'employees'], ['renderTrainingAdmin', 'training'], ['renderTrainingStatus', 'trstatus'], ['renderParticipant', 'home'], ['renderTakeQuiz', 'home'], ['renderResult', 'home'], ['renderReview', 'home'], ['renderTrainingView', 'training'], ['renderAccount', 'account']].forEach(p => { const o = window[p[0]]; if (typeof o !== 'function')
+    return; window[p[0]] = function () { window.__tab = p[1]; return o.apply(this, arguments); }; });
 load();
 renderLogin();
 window.__appReady = true;
 </script><script>(function () {
     const BASE = String(window.CLOUD_DB_URL || '').trim().replace(/\/+$/, '');
     const badge = document.createElement('div');
-    badge.style.cssText = 'position:fixed;right:10px;bottom:10px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:4px 11px;font:12px system-ui,Arial;color:#344054;z-index:99;box-shadow:0 1px 4px #0002';
+    badge.className = 'syncbadge';
     document.body.appendChild(badge);
     function status(t, c) { badge.textContent = t; badge.style.color = c || 'var(--ink)'; }
     if (!BASE || BASE.indexOf('http') !== 0) {
