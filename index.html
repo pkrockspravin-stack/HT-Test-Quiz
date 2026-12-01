@@ -170,6 +170,7 @@ body.focus .tabs{display:none}body.focus main{padding-bottom:40px}
 .syncbadge{position:fixed;left:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:55;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:3px 11px;font:600 11.5px system-ui,Arial,sans-serif;color:var(--ink);box-shadow:0 4px 14px -6px var(--shadow);max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.focus .syncbadge{bottom:12px}
 @media(min-width:840px){.syncbadge{bottom:12px;left:auto;right:14px}}
+.brow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--line3);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--soft)}.brow .binfo{display:flex;flex-direction:column;min-width:0}.brow .bbtn{display:flex;gap:6px;flex-wrap:wrap}.brow .btn{min-height:36px;padding:0 12px;font-size:13.5px}.bfrow{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line3)}.bfrow:last-child{border-bottom:0}
 .qintro{margin:6px 2px 0}.qintro .hello{font-size:13px;font-weight:650;color:var(--muted);margin:0}
 .qhead{position:sticky;top:calc(var(--hh) + env(safe-area-inset-top));z-index:40;background:var(--hdr);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);margin:10px -16px 8px;padding:10px 16px 12px;border-bottom:1px solid var(--line2)}
 .timerbar{display:flex;align-items:center;gap:8px;font-weight:650;color:var(--muted)}.timerbar span{flex:1}.timerbar b{font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
@@ -212,7 +213,7 @@ let activeUser = null;
 let draftQuestions = [];
 const $ = s => document.querySelector(s);
 const esc = s => String(s !== null && s !== void 0 ? s : '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-function fresh() { return { adminPin: '2468', users: [], quizzes: [], attempts: [], training: [], grants: [], trainDone: [] }; }
+function fresh() { return { adminPin: '2468', users: [], quizzes: [], attempts: [], training: [], grants: [], trainDone: [], batches: [] }; }
 function load() { try {
     db = JSON.parse(localStorage.getItem(STORE)) || fresh();
     persistent = true;
@@ -220,7 +221,7 @@ function load() { try {
 catch (_a) {
     db = fresh();
     persistent = false;
-} db.users || (db.users = []); db.quizzes || (db.quizzes = []); db.attempts || (db.attempts = []); db.training || (db.training = []); db.grants || (db.grants = []); db.trainDone || (db.trainDone = []); if (!db.adminPin)
+} db.users || (db.users = []); db.quizzes || (db.quizzes = []); db.attempts || (db.attempts = []); db.training || (db.training = []); db.grants || (db.grants = []); db.trainDone || (db.trainDone = []); db.batches || (db.batches = []); if (!db.adminPin)
     db.adminPin = '2468'; }
 function save() { try {
     localStorage.setItem(STORE, JSON.stringify(db));
@@ -812,6 +813,7 @@ function renderSettings() { view = 'admin'; header(); app.innerHTML = nav('admin
     x.training || (x.training = []);
     x.grants || (x.grants = []);
     x.trainDone || (x.trainDone = []);
+    x.batches || (x.batches = []);
     db = x;
     save();
     renderAdmin();
@@ -1145,6 +1147,7 @@ function drawEmpTable() {
                 return;
             db.users = db.users.filter(x => x.id !== u.id);
             db.trainDone = db.trainDone.filter(r => r.uid !== u.id);
+            db.batches.forEach(b => { b.ids = b.ids.filter(i => i !== u.id); delete b.att[u.id]; });
             save();
             renderEmployees();
         }
@@ -1372,6 +1375,7 @@ function drawTrTable() {
                 fb('/files/' + x.fileId, { method: 'DELETE' }).catch(() => { });
             db.training = db.training.filter(y => y.id !== x.id);
             db.trainDone = db.trainDone.filter(r => r.tid !== x.id);
+            db.batches = db.batches.filter(b => b.tid !== x.id);
             save();
             renderTrainingAdmin();
         }
@@ -1442,8 +1446,12 @@ let tsF = { cat: 'all', stat: 'all', q: '' };
 function renderTrainingStatus() {
     view = 'admin';
     header();
-    app.innerHTML = nav('admin') + `<section class="card"><h1>Training status</h1><p class="muted">Who has completed and who is still pending for each required training.</p><div class="row"><div><label>Category</label><select id="tsCat"><option value="all">All categories</option>${catList().map(c => `<option value="${esc(c)}"${tsF.cat === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></div><div><label>Show</label><select id="tsStat"><option value="all"${tsF.stat === 'all' ? ' selected' : ''}>Completed and pending</option><option value="pending"${tsF.stat === 'pending' ? ' selected' : ''}>Pending only</option><option value="completed"${tsF.stat === 'completed' ? ' selected' : ''}>Completed only</option></select></div><div><label>Search name / ID</label><input id="tsQ" value="${esc(tsF.q)}" placeholder="Name or Employee ID"></div></div><div class="statgrid" id="tsSum" style="margin-top:12px"></div><p><button class="btn light" id="tsCsv" type="button">Export status (CSV)</button></p></section><div id="tsList"></div>`;
+    app.innerHTML = nav('admin') + `<section class="card"><h1>Training status</h1><p class="muted">Who has completed and who is still pending for each required training.</p><div class="row"><div><label>Category</label><select id="tsCat"><option value="all">All categories</option>${catList().map(c => `<option value="${esc(c)}"${tsF.cat === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></div><div><label>Show</label><select id="tsStat"><option value="all"${tsF.stat === 'all' ? ' selected' : ''}>Completed and pending</option><option value="pending"${tsF.stat === 'pending' ? ' selected' : ''}>Pending only</option><option value="completed"${tsF.stat === 'completed' ? ' selected' : ''}>Completed only</option></select></div><div><label>Search name / ID</label><input id="tsQ" value="${esc(tsF.q)}" placeholder="Name or Employee ID"></div></div><div class="statgrid" id="tsSum" style="margin-top:12px"></div><label class="checkrow"><input type="checkbox" id="tsNameFmt"${lsGet('htNameFmt') === 'plain' ? '' : ' checked'}> In attendance forms write names as “Lastname, Firstname” (the last word of the name is taken as the surname)</label><p><button class="btn light" id="tsCsv" type="button">Export status (CSV)</button></p></section><div id="tsList"></div>`;
     setNav('admin');
+    $('#tsNameFmt').onchange = e => { try {
+        localStorage.setItem('htNameFmt', e.target.checked ? 'lf' : 'plain');
+    }
+    catch (x) { } };
     $('#tsCat').onchange = e => { tsF.cat = e.target.value; drawTrainingStatus(); };
     $('#tsStat').onchange = e => { tsF.stat = e.target.value; drawTrainingStatus(); };
     $('#tsQ').oninput = e => { tsF.q = e.target.value; drawTrainingStatus(); };
@@ -1466,6 +1474,7 @@ function drawTrainingStatus() {
             last = t.subject;
         }
         html += `<section class="card"><div class="row"><div><b>${esc(t.title)}</b> ${t.published === false ? '<span class="pill err">Hidden</span>' : ''}<br><span class="small muted">${typeLabel(t)} · ${trMode(t) === 'all' ? 'All employees' : 'Selected employees'} · Completed ${st.completed.length} of ${st.total} (${pct}%)</span></div></div><div style="margin:8px 0 14px">${tbar(pct)}</div>`
+            + batchSection(t)
             + (tsF.stat !== 'pending' ? `<h4 style="margin:6px 0;color:var(--green)">✅ Training completed (${st.completed.length})</h4>${comp.length ? `<div class="scroll"><table><tbody>${comp.map(c => `<tr><td>${esc(c.u.name)}</td><td class="small">${esc(c.u.code)}</td><td class="small">${dshort(c.r.at)}${c.r.by === 'admin' ? ' · by admin' : ''}</td><td><button class="btn gray" data-tdone="${t.id}|${c.u.id}" data-act="undo">Undo</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="small muted">Nobody yet.</p>'}` : '')
             + (tsF.stat !== 'completed' ? `<h4 style="margin:12px 0 6px;color:var(--red)">⏳ Training pending (${st.pending.length})</h4>${pend.length ? `<div class="scroll"><table><tbody>${pend.map(u => `<tr><td>${esc(u.name)}</td><td class="small">${esc(u.code)}</td><td class="small">${esc(u.dept || '')}</td><td><button class="btn light" data-tdone="${t.id}|${u.id}" data-act="mark">Mark completed</button></td></tr>`).join('')}</tbody></table></div>${st.pending.length > 1 && !q ? `<p><button class="btn gray" data-tall="${t.id}">Mark all pending as completed</button></p>` : ''}` : '<p class="small muted">No pending participants. 🎉</p>'}` : '')
             + '</section>';
@@ -1692,8 +1701,384 @@ function postRender() {
     }));
 }
 new MutationObserver(() => { app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); postRender(); }).observe(app, { childList: true });
-[['renderAdmin', 'home'], ['renderQuizAdmin', 'quizzes'], ['renderRanking', 'participants'], ['renderReports', 'reports'], ['renderSettings', 'settings'], ['renderEmployees', 'employees'], ['renderTrainingAdmin', 'training'], ['renderTrainingStatus', 'trstatus'], ['renderParticipant', 'home'], ['renderTakeQuiz', 'home'], ['renderResult', 'home'], ['renderReview', 'home'], ['renderTrainingView', 'training'], ['renderAccount', 'account']].forEach(p => { const o = window[p[0]]; if (typeof o !== 'function')
+[['renderAdmin', 'home'], ['renderQuizAdmin', 'quizzes'], ['renderRanking', 'participants'], ['renderReports', 'reports'], ['renderSettings', 'settings'], ['renderEmployees', 'employees'], ['renderTrainingAdmin', 'training'], ['renderTrainingStatus', 'trstatus'], ['renderBatchForm', 'trstatus'], ['renderParticipant', 'home'], ['renderTakeQuiz', 'home'], ['renderResult', 'home'], ['renderReview', 'home'], ['renderTrainingView', 'training'], ['renderAccount', 'account']].forEach(p => { const o = window[p[0]]; if (typeof o !== 'function')
     return; window[p[0]] = function () { window.__tab = p[1]; return o.apply(this, arguments); }; });
+/* ---------- training batches + Proof of Participation form ---------- */
+const DELIV = ['Classroom', 'Online', 'On-the-job', 'Blended'];
+const pad2 = n => String(n).padStart(2, '0');
+const fmtDT = v => { if (!v)
+    return ''; const d = new Date(v); if (isNaN(d))
+    return ''; return pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+const lsGet = k => { try {
+    return localStorage.getItem(k);
+}
+catch (e) {
+    return null;
+} };
+const nameFmt = n => { n = String(n || '').trim(); if (lsGet('htNameFmt') === 'plain' || n.indexOf(',') >= 0)
+    return n; const w = n.split(/\s+/); return w.length < 2 ? n : w[w.length - 1] + ', ' + w.slice(0, -1).join(' '); };
+const batchesOf = tid => db.batches.filter(b => b.tid === tid).sort((a, b) => String(a.start).localeCompare(String(b.start)));
+const hoursBetween = (s, e) => { const a = new Date(s), b = new Date(e); return isNaN(a) || isNaN(b) || b <= a ? '' : +(((b - a) / 36e5).toFixed(2)); };
+function syncBatchDone(b) {
+    const t0 = new Date(b.start).getTime() || Date.now(), yes = new Set(b.ids.filter(u => b.att[u] !== 'no'));
+    db.trainDone = db.trainDone.filter(r => !(r.batch === b.id && !yes.has(r.uid)));
+    yes.forEach(uid => { const r = db.trainDone.find(x => x.tid === b.tid && x.uid === uid); if (r) {
+        r.batch = b.id;
+        r.at = t0;
+    }
+    else
+        db.trainDone.push({ id: id(), tid: b.tid, uid: uid, at: t0, by: 'admin', batch: b.id }); });
+}
+function batchSection(t) {
+    const bs = batchesOf(t.id);
+    return '<h4 style="margin:18px 0 8px">🗓 Training batches &amp; attendance form</h4>' + (bs.length ? bs.map(b => {
+        const att = b.ids.filter(u => b.att[u] !== 'no').length;
+        return '<div class="brow"><div class="binfo"><b>' + esc(b.name) + '</b><span class="small muted">' + esc(fmtDT(b.start)) + (b.end ? ' – ' + esc(fmtDT(b.end).slice(11)) : '') + ' · ' + b.ids.length + ' participant' + (b.ids.length === 1 ? '' : 's') + ' · ' + att + ' attended</span></div><div class="bbtn"><button class="btn light" type="button" data-bdl="' + b.id + '|docx">Word</button><button class="btn light" type="button" data-bdl="' + b.id + '|pdf">PDF</button><button class="btn gray" type="button" data-bedit="' + b.id + '">Edit</button><button class="btn red" type="button" data-bdel="' + b.id + '">Delete</button></div></div>';
+    }).join('') : '<p class="small muted">No batches yet. Record each training session (Batch 1, Batch 2 …) to get its Proof of Participation form.</p>') + '<p style="margin-top:10px"><button class="btn" type="button" data-bnew="' + t.id + '">＋ New batch</button></p>';
+}
+document.addEventListener('click', e => {
+    const nb = e.target.closest('[data-bnew]');
+    if (nb) {
+        bfState = null;
+        return renderBatchForm(nb.dataset.bnew, null);
+    }
+    const eb = e.target.closest('[data-bedit]');
+    if (eb) {
+        const b = db.batches.find(x => x.id === eb.dataset.bedit);
+        if (b) {
+            bfState = null;
+            renderBatchForm(b.tid, b.id);
+        }
+        return;
+    }
+    const db_ = e.target.closest('[data-bdel]');
+    if (db_) {
+        const b = db.batches.find(x => x.id === db_.dataset.bdel);
+        if (b && confirm('Delete "' + b.name + '"? The attendance recorded in this batch will be removed and those participants will show as pending again.')) {
+            db.batches = db.batches.filter(x => x.id !== b.id);
+            db.trainDone = db.trainDone.filter(r => r.batch !== b.id);
+            save();
+            drawTrainingStatus();
+        }
+        return;
+    }
+    const dl_ = e.target.closest('[data-bdl]');
+    if (dl_) {
+        const p = dl_.dataset.bdl.split('|');
+        downloadBatchForm(p[0], p[1], dl_);
+    }
+});
+let bfState = null;
+function renderBatchForm(tid, bid) {
+    view = 'admin';
+    header();
+    const t = db.training.find(x => x.id === tid);
+    if (!t)
+        return renderTrainingStatus();
+    const b = bid ? db.batches.find(x => x.id === bid) : null, others = batchesOf(tid).filter(x => x.id !== bid), prev = others[others.length - 1] || {};
+    if (!bfState || bfState.tid !== tid || bfState.bid !== bid) {
+        const m = new Map();
+        if (b)
+            b.ids.forEach(u => m.set(u, b.att[u] === 'no' ? 'no' : 'yes'));
+        bfState = { tid: tid, bid: bid, pick: m, all: false };
+    }
+    const v = k => esc(b ? b[k] : (prev[k] || '')), nm = b ? b.name : 'Batch ' + (others.length + 1);
+    app.innerHTML = nav('admin') + `<section class="card"><p class="small muted">Training status › ${esc(t.subject || '')} › ${esc(t.title)}</p><h1>${b ? 'Edit batch' : 'New batch'}</h1><p class="muted">Record one training session. Attendance is saved for the participants you mark as attended, and the Proof of Participation form is filled in automatically (the signature column stays empty for hand signing).</p>
+ <form id="batchForm"><div class="row"><div><label>Batch name</label><input name="name" required maxlength="60" value="${esc(nm)}"></div><div><label>Training ID (class ID)</label><input name="classId" maxlength="60" value="${b ? esc(b.classId) : ''}"></div></div>
+ <label>Course title</label><input name="title" required maxlength="160" value="${esc(b ? b.title : t.title)}">
+ <div class="row"><div><label>Start (date and time)</label><input name="start" type="datetime-local" required value="${b ? esc(b.start) : ''}"></div><div><label>End (date and time)</label><input name="end" type="datetime-local" required value="${b ? esc(b.end) : ''}"></div></div>
+ <div class="row"><div><label>Location</label><input name="location" maxlength="80" value="${v('location')}"></div><div><label>Delivery method</label><select name="delivery">${DELIV.map(d => `<option${(b ? b.delivery : prev.delivery) === d ? ' selected' : ''}>${d}</option>`).join('')}</select></div></div>
+ <div class="row"><div><label>Duration in hours (blank = from start and end)</label><input name="hours" type="number" step="0.25" min="0" value="${b && b.hours ? esc(b.hours) : ''}"></div><div><label>Room</label><input name="room" maxlength="60" value="${v('room')}"></div><div><label>Trainer</label><input name="trainer" maxlength="80" value="${v('trainer')}"></div></div>
+ <h3 style="margin-top:20px">Participants</h3>
+ <div class="row"><div><input id="bfSearch" placeholder="Search name, ID or department"></div><button type="button" class="btn light" id="bfReq">Select all required</button><button type="button" class="btn gray" id="bfClear">Clear</button></div>
+ <label class="checkrow"><input type="checkbox" id="bfAll"> Show all employees (not only those required for this training)</label>
+ <div id="bfList" style="max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px 12px"></div><p class="small muted" id="bfCount"></p>
+ <p><button class="btn big">${b ? 'Save changes' : 'Save batch'}</button> <button type="button" class="btn gray" id="bfCancel">Cancel</button></p></form><div id="msg" class="msg"></div></section>`;
+    setNav('admin');
+    $('#bfCancel').onclick = () => { bfState = null; renderTrainingStatus(); };
+    $('#bfSearch').oninput = bfDraw;
+    $('#bfAll').onchange = e => { bfState.all = e.target.checked; bfDraw(); };
+    $('#bfClear').onclick = () => { bfState.pick.clear(); bfDraw(); };
+    $('#bfReq').onclick = () => { trAssigned(t).forEach(u => { if (!db.batches.some(x => x.tid === tid && x.id !== bid && x.ids.indexOf(u.id) >= 0) && !bfState.pick.has(u.id))
+        bfState.pick.set(u.id, 'yes'); }); bfDraw(); };
+    bfDraw();
+}
+function bfDraw() {
+    const st = bfState, t = db.training.find(x => x.id === st.tid), req = new Set(trAssigned(t).map(u => u.id)), q = ($('#bfSearch').value || '').toLowerCase();
+    const list = db.users.filter(u => (u.active !== false || st.pick.has(u.id)) && (st.all || req.has(u.id) || st.pick.has(u.id)) && (!q || [u.name, u.code, u.dept].join(' ').toLowerCase().indexOf(q) >= 0)).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+    $('#bfList').innerHTML = list.length ? list.map(u => {
+        const oth = db.batches.find(x => x.tid === st.tid && x.id !== st.bid && x.ids.indexOf(u.id) >= 0), on = st.pick.has(u.id);
+        return `<div class="bfrow"><label class="checkrow" style="margin:6px 0;flex:1"><input type="checkbox" data-bf="${u.id}"${on ? ' checked' : ''}${oth ? ' disabled' : ''}> <span>${esc(u.name)} <span class="small muted">· ${esc(u.code)}${u.dept ? ' · ' + esc(u.dept) : ''}${req.has(u.id) ? '' : ' · not required'}${oth ? ' · already in ' + esc(oth.name) : ''}</span></span></label><select data-bfatt="${u.id}" class="${on ? '' : 'hidden'}" style="width:auto;min-height:38px"><option value="yes"${st.pick.get(u.id) === 'no' ? '' : ' selected'}>Attended</option><option value="no"${st.pick.get(u.id) === 'no' ? ' selected' : ''}>Absent</option></select></div>`;
+    }).join('') : '<p class="small muted">No employees to show. Tick “Show all employees” or add employees first.</p>';
+    const cnt = () => { let a = 0; st.pick.forEach(x => { if (x !== 'no')
+        a++; }); $('#bfCount').textContent = st.pick.size + ' selected · ' + a + ' attended'; };
+    cnt();
+    document.querySelectorAll('[data-bf]').forEach(c => c.onchange = () => { const id_ = c.dataset.bf, sel = document.querySelector('[data-bfatt="' + id_ + '"]'); if (c.checked) {
+        st.pick.set(id_, sel.value);
+        sel.classList.remove('hidden');
+    }
+    else {
+        st.pick.delete(id_);
+        sel.classList.add('hidden');
+    } cnt(); });
+    document.querySelectorAll('[data-bfatt]').forEach(s => s.onchange = () => { st.pick.set(s.dataset.bfatt, s.value); cnt(); });
+}
+function saveBatch(form) {
+    const f = new FormData(form), st = bfState, g = k => String(f.get(k) || '').trim();
+    if (!st)
+        return;
+    if (!g('start') || !g('end'))
+        return msg('Please enter the start and end date and time.', 'err');
+    if (new Date(g('end')) <= new Date(g('start')))
+        return msg('The end must be after the start.', 'err');
+    if (!st.pick.size)
+        return msg('Select at least one participant.', 'err');
+    const att = {}, ids = [];
+    st.pick.forEach((val, uid) => { ids.push(uid); att[uid] = val; });
+    const o = { tid: st.tid, name: g('name'), classId: g('classId'), title: g('title'), start: g('start'), end: g('end'), location: g('location'), delivery: g('delivery'), hours: Number(g('hours')) || hoursBetween(g('start'), g('end')), room: g('room'), trainer: g('trainer'), ids: ids, att: att };
+    let b = st.bid && db.batches.find(x => x.id === st.bid);
+    if (b)
+        Object.assign(b, o, { updated: Date.now() });
+    else {
+        b = Object.assign({ id: id(), created: Date.now() }, o);
+        db.batches.push(b);
+    }
+    syncBatchDone(b);
+    save();
+    bfState = null;
+    renderTrainingStatus();
+}
+/* ----- form model and page plan (same layout as the Proof of Participation template) ----- */
+function batchModel(b) {
+    const t = db.training.find(x => x.id === b.tid) || {};
+    const rows = b.ids.map(u => db.users.find(x => x.id === u)).filter(Boolean).map(u => ({ name: nameFmt(u.name), code: u.code || '', att: b.att[u.id] === 'no' ? 'no' : 'yes' })).sort((a, c) => a.name.localeCompare(c.name));
+    return { classId: b.classId || '', title: b.title || t.title || '', start: fmtDT(b.start), end: fmtDT(b.end), location: b.location || '', delivery: b.delivery || '', hours: b.hours ? String(b.hours) : '', room: b.room || '', trainer: b.trainer || '', rows: rows };
+}
+function planPages(n) {
+    const R = n <= 15 ? 15 : 15 + 13 * Math.ceil((n - 15) / 13), pages = [];
+    let i = 0;
+    const take = c => { const a = []; for (let k = 1; k <= c; k++)
+        a.push(i + k); i += c; return a; };
+    pages.push({ kind: 'first', nums: take(9) });
+    let rest = R - 9;
+    while (rest > 6) {
+        pages.push({ kind: 'mid', nums: take(13) });
+        rest -= 13;
+    }
+    pages.push({ kind: 'last', nums: take(6), adhoc: [R + 1, R + 2, R + 3] });
+    return pages;
+}
+const FOOT1 = 'The "Attendance" column is filled in by the trainer with a yes or no, while the first three columns (last name, first name, employee ID number, as well as the signature) are completed by the training participant.';
+const FOOT2 = 'This document does not apply to the countries Spain, South Africa, Mexico, and Slovakia. Local versions of this document must include the minimum content presented in this document.';
+const FOOT3 = 'TL000071 "Proof of Participation" form - Version "6" 2026-04 created by Schaeffler Academy';
+/* ----- Word (.docx) built in the browser ----- */
+const _crcT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++)
+        c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+} return t; })();
+const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++)
+    c = _crcT[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zipStore(files) {
+    const enc = new TextEncoder(), parts = [], cd = [];
+    let off = 0;
+    const u16 = v => [v & 255, (v >> 8) & 255], u32 = v => [v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >>> 24) & 255];
+    files.forEach(f => {
+        const nm = enc.encode(f.name), d = enc.encode(f.data), crc = crc32(d);
+        const lh = new Uint8Array([0x50, 0x4b, 3, 4].concat(u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc), u32(d.length), u32(d.length), u16(nm.length), u16(0)));
+        parts.push(lh, nm, d);
+        cd.push({ nm: nm, crc: crc, len: d.length, off: off });
+        off += lh.length + nm.length + d.length;
+    });
+    const cdStart = off;
+    let cdSize = 0;
+    cd.forEach(e => { const h = new Uint8Array([0x50, 0x4b, 1, 2].concat(u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(e.crc), u32(e.len), u32(e.len), u16(e.nm.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(e.off))); parts.push(h, e.nm); cdSize += h.length + e.nm.length; });
+    parts.push(new Uint8Array([0x50, 0x4b, 5, 6].concat(u16(0), u16(0), u16(cd.length), u16(cd.length), u32(cdSize), u32(cdStart), u16(0))));
+    return new Blob(parts, { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
+const XE = s => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
+const wRun = (t, o) => { o = o || {}; return '<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>' + (o.b ? '<w:b/>' : '') + '<w:sz w:val="' + (o.sz || 22) + '"/><w:szCs w:val="' + (o.sz || 22) + '"/>' + (o.u ? '<w:u w:val="single"/>' : '') + (o.sup ? '<w:vertAlign w:val="superscript"/>' : '') + '</w:rPr><w:t xml:space="preserve">' + XE(t) + '</w:t></w:r>'; };
+const wPara = (inner, o) => { o = o || {}; return '<w:p><w:pPr>' + (o.keep ? '<w:keepNext/>' : '') + (o.pb ? '<w:pageBreakBefore/>' : '') + (o.border ? '<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="1" w:color="000000"/></w:pBdr>' : '') + '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after || 0) + '" w:line="240" w:lineRule="auto"/>' + (o.jc ? '<w:jc w:val="' + o.jc + '"/>' : '') + (o.sz ? '<w:rPr><w:sz w:val="' + o.sz + '"/><w:szCs w:val="' + o.sz + '"/></w:rPr>' : '') + '</w:pPr>' + inner + '</w:p>'; };
+const wCell = (w, inner, o) => { o = o || {}; return '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/>' + (o.span ? '<w:gridSpan w:val="' + o.span + '"/>' : '') + (o.bb ? '<w:tcBorders><w:bottom w:val="single" w:sz="6" w:space="0" w:color="000000"/></w:tcBorders>' : '') + '<w:vAlign w:val="' + (o.va || 'center') + '"/></w:tcPr>' + (inner || wPara('')) + '</w:tc>'; };
+const wTbl = (cols, rows, bordered) => '<w:tbl><w:tblPr><w:tblW w:w="' + cols.reduce((a, b) => a + b, 0) + '" w:type="dxa"/>' + (bordered ? '<w:tblBorders><w:top w:val="single" w:sz="6" w:space="0" w:color="000000"/><w:left w:val="single" w:sz="6" w:space="0" w:color="000000"/><w:bottom w:val="single" w:sz="6" w:space="0" w:color="000000"/><w:right w:val="single" w:sz="6" w:space="0" w:color="000000"/><w:insideH w:val="single" w:sz="6" w:space="0" w:color="000000"/><w:insideV w:val="single" w:sz="6" w:space="0" w:color="000000"/></w:tblBorders>' : '') + '<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' + cols.map(c => '<w:gridCol w:w="' + c + '"/>').join('') + '</w:tblGrid>' + rows.join('') + '</w:tbl>';
+const PCOLS = [1390, 5740, 1770, 4470, 1768];
+function wFieldTable(pairs, vw) { return wTbl([2900, vw], pairs.map(p => '<w:tr><w:trPr><w:trHeight w:val="330" w:hRule="atLeast"/></w:trPr>' + wCell(2900, wPara(wRun(p[0], { sz: 24 }), {}), {}) + wCell(vw, wPara(wRun(p[1], { sz: 24 }), {}), { bb: true }) + '</w:tr>'), false); }
+function wHeadRow() {
+    const h = (t, w, sup) => wCell(w, wPara(wRun(t, { b: true, sz: 22 }) + (sup ? wRun(' 1', { sz: 16, sup: true }) : ''), {}), {});
+    return '<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="600" w:hRule="atLeast"/><w:tblHeader/></w:trPr>' + wCell(PCOLS[0], wPara(wRun('Participant', { b: true }), {}) + wPara(wRun('Count', { b: true }), {})) + wCell(PCOLS[1], wPara(wRun('Lastname, Firstname', { b: true }), {})) + wCell(PCOLS[2], wPara(wRun('Employee ID', { b: true }), {}) + wPara(wRun('number', { b: true }), {})) + wCell(PCOLS[3], wPara(wRun('Signature', { b: true }), {})) + wCell(PCOLS[4], wPara(wRun('Attendance', { b: true }), {}) + wPara(wRun('(yes/no)', { b: true }) + wRun(' 1', { sz: 16, sup: true }), {})) + '</w:tr>';
+}
+function wDataRow(n, r) { return '<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="510" w:hRule="atLeast"/></w:trPr>' + wCell(PCOLS[0], wPara(wRun(n + '.'), { jc: 'right' }), { va: 'bottom' }) + wCell(PCOLS[1], wPara(r ? wRun(r.name) : '')) + wCell(PCOLS[2], wPara(r ? wRun(r.code) : '')) + wCell(PCOLS[3], wPara('')) + wCell(PCOLS[4], wPara(r ? wRun(r.att) : '')) + '</w:tr>'; }
+function buildDocx(m) {
+    const pages = planPages(m.rows.length), body = [];
+    const top = (pb) => wPara(wRun('Proof of Participation', { b: true, u: true, sz: 36 }), { pb: pb, after: 60 }) + wFieldTable([['Training ID (class ID):', m.classId], ['Course Title:', m.title], ['Start (Date and Time):', m.start], ['End (Date and Time):', m.end]], 6200);
+    pages.forEach((pg, pi) => {
+        body.push(top(pi > 0));
+        if (pg.kind === 'first') {
+            body.push(wPara('', { border: true, before: 40, after: 40, sz: 8 }), wFieldTable([['Location:', m.location], ['Delivery Method:', m.delivery], ['Duration in hours:', m.hours], ['Room:', m.room], ['Trainer:', m.trainer]], 4200), wPara(wRun('Please prepare this list ahead of the training and add participant details beforehand.'), { before: 120, after: 100 }));
+        }
+        else
+            body.push(wPara('', { after: 100, sz: 8 }));
+        body.push(wTbl(PCOLS, [wHeadRow()].concat(pg.nums.map(n => wDataRow(n, m.rows[n - 1]))), true));
+        if (pg.kind === 'last') {
+            body.push(wPara(wRun('You can add additional ad-hoc participants manually here:'), { before: 160, after: 100 }), wTbl(PCOLS, [wHeadRow()].concat(pg.adhoc.map(n => wDataRow(n, null))), true), wPara(wRun('Signature Trainer: ________________________________________ (with my signature I confirm the accuracy of the above information)'), { before: 280 }));
+        }
+        else
+            body.push(wPara('', { sz: 8 }));
+    });
+    const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+    const sect = '<w:sectPr><w:footerReference w:type="default" r:id="rId2"/><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="700" w:right="850" w:bottom="1100" w:left="850" w:header="400" w:footer="250" w:gutter="0"/></w:sectPr>';
+    const doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' + W + '><w:body>' + body.join('') + sect + '</w:body></w:document>';
+    const foot = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ' + W + '>' + wPara(wRun('1', { sz: 13, sup: true }) + wRun(FOOT1, { sz: 13 }), { after: 40 }) + wPara(wRun(FOOT2, { sz: 13 }), { after: 40 }) + wPara(wRun(FOOT3, { sz: 13 }), { after: 40 }) + wPara(wRun('INTERNAL', { sz: 16 }), { jc: 'center' }) + '</w:ftr>';
+    const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Arial" w:cs="Arial"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="en-GB"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>';
+    const ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>';
+    const rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+    const drels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>';
+    return zipStore([{ name: '[Content_Types].xml', data: ct }, { name: '_rels/.rels', data: rels }, { name: 'word/document.xml', data: doc }, { name: 'word/_rels/document.xml.rels', data: drels }, { name: 'word/styles.xml', data: styles }, { name: 'word/footer1.xml', data: foot }]);
+}
+/* ----- PDF: each page is drawn on a canvas (any language prints correctly) and wrapped as a print-ready PDF ----- */
+function drawFormPage(ctx, K, m, pg) {
+    const F = (px, b) => (b ? 'bold ' : '') + (px * K) + 'px Arial, "Segoe UI", Roboto, "Noto Sans", sans-serif';
+    const T = (t, x, y, px, o) => {
+        o = o || {};
+        let s = px;
+        ctx.font = F(s, o.b);
+        if (o.max) {
+            while (ctx.measureText(t).width > o.max * K && s > px * .6) {
+                s -= .5;
+                ctx.font = F(s, o.b);
+            }
+        }
+        ctx.textAlign = o.al || 'left';
+        ctx.fillText(t, x * K, y * K);
+        return ctx.measureText(t).width / K;
+    };
+    const L = (x1, y1, x2, y2, w) => { ctx.lineWidth = (w || 1) * K; ctx.beginPath(); ctx.moveTo(x1 * K, y1 * K); ctx.lineTo(x2 * K, y2 * K); ctx.stroke(); };
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, 1290 * K, 912 * K);
+    ctx.fillStyle = '#000';
+    ctx.strokeStyle = '#000';
+    const tw = T('Proof of Participation', 42, 111, 30, { b: true });
+    L(42, 116, 42 + tw, 116, 2);
+    [['Training ID (class ID):', m.classId], ['Course Title:', m.title], ['Start (Date and Time):', m.start], ['End (Date and Time):', m.end]].forEach((p, i) => { const y = 137 + i * 24.5; T(p[0], 42, y, 19); L(262, y + 2, 644, y + 2, 1); T(p[1], 266, y - 2, 19, { max: 372 }); });
+    const col = [42, 152, 607, 746, 1100, 1240];
+    const head = (y) => {
+        L(col[0], y, col[5], y, 1.2);
+        L(col[0], y + 58, col[5], y + 58, 1.2);
+        col.forEach(x => L(x, y, x, y + 58, 1.2));
+        T('Participant', col[0] + 9, y + 35, 17, { b: true });
+        T('Count', col[0] + 9, y + 54, 17, { b: true });
+        T('Lastname, Firstname', col[1] + 9, y + 35, 17, { b: true });
+        T('Employee ID', col[2] + 9, y + 35, 17, { b: true });
+        T('number', col[2] + 9, y + 54, 17, { b: true });
+        T('Signature', col[3] + 9, y + 35, 17, { b: true });
+        T('Attendance', col[4] + 7, y + 35, 17, { b: true });
+        const w = T('(yes/no)', col[4] + 7, y + 54, 17, { b: true });
+        T('1', col[4] + 10 + w, y + 49, 10);
+    };
+    const rowsAt = (y0, nums, rows) => {
+        nums.forEach((n, i) => { const y = y0 + i * 39.2; L(col[0], y + 39.2, col[5], y + 39.2, 1.2); const r = rows[n - 1]; T(n + '.', col[1] - 9, y + 36, 17, { al: 'right' }); if (r) {
+            T(r.name, col[1] + 9, y + 26, 17, { max: col[2] - col[1] - 18 });
+            T(r.code, col[2] + 9, y + 26, 17, { max: col[3] - col[2] - 18 });
+            T(r.att, col[4] + 9, y + 26, 17);
+        } });
+        const h = nums.length * 39.2;
+        col.forEach(x => L(x, y0, x, y0 + h, 1.2));
+        return y0 + h;
+    };
+    if (pg.kind === 'first') {
+        L(40, 240, 1160, 240, 1.5);
+        [['Location:', m.location], ['Delivery Method:', m.delivery], ['Duration in hours:', m.hours], ['Room:', m.room], ['Trainer:', m.trainer]].forEach((p, i) => { const y = 258 + i * 21.2; T(p[0], 42, y, 19); L(262, y + 3, 640, y + 3, 1); T(p[1], 266, y - 1, 19, { max: 370 }); });
+        T('Please prepare this list ahead of the training and add participant details beforehand.', 42, 376, 18);
+        head(403);
+        rowsAt(461, pg.nums, m.rows);
+    }
+    else {
+        head(233);
+        const yEnd = rowsAt(291, pg.nums, m.rows);
+        if (pg.kind === 'last') {
+            T('You can add additional ad-hoc participants manually here:', 42, yEnd + 29, 18);
+            head(yEnd + 36);
+            rowsAt(yEnd + 94, pg.adhoc, []);
+            T('Signature Trainer:', 42, 797, 19);
+            L(187, 799, 563, 799, 1);
+            T('(with my signature I confirm the accuracy of the above information)', 569, 797, 19);
+        }
+    }
+    T('1', 42, 832, 8);
+    T(FOOT1, 47, 836, 8);
+    T(FOOT2, 42, 858, 8);
+    T(FOOT3, 42, 879, 8);
+    T('INTERNAL', 645, 897, 13, { al: 'center' });
+}
+function buildPdfForm(m) {
+    const pages = planPages(m.rows.length), W = 2339, H = 1654, K = W / 1290, jp = [];
+    pages.forEach(pg => {
+        const cv = document.createElement('canvas');
+        cv.width = W;
+        cv.height = H;
+        drawFormPage(cv.getContext('2d'), K, m, pg);
+        const b64 = cv.toDataURL('image/jpeg', 0.92).split(',')[1], bin = atob(b64), u = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++)
+            u[i] = bin.charCodeAt(i);
+        jp.push({ bytes: u, w: W, h: H });
+    });
+    const enc = new TextEncoder(), ch = [], offs = [];
+    let len = 0;
+    const add = x => { const u = typeof x === 'string' ? enc.encode(x) : x; ch.push(u); len += u.length; };
+    const n = jp.length;
+    add('%PDF-1.4\n');
+    offs[1] = len;
+    add('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    offs[2] = len;
+    add('2 0 obj\n<< /Type /Pages /Kids [' + jp.map((_, i) => (3 + 3 * i) + ' 0 R').join(' ') + '] /Count ' + n + ' >>\nendobj\n');
+    jp.forEach((j, i) => {
+        const p = 3 + 3 * i, c = p + 1, im = p + 2, cs = 'q 841.89 0 0 595.28 0 0 cm /Im0 Do Q';
+        offs[p] = len;
+        add(p + ' 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 841.89 595.28] /Resources << /XObject << /Im0 ' + im + ' 0 R >> >> /Contents ' + c + ' 0 R >>\nendobj\n');
+        offs[c] = len;
+        add(c + ' 0 obj\n<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream\nendobj\n');
+        offs[im] = len;
+        add(im + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + j.w + ' /Height ' + j.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + j.bytes.length + ' >>\nstream\n');
+        add(j.bytes);
+        add('\nendstream\nendobj\n');
+    });
+    const xr = len, total = 3 * n + 3;
+    let x = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+    for (let i = 1; i < total; i++)
+        x += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+    add(x + 'trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF');
+    return new Blob(ch, { type: 'application/pdf' });
+}
+async function downloadBatchForm(bid, kind, btn) {
+    const b = db.batches.find(x => x.id === bid);
+    if (!b)
+        return;
+    const m = batchModel(b), safe = s => String(s).replace(/[^A-Za-z0-9\-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);
+    const base = 'Proof-of-Participation_' + (safe(m.title) || 'training') + '_' + (safe(b.name) || 'batch') + '_' + String(b.start || '').slice(0, 10);
+    const old = btn && btn.textContent;
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = '…';
+    }
+    try {
+        if (kind === 'docx')
+            saveBlob(buildDocx(m), base + '.docx');
+        else
+            saveBlob(buildPdfForm(m), base + '.pdf');
+    }
+    catch (e) {
+        alert('Could not create the form: ' + (e && e.message || e));
+    }
+    if (btn) {
+        btn.disabled = false;
+        btn.textContent = old;
+    }
+}
+app.addEventListener('submit', e => { if (e.target.id === 'batchForm') {
+    e.preventDefault();
+    saveBatch(e.target);
+} });
 load();
 renderLogin();
 window.__appReady = true;
@@ -1707,7 +2092,7 @@ window.__appReady = true;
         status('Not configured (local only)', '#b54708');
         return;
     }
-    const COLS = ['users', 'quizzes', 'attempts', 'training', 'grants', 'trainDone'];
+    const COLS = ['users', 'quizzes', 'attempts', 'training', 'grants', 'trainDone', 'batches'];
     let snap = {}, busy = false, booted = false;
     const initial = flat0();
     function flat(d) {
@@ -1760,7 +2145,7 @@ window.__appReady = true;
         }
     }
     function build(cloud) {
-        const d = { adminPin: '2468', users: [], quizzes: [], attempts: [], training: [], grants: [], trainDone: [] };
+        const d = { adminPin: '2468', users: [], quizzes: [], attempts: [], training: [], grants: [], trainDone: [], batches: [] };
         const s = cloud.settings || {};
         const p = v => { try {
             return JSON.parse(v);
@@ -1785,7 +2170,7 @@ window.__appReady = true;
             o['settings/' + k] = s[k];
         return o;
     }
-    async function fetchCore() { const ks = ['users', 'quizzes', 'attempts', 'training', 'grants', 'trainDone', 'settings']; const rs = await Promise.all(ks.map(k => fetch(BASE + '/' + k + '.json'))); if (rs.some(r => !r.ok))
+    async function fetchCore() { const ks = ['users', 'quizzes', 'attempts', 'training', 'grants', 'trainDone', 'batches', 'settings']; const rs = await Promise.all(ks.map(k => fetch(BASE + '/' + k + '.json'))); if (rs.some(r => !r.ok))
         throw new Error('http'); const js = await Promise.all(rs.map(r => r.json())); const o = {}; ks.forEach((k, i) => { if (js[i] != null)
         o[k] = js[i]; }); return o; }
     async function pull() {
@@ -1799,7 +2184,7 @@ window.__appReady = true;
                 return;
             if (booted && Object.keys(diff()).length)
                 return;
-            const has = cloud && (cloud.users || cloud.quizzes || cloud.attempts || cloud.training || cloud.grants || cloud.trainDone || cloud.settings);
+            const has = cloud && (cloud.users || cloud.quizzes || cloud.attempts || cloud.training || cloud.grants || cloud.trainDone || cloud.batches || cloud.settings);
             if (has) {
                 const mine = booted ? {} : flat(db); // records created in this browser before first sync
                 snap = cloudFlat(cloud);
