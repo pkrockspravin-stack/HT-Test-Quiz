@@ -171,6 +171,29 @@ body.focus .tabs{display:none}body.focus main{padding-bottom:40px}
 body.focus .syncbadge{bottom:12px}
 @media(min-width:840px){.syncbadge{bottom:12px;left:auto;right:14px}}
 .brow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--line3);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--soft)}.brow .binfo{display:flex;flex-direction:column;min-width:0}.brow .bbtn{display:flex;gap:6px;flex-wrap:wrap}.brow .btn{min-height:36px;padding:0 12px;font-size:13.5px}.bfrow{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line3)}.bfrow:last-child{border-bottom:0}
+.alert{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-radius:16px;padding:14px 16px;margin:12px 0}
+.alert.bad{background:rgba(180,35,24,.1);border:1px solid rgba(180,35,24,.4)}.alert.info{background:var(--tabact);border:1px solid var(--line2)}
+.alert .small{margin-top:2px}
+.mnav{display:flex;align-items:center;gap:8px;margin:14px 0 10px}.mnav .mt{flex:1;text-align:center;font-size:18px;letter-spacing:-.01em}.mnav .btn{min-height:40px;padding:0 14px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-h{font-size:12px;font-weight:700;color:var(--muted);text-align:center;padding:4px 0}
+.cal-day{display:flex;flex-direction:column;align-items:stretch;gap:3px;min-height:92px;padding:6px;border:1px solid var(--line2);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;overflow:hidden}
+.cal-day.empty{background:transparent;border-color:transparent;cursor:default}
+.cal-day.today .dn{background:var(--blue);color:#fff}.cal-day.sel{outline:2px solid var(--blue);outline-offset:-2px;background:var(--tabact)}
+.dn{align-self:flex-start;display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;font-weight:700;font-size:13px}
+.ev{display:block;font-style:normal;font-size:11px;line-height:1.25;border-radius:5px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev.s-up{background:var(--tabact);color:var(--tabactink)}.ev.s-bad{background:rgba(180,35,24,.14);color:var(--red)}.ev.s-ok{background:rgba(10,122,74,.14);color:var(--green)}.ev.more{color:var(--muted)}
+.dots{display:none;gap:3px;flex-wrap:wrap}.dots u,.legend2 u{display:inline-block;width:8px;height:8px;border-radius:50%;text-decoration:none}
+u.s-up{background:var(--blue)}u.s-bad{background:var(--red)}u.s-ok{background:var(--green)}
+.legend2{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:10px}.legend2 u{margin-right:6px}
+.sitem{display:flex;gap:12px;border:1px solid var(--line3);border-left:5px solid var(--blue);border-radius:12px;padding:12px;margin:8px 0;background:var(--surface)}
+.sitem.s-bad{border-left-color:var(--red)}.sitem.s-ok{border-left-color:var(--green)}
+.stime{display:flex;flex-direction:column;align-items:center;min-width:48px;font-variant-numeric:tabular-nums}.stime span{font-size:12px;color:var(--muted)}
+.sbody{flex:1;min-width:0}.sact{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.sact .btn{min-height:36px;padding:0 12px;font-size:13.5px}
+.pill.st-up{color:var(--blue)}.pill.st-bad{color:var(--red)}.pill.st-ok{color:var(--green)}
+.sdate{font-size:13px;font-weight:700;color:var(--muted);margin:10px 0 0}
+.dlbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:20px;padding-top:14px;border-top:1px solid var(--line3)}.dlbar .btn{min-height:38px}
+@media(max-width:600px){.dn{align-self:center}.cal{gap:3px}.cal-day{min-height:54px;padding:4px;align-items:center}.ev{display:none}.dots{display:flex;justify-content:center}.sitem{flex-direction:column;gap:6px}.stime{flex-direction:row;gap:6px;align-items:baseline}}
 .qintro{margin:6px 2px 0}.qintro .hello{font-size:13px;font-weight:650;color:var(--muted);margin:0}
 .qhead{position:sticky;top:calc(var(--hh) + env(safe-area-inset-top));z-index:40;background:var(--hdr);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);margin:10px -16px 8px;padding:10px 16px 12px;border-bottom:1px solid var(--line2)}
 .timerbar{display:flex;align-items:center;gap:8px;font-weight:650;color:var(--muted)}.timerbar span{flex:1}.timerbar b{font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
@@ -273,7 +296,11 @@ else if (role === 'admin') {
         renderTrainingAdmin();
     if (n === 'trstatus')
         renderTrainingStatus();
+    if (n === 'schedule')
+        renderSchedule();
 }
+else if (n === 'schedule')
+    renderSchedule();
 else if (n === 'training')
     renderTrainingView();
 else if (n === 'account')
@@ -1005,8 +1032,8 @@ function pendCount() { if (!activeUser)
 function pendBanner() { const n = pendCount(); return n ? `<p class="err"><b>⏳ You have ${n} pending required training${n > 1 ? 's' : ''}.</b> <button class="btn light" data-nav="training" type="button">Open training</button></p>` : ''; }
 const dshort = ts => new Date(ts).toLocaleDateString();
 let trSeg = null;
-function completeBar(t) { const uid = activeUser.id; if (!trRequired(t, uid) || trDone(t.id, uid))
-    return ''; return t.selfDone === false ? '<p class="small muted" style="margin-top:12px">Your supervisor will mark this training as completed after the session.</p>' : `<p style="margin-top:14px"><button class="btn" type="button" data-complete="${t.id}">✅ Mark this training as completed</button></p>`; }
+function completeBar(t) { const uid = activeUser.id; if (!trRequired(t, uid))
+    return ''; const d = trDone(t.id, uid); return d ? '<p class="small ok" style="margin-top:12px"><b>✔ Completed on ' + dshort(d.at) + '</b> – recorded by your administrator.</p>' : '<p class="small muted" style="margin-top:12px">⏳ Pending – your administrator records your attendance after the training, and it then moves to Done.</p>'; }
 function renderTrainingView() {
     view = 'participant';
     header();
@@ -1021,7 +1048,7 @@ function renderTrainingView() {
     const shown = trSeg === 'pending' ? pend : trSeg === 'completed' ? comp : items;
     const cats = [...new Set(shown.map(t => t.subject || 'Others'))].sort((a, b) => catIdx(a) - catIdx(b) || a.localeCompare(b));
     const seg = (k, l, n) => `<button class="segbtn${trSeg === k ? ' active' : ''}" type="button" data-seg="${k}">${l} (${n})</button>`;
-    app.innerHTML = nav('participant') + `<section class="card"><h1>Training</h1><p class="muted">Required trainings are assigned to you by your administrator. Open each topic, study it, then mark it as completed.</p><div class="seg" style="margin-top:12px">${seg('pending', 'Pending', pend.length)}${seg('completed', 'Done', comp.length)}${seg('all', 'All', items.length)}</div><div id="trList">${shown.length ? cats.map(c => `<h3 style="margin-top:20px">${esc(c)}</h3>` + shown.filter(t => (t.subject || 'Others') === c).sort((a, b) => (a.created || 0) - (b.created || 0)).map(t => { const d = trDone(t.id, uid); return `<article class="quiz"><div class="row"><div><b>${esc(t.title)}</b> <span class="pill">${typeLabel(t)}</span> ${req(t) ? (d ? `<span class="pill" style="color:var(--green)">✔ Completed ${dshort(d.at)}</span>` : '<span class="pill" style="color:var(--red)">⏳ Pending</span>') : '<span class="pill">Reading</span>'}</div><div><button class="btn light" data-open="${t.id}">Open</button></div></div><div id="tr-${t.id}"></div></article>`; }).join('')).join('') : `<p class="muted">${trSeg === 'pending' ? '🎉 You have no pending trainings.' : trSeg === 'completed' ? 'No completed trainings yet.' : 'No training material has been added yet.'}</p>`}</div></section>`;
+    app.innerHTML = nav('participant') + `<section class="card"><h1>Training</h1><p class="muted">Required trainings are assigned to you by your administrator. Open each topic and study it. Your administrator records your attendance, and the topic then moves to Done.</p><div class="seg" style="margin-top:12px">${seg('pending', 'Pending', pend.length)}${seg('completed', 'Done', comp.length)}${seg('all', 'All', items.length)}</div><div id="trList">${shown.length ? cats.map(c => `<h3 style="margin-top:20px">${esc(c)}</h3>` + shown.filter(t => (t.subject || 'Others') === c).sort((a, b) => (a.created || 0) - (b.created || 0)).map(t => { const d = trDone(t.id, uid); return `<article class="quiz"><div class="row"><div><b>${esc(t.title)}</b> <span class="pill">${typeLabel(t)}</span> ${req(t) ? (d ? `<span class="pill" style="color:var(--green)">✔ Completed ${dshort(d.at)}</span>` : '<span class="pill" style="color:var(--red)">⏳ Pending</span>') : '<span class="pill">Reading</span>'}</div><div><button class="btn light" data-open="${t.id}">Open</button></div></div><div id="tr-${t.id}"></div></article>`; }).join('')).join('') : `<p class="muted">${trSeg === 'pending' ? '🎉 You have no pending trainings.' : trSeg === 'completed' ? 'No completed trainings yet.' : 'No training material has been added yet.'}</p>`}</div></section>`;
     setNav('participant');
     document.querySelectorAll('[data-seg]').forEach(b => b.onclick = () => { trSeg = b.dataset.seg; renderTrainingView(); });
     document.querySelectorAll('[data-open]').forEach(b => b.onclick = async () => {
@@ -1067,19 +1094,6 @@ function renderTrainingView() {
             box.innerHTML = `<div style="white-space:pre-wrap;margin-top:12px">${linkify(t.content)}</div>` + completeBar(t);
     });
 }
-document.addEventListener('click', e => {
-    const b = e.target.closest('[data-complete]');
-    if (!b || !activeUser)
-        return;
-    const t = db.training.find(x => x.id === b.dataset.complete);
-    if (!t || trDone(t.id, activeUser.id))
-        return;
-    if (!confirm('Confirm that you have completed this training:\n"' + t.title + '"'))
-        return;
-    db.trainDone.push({ id: id(), tid: t.id, uid: activeUser.id, at: Date.now(), by: 'self' });
-    save();
-    renderTrainingView();
-});
 /* ---------- admin: employees ---------- */
 let editEmp = null, lastCreds = [];
 function credsCard() { return lastCreds.length ? `<section class="card"><h2>New login details</h2><p class="small muted">Passwords are stored encrypted and cannot be viewed again. Download or note these now and share them privately with each employee. You can reset a password at any time.</p><div class="scroll"><table><tr><th>Name</th><th>Employee ID</th><th>Password</th></tr>${lastCreds.map(c => `<tr><td>${esc(c.name)}</td><td>${esc(c.code)}</td><td><b>${esc(c.pw)}</b></td></tr>`).join('')}</table></div><p><button class="btn light" id="credCsv" type="button">Download CSV</button> <button class="btn gray" id="credClose" type="button">Done (hide)</button></p></section>` : ''; }
@@ -1329,7 +1343,6 @@ function renderTrainingAdmin() {
  <h3 style="margin-top:18px">Required participants</h3>
  <select name="mode" id="trMode"><option value="selected"${mode === 'selected' ? ' selected' : ''}>Selected employees (add participant names below)</option><option value="all"${mode === 'all' ? ' selected' : ''}>All employees</option><option value="open"${mode === 'open' ? ' selected' : ''}>Everyone can read – not required, no tracking</option></select>
  <div id="trPickBox"><div class="row"><div><input id="trPickSearch" placeholder="Search name, ID or department"></div><button type="button" class="btn light" id="trPickAll">Select all shown</button><button type="button" class="btn gray" id="trPickNone">Clear all</button></div><div id="trPickList" style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin-top:8px"></div><p class="small muted" id="trPickCount"></p></div>
- <label class="checkrow" id="trSelfRow"><input type="checkbox" name="selfDone"${t && t.selfDone === false ? '' : ' checked'}> Participants can mark this training as completed themselves (untick if you will mark completion yourself after a classroom session)</label>
  <label class="checkrow"><input type="checkbox" name="published"${t && t.published === false ? '' : ' checked'}> Visible to employees</label>
  <p><button class="btn">${t ? 'Save changes' : 'Add training'}</button>${t ? ' <button type="button" class="btn gray" id="trCancel">Cancel</button>' : ''}</p></form><div id="msg" class="msg"></div></section>
  <section class="card"><h2>Added trainings <span class="pill">${db.training.length}</span></h2>${db.training.length ? `<div class="row"><div><label>Show category</label><select id="trFilter"><option value="all">All categories</option>${cats.map(c => `<option value="${esc(c)}"${fl === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></div></div><div id="trTable"></div>` : '<p class="muted">Nothing added yet.</p>'}</section>`;
@@ -1337,7 +1350,7 @@ function renderTrainingAdmin() {
     const sync = () => { const v = $('#trType').value; $('#trFileBox').classList.toggle('hidden', v !== 'file'); $('#trTextBox').classList.toggle('hidden', v === 'file'); $('#trContent').required = v !== 'file'; const l = v === 'link'; $('#trLab').textContent = l ? 'Web address (must start with https://)' : 'Content'; $('#trContent').rows = l ? 2 : 6; $('#trContent').placeholder = l ? 'https://...' : 'Type or paste the training notes here'; };
     $('#trType').onchange = sync;
     sync();
-    const syncMode = () => { const m = $('#trMode').value; $('#trPickBox').classList.toggle('hidden', m !== 'selected'); $('#trSelfRow').classList.toggle('hidden', m === 'open'); };
+    const syncMode = () => { const m = $('#trMode').value; $('#trPickBox').classList.toggle('hidden', m !== 'selected'); void 0; };
     $('#trMode').onchange = syncMode;
     syncMode();
     $('#trCat').onchange = () => { $('#trNewCat').classList.toggle('hidden', $('#trCat').value !== '__new'); if ($('#trCat').value === '__new')
@@ -1391,7 +1404,7 @@ async function saveTraining(form) {
     const mode = f.get('mode'), users = mode === 'selected' ? [...trPick] : [];
     if (mode === 'selected' && !users.length)
         return msg('Add at least one participant for this required training (or choose "All employees").', 'err');
-    const o = { title: f.get('title').trim(), subject: cat, type, content: type === 'file' ? '' : f.get('content').trim(), published: !!f.get('published'), assign: { mode, users }, selfDone: !!f.get('selfDone') };
+    const o = { title: f.get('title').trim(), subject: cat, type, content: type === 'file' ? '' : f.get('content').trim(), published: !!f.get('published'), assign: { mode, users }, selfDone: false };
     if (!o.title)
         return;
     if (type !== 'file' && !o.content)
@@ -1458,6 +1471,7 @@ function renderTrainingStatus() {
     $('#tsCsv').onclick = () => { const rows = [['Category', 'Training', 'Employee', 'Employee ID', 'Department', 'Status', 'Completed on', 'Marked by']]; db.training.filter(t => trMode(t) !== 'open').sort((a, b) => catIdx(a.subject) - catIdx(b.subject) || String(a.title).localeCompare(b.title)).forEach(t => { const st = trStats(t); st.completed.forEach(c => rows.push([t.subject, t.title, c.u.name, c.u.code, c.u.dept || '', 'Completed', new Date(c.r.at).toLocaleDateString(), c.r.by === 'admin' ? 'Admin' : 'Employee'])); st.pending.forEach(u => rows.push([t.subject, t.title, u.name, u.code, u.dept || '', 'Pending', '', ''])); }); dl('training-status.csv', rows.map(r => r.map(csvq).join(',')).join('\r\n')); };
     drawTrainingStatus();
 }
+function selfNote() { const n = db.trainDone.filter(r => r.by === 'self').length; return n ? '<section class="card" style="border-left:5px solid var(--amber)"><b>⚠ ' + n + ' completion' + (n > 1 ? 's were' : ' was') + ' marked by employees themselves</b><p class="small muted">These are not verified. Reset them to pending, then record real attendance through a batch.</p><button class="btn gray" type="button" id="tsResetSelf">Reset them to pending</button></section>' : ''; }
 function drawTrainingStatus() {
     const q = tsF.q.trim().toLowerCase(), match = u => !q || (u.name + ' ' + u.code).toLowerCase().includes(q);
     const topics = db.training.filter(t => trMode(t) !== 'open' && (tsF.cat === 'all' || t.subject === tsF.cat)).sort((a, b) => catIdx(a.subject) - catIdx(b.subject) || (a.subject || '').localeCompare(b.subject || '') || (a.created || 0) - (b.created || 0));
@@ -1475,11 +1489,17 @@ function drawTrainingStatus() {
         }
         html += `<section class="card"><div class="row"><div><b>${esc(t.title)}</b> ${t.published === false ? '<span class="pill err">Hidden</span>' : ''}<br><span class="small muted">${typeLabel(t)} · ${trMode(t) === 'all' ? 'All employees' : 'Selected employees'} · Completed ${st.completed.length} of ${st.total} (${pct}%)</span></div></div><div style="margin:8px 0 14px">${tbar(pct)}</div>`
             + batchSection(t)
-            + (tsF.stat !== 'pending' ? `<h4 style="margin:6px 0;color:var(--green)">✅ Training completed (${st.completed.length})</h4>${comp.length ? `<div class="scroll"><table><tbody>${comp.map(c => `<tr><td>${esc(c.u.name)}</td><td class="small">${esc(c.u.code)}</td><td class="small">${dshort(c.r.at)}${c.r.by === 'admin' ? ' · by admin' : ''}</td><td><button class="btn gray" data-tdone="${t.id}|${c.u.id}" data-act="undo">Undo</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="small muted">Nobody yet.</p>'}` : '')
+            + (tsF.stat !== 'pending' ? `<h4 style="margin:6px 0;color:var(--green)">✅ Training completed (${st.completed.length})</h4>${comp.length ? `<div class="scroll"><table><tbody>${comp.map(c => `<tr><td>${esc(c.u.name)}</td><td class="small">${esc(c.u.code)}</td><td class="small">${dshort(c.r.at)}${c.r.by === 'self' ? ' · <span style="color:var(--amber)">marked by employee (not verified)</span>' : ' · by admin'}</td><td><button class="btn gray" data-tdone="${t.id}|${c.u.id}" data-act="undo">Undo</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="small muted">Nobody yet.</p>'}` : '')
             + (tsF.stat !== 'completed' ? `<h4 style="margin:12px 0 6px;color:var(--red)">⏳ Training pending (${st.pending.length})</h4>${pend.length ? `<div class="scroll"><table><tbody>${pend.map(u => `<tr><td>${esc(u.name)}</td><td class="small">${esc(u.code)}</td><td class="small">${esc(u.dept || '')}</td><td><button class="btn light" data-tdone="${t.id}|${u.id}" data-act="mark">Mark completed</button></td></tr>`).join('')}</tbody></table></div>${st.pending.length > 1 && !q ? `<p><button class="btn gray" data-tall="${t.id}">Mark all pending as completed</button></p>` : ''}` : '<p class="small muted">No pending participants. 🎉</p>'}` : '')
             + '</section>';
     });
-    $('#tsList').innerHTML = html || '<section class="card"><p class="muted">No required trainings found. Add a training in the Training tab and choose the required participants.</p></section>';
+    $('#tsList').innerHTML = selfNote() + (html || '<section class="card"><p class="muted">No required trainings found. Add a training in the Training tab and choose the required participants.</p></section>');
+    if ($('#tsResetSelf'))
+        $('#tsResetSelf').onclick = () => { const n = db.trainDone.filter(r => r.by === 'self').length; if (confirm('Reset ' + n + ' completion(s) marked by employees to pending? Record their attendance through a batch afterwards.')) {
+            db.trainDone = db.trainDone.filter(r => r.by !== 'self');
+            save();
+            drawTrainingStatus();
+        } };
     document.querySelectorAll('[data-tdone]').forEach(b => b.onclick = () => {
         const [tid, uid] = b.dataset.tdone.split('|');
         if (b.dataset.act === 'mark') {
@@ -1542,8 +1562,9 @@ function header() { const el = document.querySelector('#headerUser'); if (!activ
     return;
 } const n = String(activeUser.name || '').trim(), ini = n.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?'; el.innerHTML = '<span class="hchip"><span class="av">' + esc(ini) + '</span><span class="un">' + esc(n) + '</span></span>'; }
 function nav(role) {
-    const adm = [['home', 'Dashboard', 'home', 0], ['quizzes', 'Quizzes', 'quiz', 0], ['training', 'Training', 'training', 0], ['employees', 'Employees', 'employees', 0], ['participants', 'Ranking', 'rank', 1], ['reports', 'Reports', 'report', 1], ['trstatus', 'Training status', 'trstatus', 1], ['settings', 'Settings', 'settings', 1]];
-    const pc = pendCount(), par = [['home', 'Quizzes', 'quiz', 0], ['training', 'Training' + (pc ? ' (' + pc + ')' : ''), 'training', 0], ['account', 'Account', 'account', 0]];
+    const sb = schedBadge(), sl = 'Schedule' + (sb ? ' (' + sb + ')' : ''), pc = pendCount();
+    const adm = [['home', 'Dashboard', 'home', 0], ['quizzes', 'Quizzes', 'quiz', 0], ['training', 'Training', 'training', 0], ['schedule', sl, 'calendar', 0], ['employees', 'Employees', 'employees', 1], ['participants', 'Ranking', 'rank', 1], ['reports', 'Reports', 'report', 1], ['trstatus', 'Training status', 'trstatus', 1], ['settings', 'Settings', 'settings', 1]];
+    const par = [['home', 'Quizzes', 'quiz', 0], ['training', 'Training' + (pc ? ' (' + pc + ')' : ''), 'training', 0], ['schedule', sl, 'calendar', 0], ['account', 'Account', 'account', 0]];
     const list = role === 'admin' ? adm : par;
     return '<nav class="tabs" data-role="' + role + '" aria-label="Main">' + list.map(x => '<button class="tab' + (x[3] ? ' sec' : '') + (window.__tab === x[0] ? ' active' : '') + '" data-nav="' + x[0] + '">' + ico(x[2]) + '<span>' + x[1] + '</span></button>').join('') + (role === 'admin' ? '<button class="tab more" type="button" data-more="1">' + ico('more') + '<span>More</span></button>' : '') + '<button class="tab out" data-nav="logout">' + ico('logout') + '<span>Sign out</span></button></nav>';
 }
@@ -1551,6 +1572,8 @@ function renderLogin() {
     view = 'login';
     activeUser = null;
     window.__tab = '';
+    sc = null;
+    bfState = null;
     header();
     app.innerHTML = `<section class="hero live login"><span class="biglogo htl" id="heroLogo"></span><h1>HT Training</h1><p>Heat treatment learning and testing for the shop floor.</p></section><section class="card login-card"><div class="seg" role="tablist"><button class="segbtn active" data-tab="participant">Employee</button><button class="segbtn" data-tab="admin">Administrator</button></div><div id="loginForm"></div><div id="msg" class="msg" aria-live="polite"></div></section>`;
     setTimeout(() => { const hl = document.getElementById('hdrLogo'), h = document.getElementById('heroLogo'); if (h && hl && !h.innerHTML)
@@ -1568,7 +1591,7 @@ function renderAdmin() {
     const tpct = req ? Math.round(done / req * 100) : 0, act = db.users.filter(u => u.active !== false).length, qOn = db.quizzes.filter(q => q.enabled).length;
     const qt = id => { const q = db.quizzes.find(x => x.id === id); return q ? q.title : 'a quiz'; };
     const ev = db.attempts.map(a => ({ t: a.submitted, k: 'q', x: '<b>' + esc(a.name) + '</b> scored ' + a.score + '/' + a.total + ' (' + a.percent + '%) in ' + esc(qt(a.quizId)) })).concat(db.trainDone.map(r => { const u = db.users.find(x => x.id === r.uid), t = db.training.find(x => x.id === r.tid); return u && t ? { t: r.at, k: 't', x: '<b>' + esc(u.name) + '</b> completed ' + esc(t.title) } : null; }).filter(Boolean)).sort((a, b) => b.t - a.t).slice(0, 8);
-    app.innerHTML = nav('admin') + `<section class="hero live compact"><div class="hero-txt"><p class="hello">${greet()}</p><h1>Training overview</h1><p>${new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</p></div></section>
+    app.innerHTML = nav('admin') + `<section class="hero live compact"><div class="hero-txt"><p class="hello">${greet()}</p><h1>Training overview</h1><p>${new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</p></div></section>${adminAlert()}
  <div class="tiles"><button class="tile" data-nav="employees"><span class="ti">${ico('employees', 20)}</span><b data-count="${act}">0</b><span class="lb">Active employees</span></button><button class="tile" data-nav="quizzes"><span class="ti">${ico('quiz', 20)}</span><b><span data-count="${qOn}">0</span><small>/${db.quizzes.length}</small></b><span class="lb">Quizzes open</span></button><button class="tile" data-nav="participants"><span class="ti">${ico('rank', 20)}</span><b data-count="${db.attempts.length}">0</b><span class="lb">Tests submitted</span></button><button class="tile" data-nav="trstatus"><span class="ti">${ico('trstatus', 20)}</span><b data-count="${req - done}">0</b><span class="lb">Trainings pending</span></button></div>
  <div class="grid2"><section class="card"><h3>Training completion</h3>${req ? `<div class="split">${ringHtml(tpct, 'completed')}<div class="legend"><p><i class="dot ok"></i><b>${done}</b> completed</p><p><i class="dot warn"></i><b>${req - done}</b> pending</p><p class="small muted">${tracked.length} required topic${tracked.length > 1 ? 's' : ''}</p><button class="btn light" data-nav="trstatus">See who is pending</button></div></div>` : `<p class="muted">No required trainings yet. Add a training and choose the participants who must complete it.</p><button class="btn" data-nav="training">Add a training</button>`}</section>
  <section class="card"><h3>Quiz results</h3>${last.length ? `<div class="split">${ringHtml(passPct, 'passed')}<div class="legend"><p><b>${passed}</b> of ${last.length} passed</p><p>Average score <b>${avg}%</b></p><p class="small muted">Pass mark ${pm}%</p><button class="btn light" data-nav="participants">Open ranking</button></div></div>` : `<p class="muted">No tests submitted yet. Share a quiz PIN with your team to get started.</p><button class="btn" data-nav="quizzes">Manage quizzes</button>`}</section></div>
@@ -1587,7 +1610,7 @@ function renderParticipant() {
     const ringPct = reqT.length ? (reqT.length - pendT) / reqT.length * 100 : (open.length ? qDone / open.length * 100 : 0);
     app.innerHTML = nav('participant') + `<section class="hero live"><div class="hero-txt"><p class="hello">${greet()}</p><h1>${esc(activeUser.name)}</h1><p>${pendT ? 'You have ' + pendT + ' required training' + (pendT > 1 ? 's' : '') + ' to complete.' : reqT.length ? 'All required trainings are complete.' : 'Pick a quiz below to get started.'}</p><button class="btn ghost" id="refreshBoard" type="button">↻ Refresh</button></div>${ringHtml(ringPct, reqT.length ? 'training done' : 'quizzes done')}</section>
  <div class="tiles three"><button class="tile" data-nav="training"><span class="lb">Trainings pending</span><b data-count="${pendT}">0</b></button><div class="tile static"><span class="lb">Quizzes taken</span><b><span data-count="${qDone}">0</span><small>/${open.length}</small></b></div><div class="tile static"><span class="lb">Average score</span><b><span data-count="${avg}">0</span><small>%</small></b></div></div>
- <div id="msg" class="msg"></div>
+ ${schedBanner()}<div id="msg" class="msg"></div>
  <section class="card">${mine.length ? `<h3>My test results</h3><div class="scroll"><table><thead><tr><th>Quiz</th><th>Attempt</th><th>Marks</th><th>Percent</th><th>Result</th><th>Time</th><th>Date</th><th>Review</th></tr></thead><tbody>${mine.map(a => `<tr><td>${qname(a.quizId)}</td><td>${nOf(a)}</td><td><b>${a.score}/${a.total}</b></td><td>${a.percent}%</td><td class="${a.percent >= pm ? 'ok' : 'err'}"><b>${a.percent >= pm ? 'Pass' : 'Fail'}</b></td><td>${a.duration != null ? fmtT(a.duration) : '—'}</td><td class="small">${new Date(a.submitted).toLocaleDateString()}</td><td>${a.review ? '<button class="btn light" data-review="' + a.id + '">View</button>' : ''}</td></tr>`).join('')}</tbody></table></div>` : ''}<h3 style="margin-top:${mine.length ? '22px' : '0'}">Quizzes</h3><p class="small muted">Enter the quiz PIN to start. Pass mark ${pm}%. A quiz can be retaken only when your administrator allows a retest.</p><div id="quizList"></div></section>`;
     setNav('participant');
     $('#refreshBoard').onclick = async () => { try {
@@ -1632,7 +1655,7 @@ function renderResult(q, attempt) {
         wireReview(attempt.review);
 }
 /* ===== interface v2: icons, temper progress, dashboards, dynamic bits ===== */
-const IC = { home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', quiz: '<path d="M9 4h6a1 1 0 0 1 1 1v1h2a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h2V5a1 1 0 0 1 1-1z"/><path d="M9 14l2 2 4-4"/>', rank: '<path d="M5 21V11M12 21V4M19 21v-7"/>', report: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>', settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', employees: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.9 0 5 2.2 5 5.3"/>', training: '<path d="M3 5.5C5.5 4.3 8.5 4.3 12 6c3.5-1.7 6.5-1.7 9-.5V19c-2.5-1.2-5.5-1.2-9 .5-3.5-1.7-6.5-1.7-9-.5z"/><path d="M12 6v13.5"/>', trstatus: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.3 1.3L7 5M3.5 12l1.3 1.3L7 11M3.5 18l1.3 1.3L7 17"/>', account: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>', logout: '<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H10"/>', more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>', clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', theme: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/>' };
+const IC = { home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', quiz: '<path d="M9 4h6a1 1 0 0 1 1 1v1h2a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h2V5a1 1 0 0 1 1-1z"/><path d="M9 14l2 2 4-4"/>', rank: '<path d="M5 21V11M12 21V4M19 21v-7"/>', report: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>', settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', employees: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.9 0 5 2.2 5 5.3"/>', training: '<path d="M3 5.5C5.5 4.3 8.5 4.3 12 6c3.5-1.7 6.5-1.7 9-.5V19c-2.5-1.2-5.5-1.2-9 .5-3.5-1.7-6.5-1.7-9-.5z"/><path d="M12 6v13.5"/>', trstatus: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.3 1.3L7 5M3.5 12l1.3 1.3L7 11M3.5 18l1.3 1.3L7 17"/>', account: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>', logout: '<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H10"/>', more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>', calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', theme: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/>' };
 const ico = (k, s = 22) => '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[k] + '</svg>';
 const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
 const ago = ts => { const s = Math.max(0, (Date.now() - ts) / 1000); return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' h ago' : Math.floor(s / 86400) + ' d ago'; };
@@ -1701,7 +1724,7 @@ function postRender() {
     }));
 }
 new MutationObserver(() => { app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); postRender(); }).observe(app, { childList: true });
-[['renderAdmin', 'home'], ['renderQuizAdmin', 'quizzes'], ['renderRanking', 'participants'], ['renderReports', 'reports'], ['renderSettings', 'settings'], ['renderEmployees', 'employees'], ['renderTrainingAdmin', 'training'], ['renderTrainingStatus', 'trstatus'], ['renderBatchForm', 'trstatus'], ['renderParticipant', 'home'], ['renderTakeQuiz', 'home'], ['renderResult', 'home'], ['renderReview', 'home'], ['renderTrainingView', 'training'], ['renderAccount', 'account']].forEach(p => { const o = window[p[0]]; if (typeof o !== 'function')
+[['renderAdmin', 'home'], ['renderQuizAdmin', 'quizzes'], ['renderRanking', 'participants'], ['renderReports', 'reports'], ['renderSettings', 'settings'], ['renderEmployees', 'employees'], ['renderTrainingAdmin', 'training'], ['renderTrainingStatus', 'trstatus'], ['renderBatchForm', 'trstatus'], ['renderSchedule', 'schedule'], ['renderParticipant', 'home'], ['renderTakeQuiz', 'home'], ['renderResult', 'home'], ['renderReview', 'home'], ['renderTrainingView', 'training'], ['renderAccount', 'account']].forEach(p => { const o = window[p[0]]; if (typeof o !== 'function')
     return; window[p[0]] = function () { window.__tab = p[1]; return o.apply(this, arguments); }; });
 /* ---------- training batches + Proof of Participation form ---------- */
 const DELIV = ['Classroom', 'Online', 'On-the-job', 'Blended'];
@@ -1720,45 +1743,64 @@ const nameFmt = n => { n = String(n || '').trim(); if (lsGet('htNameFmt') === 'p
 const batchesOf = tid => db.batches.filter(b => b.tid === tid).sort((a, b) => String(a.start).localeCompare(String(b.start)));
 const hoursBetween = (s, e) => { const a = new Date(s), b = new Date(e); return isNaN(a) || isNaN(b) || b <= a ? '' : +(((b - a) / 36e5).toFixed(2)); };
 function syncBatchDone(b) {
+    if (b.status === 'planned') {
+        db.trainDone = db.trainDone.filter(r => r.batch !== b.id);
+        return;
+    }
     const t0 = new Date(b.start).getTime() || Date.now(), yes = new Set(b.ids.filter(u => b.att[u] !== 'no'));
     db.trainDone = db.trainDone.filter(r => !(r.batch === b.id && !yes.has(r.uid)));
     yes.forEach(uid => { const r = db.trainDone.find(x => x.tid === b.tid && x.uid === uid); if (r) {
         r.batch = b.id;
         r.at = t0;
+        r.by = 'admin';
     }
     else
         db.trainDone.push({ id: id(), tid: b.tid, uid: uid, at: t0, by: 'admin', batch: b.id }); });
 }
+const isPlanned = b => b.status === 'planned';
 function batchSection(t) {
     const bs = batchesOf(t.id);
     return '<h4 style="margin:18px 0 8px">🗓 Training batches &amp; attendance form</h4>' + (bs.length ? bs.map(b => {
-        const att = b.ids.filter(u => b.att[u] !== 'no').length;
-        return '<div class="brow"><div class="binfo"><b>' + esc(b.name) + '</b><span class="small muted">' + esc(fmtDT(b.start)) + (b.end ? ' – ' + esc(fmtDT(b.end).slice(11)) : '') + ' · ' + b.ids.length + ' participant' + (b.ids.length === 1 ? '' : 's') + ' · ' + att + ' attended</span></div><div class="bbtn"><button class="btn light" type="button" data-bdl="' + b.id + '|docx">Word</button><button class="btn light" type="button" data-bdl="' + b.id + '|pdf">PDF</button><button class="btn gray" type="button" data-bedit="' + b.id + '">Edit</button><button class="btn red" type="button" data-bdel="' + b.id + '">Delete</button></div></div>';
-    }).join('') : '<p class="small muted">No batches yet. Record each training session (Batch 1, Batch 2 …) to get its Proof of Participation form.</p>') + '<p style="margin-top:10px"><button class="btn" type="button" data-bnew="' + t.id + '">＋ New batch</button></p>';
+        const att = b.ids.filter(u => b.att[u] !== 'no').length, pl = isPlanned(b), od = pl && bEnd(b) < new Date();
+        return '<div class="brow"><div class="binfo"><b>' + esc(b.name) + (pl ? ' <span class="pill" style="color:' + (od ? 'var(--red)' : 'var(--blue)') + '">' + (od ? 'Overdue' : 'Scheduled') + '</span>' : '') + '</b><span class="small muted">' + esc(fmtDT(b.start)) + (b.end ? ' – ' + esc(fmtDT(b.end).slice(11)) : '') + ' · ' + b.ids.length + ' participant' + (b.ids.length === 1 ? '' : 's') + (pl ? '' : ' · ' + att + ' attended') + '</span></div><div class="bbtn">' + (pl ? '<button class="btn" type="button" data-brec="' + b.id + '">Record attendance</button>' : '') + '<button class="btn light" type="button" data-bdl="' + b.id + '|docx">Word</button><button class="btn light" type="button" data-bdl="' + b.id + '|pdf">PDF</button><button class="btn gray" type="button" data-bedit="' + b.id + '">Edit</button><button class="btn red" type="button" data-bdel="' + b.id + '">Delete</button></div></div>';
+    }).join('') : '<p class="small muted">No batches yet. Schedule or record each training session (Batch 1, Batch 2 …) to get its Proof of Participation form.</p>') + '<p style="margin-top:10px"><button class="btn" type="button" data-bnew="' + t.id + '">＋ New batch</button></p>';
 }
 document.addEventListener('click', e => {
+    const back = () => document.getElementById('scBody') ? 'sched' : 'status';
     const nb = e.target.closest('[data-bnew]');
     if (nb) {
         bfState = null;
-        return renderBatchForm(nb.dataset.bnew, null);
+        return renderBatchForm(nb.dataset.bnew, null, { status: 'done', back: 'status' });
     }
     const eb = e.target.closest('[data-bedit]');
     if (eb) {
         const b = db.batches.find(x => x.id === eb.dataset.bedit);
         if (b) {
             bfState = null;
-            renderBatchForm(b.tid, b.id);
+            renderBatchForm(b.tid, b.id, { back: back() });
+        }
+        return;
+    }
+    const rb = e.target.closest('[data-brec]');
+    if (rb) {
+        const b = db.batches.find(x => x.id === rb.dataset.brec);
+        if (b) {
+            bfState = null;
+            renderBatchForm(b.tid, b.id, { status: 'done', back: back() });
         }
         return;
     }
     const db_ = e.target.closest('[data-bdel]');
     if (db_) {
         const b = db.batches.find(x => x.id === db_.dataset.bdel);
-        if (b && confirm('Delete "' + b.name + '"? The attendance recorded in this batch will be removed and those participants will show as pending again.')) {
+        if (b && confirm('Delete "' + b.name + '"? Any attendance recorded in this batch will be removed and those participants will show as pending again.')) {
             db.batches = db.batches.filter(x => x.id !== b.id);
             db.trainDone = db.trainDone.filter(r => r.batch !== b.id);
             save();
-            drawTrainingStatus();
+            if (document.getElementById('scBody'))
+                renderSchedule();
+            else
+                drawTrainingStatus();
         }
         return;
     }
@@ -1769,53 +1811,68 @@ document.addEventListener('click', e => {
     }
 });
 let bfState = null;
-function renderBatchForm(tid, bid) {
+function bfBack() { const bk = bfState && bfState.back; bfState = null; bk === 'sched' ? renderSchedule() : renderTrainingStatus(); }
+function renderBatchForm(tid, bid, opts) {
+    opts = opts || {};
     view = 'admin';
     header();
-    const t = db.training.find(x => x.id === tid);
-    if (!t)
-        return renderTrainingStatus();
-    const b = bid ? db.batches.find(x => x.id === bid) : null, others = batchesOf(tid).filter(x => x.id !== bid), prev = others[others.length - 1] || {};
-    if (!bfState || bfState.tid !== tid || bfState.bid !== bid) {
+    const b = bid ? db.batches.find(x => x.id === bid) : null;
+    if (b)
+        tid = b.tid;
+    const topics = db.training.filter(x => trMode(x) !== 'open' || x.id === tid);
+    if (!tid || !db.training.some(x => x.id === tid))
+        tid = topics[0] && topics[0].id;
+    if (!tid) {
+        alert('Add a training topic first (Training tab).');
+        return renderTrainingAdmin();
+    }
+    if (!bfState) {
         const m = new Map();
         if (b)
             b.ids.forEach(u => m.set(u, b.att[u] === 'no' ? 'no' : 'yes'));
-        bfState = { tid: tid, bid: bid, pick: m, all: false };
+        (opts.pre || []).forEach(u => m.set(u, 'yes'));
+        bfState = { tid: tid, bid: bid, pick: m, all: false, status: opts.status || (b ? (b.status === 'planned' ? 'planned' : 'done') : 'done'), back: opts.back || 'status' };
     }
-    const v = k => esc(b ? b[k] : (prev[k] || '')), nm = b ? b.name : 'Batch ' + (others.length + 1);
-    app.innerHTML = nav('admin') + `<section class="card"><p class="small muted">Training status › ${esc(t.subject || '')} › ${esc(t.title)}</p><h1>${b ? 'Edit batch' : 'New batch'}</h1><p class="muted">Record one training session. Attendance is saved for the participants you mark as attended, and the Proof of Participation form is filled in automatically (the signature column stays empty for hand signing).</p>
- <form id="batchForm"><div class="row"><div><label>Batch name</label><input name="name" required maxlength="60" value="${esc(nm)}"></div><div><label>Training ID (class ID)</label><input name="classId" maxlength="60" value="${b ? esc(b.classId) : ''}"></div></div>
- <label>Course title</label><input name="title" required maxlength="160" value="${esc(b ? b.title : t.title)}">
- <div class="row"><div><label>Start (date and time)</label><input name="start" type="datetime-local" required value="${b ? esc(b.start) : ''}"></div><div><label>End (date and time)</label><input name="end" type="datetime-local" required value="${b ? esc(b.end) : ''}"></div></div>
+    const st = bfState, t = db.training.find(x => x.id === st.tid), others = batchesOf(st.tid).filter(x => x.id !== bid), prev = others[others.length - 1] || {};
+    const v = k => esc(b ? b[k] : (prev[k] || '')), nm = b ? b.name : 'Batch ' + (others.length + 1), d0 = opts.date || '';
+    app.innerHTML = nav('admin') + `<section class="card"><p class="small muted">${esc(t.subject || '')} › ${esc(t.title)}</p><h1>${b ? 'Edit batch' : (st.status === 'planned' ? 'Schedule a training' : 'New batch')}</h1><p class="muted">Schedule a session for a future date, or record a session that was held. Attendance is saved when the status is “Held”, and the Proof of Participation form is filled in automatically (signature column left empty).</p>
+ <form id="batchForm"><div class="row"><div><label>Training topic</label><select name="tid" id="bfTid"${b ? ' disabled' : ''}>${topics.map(x => `<option value="${x.id}"${x.id === st.tid ? ' selected' : ''}>${esc(x.subject || '')} – ${esc(x.title)}</option>`).join('')}</select></div><div><label>Status</label><select name="status" id="bfStatus"><option value="planned"${st.status === 'planned' ? ' selected' : ''}>Scheduled – not held yet</option><option value="done"${st.status === 'done' ? ' selected' : ''}>Held – record attendance</option></select></div></div>
+ <div class="row"><div><label>Batch name</label><input name="name" required maxlength="60" value="${esc(nm)}"></div><div><label>Training ID (class ID)</label><input name="classId" maxlength="60" value="${b ? esc(b.classId) : ''}"></div></div>
+ <label>Course title</label><input name="title" id="bfTitle" required maxlength="160" value="${esc((b && b.title) || t.title)}">
+ <div class="row"><div><label>Start (date and time)</label><input name="start" type="datetime-local" required value="${b ? esc(b.start) : (d0 ? d0 + 'T09:00' : '')}"></div><div><label>End (date and time)</label><input name="end" type="datetime-local" required value="${b ? esc(b.end) : (d0 ? d0 + 'T10:00' : '')}"></div></div>
  <div class="row"><div><label>Location</label><input name="location" maxlength="80" value="${v('location')}"></div><div><label>Delivery method</label><select name="delivery">${DELIV.map(d => `<option${(b ? b.delivery : prev.delivery) === d ? ' selected' : ''}>${d}</option>`).join('')}</select></div></div>
  <div class="row"><div><label>Duration in hours (blank = from start and end)</label><input name="hours" type="number" step="0.25" min="0" value="${b && b.hours ? esc(b.hours) : ''}"></div><div><label>Room</label><input name="room" maxlength="60" value="${v('room')}"></div><div><label>Trainer</label><input name="trainer" maxlength="80" value="${v('trainer')}"></div></div>
  <h3 style="margin-top:20px">Participants</h3>
  <div class="row"><div><input id="bfSearch" placeholder="Search name, ID or department"></div><button type="button" class="btn light" id="bfReq">Select all required</button><button type="button" class="btn gray" id="bfClear">Clear</button></div>
  <label class="checkrow"><input type="checkbox" id="bfAll"> Show all employees (not only those required for this training)</label>
  <div id="bfList" style="max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px 12px"></div><p class="small muted" id="bfCount"></p>
- <p><button class="btn big">${b ? 'Save changes' : 'Save batch'}</button> <button type="button" class="btn gray" id="bfCancel">Cancel</button></p></form><div id="msg" class="msg"></div></section>`;
+ <p><button class="btn big">${b ? 'Save changes' : 'Save'}</button> <button type="button" class="btn gray" id="bfCancel">Cancel</button></p></form><div id="msg" class="msg"></div></section>`;
     setNav('admin');
-    $('#bfCancel').onclick = () => { bfState = null; renderTrainingStatus(); };
+    $('#bfCancel').onclick = bfBack;
     $('#bfSearch').oninput = bfDraw;
-    $('#bfAll').onchange = e => { bfState.all = e.target.checked; bfDraw(); };
-    $('#bfClear').onclick = () => { bfState.pick.clear(); bfDraw(); };
-    $('#bfReq').onclick = () => { trAssigned(t).forEach(u => { if (!db.batches.some(x => x.tid === tid && x.id !== bid && x.ids.indexOf(u.id) >= 0) && !bfState.pick.has(u.id))
-        bfState.pick.set(u.id, 'yes'); }); bfDraw(); };
+    $('#bfAll').onchange = e => { st.all = e.target.checked; bfDraw(); };
+    $('#bfClear').onclick = () => { st.pick.clear(); bfDraw(); };
+    $('#bfStatus').onchange = e => { st.status = e.target.value; bfDraw(); };
+    $('#bfTid').onchange = e => { const old = db.training.find(x => x.id === st.tid); st.tid = e.target.value; st.pick.clear(); const nt = db.training.find(x => x.id === st.tid), ti = $('#bfTitle'); if (ti && (!ti.value || ti.value === old.title))
+        ti.value = nt.title; bfDraw(); };
+    $('#bfReq').onclick = () => { const tt = db.training.find(x => x.id === st.tid); trAssigned(tt).forEach(u => { if (!db.batches.some(x => x.tid === st.tid && x.id !== bid && x.ids.indexOf(u.id) >= 0) && !st.pick.has(u.id))
+        st.pick.set(u.id, 'yes'); }); bfDraw(); };
     bfDraw();
 }
 function bfDraw() {
-    const st = bfState, t = db.training.find(x => x.id === st.tid), req = new Set(trAssigned(t).map(u => u.id)), q = ($('#bfSearch').value || '').toLowerCase();
+    const st = bfState, t = db.training.find(x => x.id === st.tid), req = new Set(trAssigned(t).map(u => u.id)), q = ($('#bfSearch').value || '').toLowerCase(), held = st.status === 'done';
     const list = db.users.filter(u => (u.active !== false || st.pick.has(u.id)) && (st.all || req.has(u.id) || st.pick.has(u.id)) && (!q || [u.name, u.code, u.dept].join(' ').toLowerCase().indexOf(q) >= 0)).sort((a, b) => String(a.name).localeCompare(String(b.name)));
     $('#bfList').innerHTML = list.length ? list.map(u => {
         const oth = db.batches.find(x => x.tid === st.tid && x.id !== st.bid && x.ids.indexOf(u.id) >= 0), on = st.pick.has(u.id);
-        return `<div class="bfrow"><label class="checkrow" style="margin:6px 0;flex:1"><input type="checkbox" data-bf="${u.id}"${on ? ' checked' : ''}${oth ? ' disabled' : ''}> <span>${esc(u.name)} <span class="small muted">· ${esc(u.code)}${u.dept ? ' · ' + esc(u.dept) : ''}${req.has(u.id) ? '' : ' · not required'}${oth ? ' · already in ' + esc(oth.name) : ''}</span></span></label><select data-bfatt="${u.id}" class="${on ? '' : 'hidden'}" style="width:auto;min-height:38px"><option value="yes"${st.pick.get(u.id) === 'no' ? '' : ' selected'}>Attended</option><option value="no"${st.pick.get(u.id) === 'no' ? ' selected' : ''}>Absent</option></select></div>`;
+        return `<div class="bfrow"><label class="checkrow" style="margin:6px 0;flex:1"><input type="checkbox" data-bf="${u.id}"${on ? ' checked' : ''}${oth ? ' disabled' : ''}> <span>${esc(u.name)} <span class="small muted">· ${esc(u.code)}${u.dept ? ' · ' + esc(u.dept) : ''}${req.has(u.id) ? '' : ' · not required'}${oth ? ' · already in ' + esc(oth.name) : ''}</span></span></label><select data-bfatt="${u.id}" class="${on && held ? '' : 'hidden'}" style="width:auto;min-height:38px"><option value="yes"${st.pick.get(u.id) === 'no' ? '' : ' selected'}>Attended</option><option value="no"${st.pick.get(u.id) === 'no' ? ' selected' : ''}>Absent</option></select></div>`;
     }).join('') : '<p class="small muted">No employees to show. Tick “Show all employees” or add employees first.</p>';
     const cnt = () => { let a = 0; st.pick.forEach(x => { if (x !== 'no')
-        a++; }); $('#bfCount').textContent = st.pick.size + ' selected · ' + a + ' attended'; };
+        a++; }); $('#bfCount').textContent = st.pick.size + ' selected' + (held ? ' · ' + a + ' attended' : ''); };
     cnt();
     document.querySelectorAll('[data-bf]').forEach(c => c.onchange = () => { const id_ = c.dataset.bf, sel = document.querySelector('[data-bfatt="' + id_ + '"]'); if (c.checked) {
         st.pick.set(id_, sel.value);
-        sel.classList.remove('hidden');
+        if (held)
+            sel.classList.remove('hidden');
     }
     else {
         st.pick.delete(id_);
@@ -1834,8 +1891,8 @@ function saveBatch(form) {
     if (!st.pick.size)
         return msg('Select at least one participant.', 'err');
     const att = {}, ids = [];
-    st.pick.forEach((val, uid) => { ids.push(uid); att[uid] = val; });
-    const o = { tid: st.tid, name: g('name'), classId: g('classId'), title: g('title'), start: g('start'), end: g('end'), location: g('location'), delivery: g('delivery'), hours: Number(g('hours')) || hoursBetween(g('start'), g('end')), room: g('room'), trainer: g('trainer'), ids: ids, att: att };
+    st.pick.forEach((val, uid) => { ids.push(uid); att[uid] = st.status === 'done' ? val : 'yes'; });
+    const o = { tid: st.tid, status: st.status, name: g('name'), classId: g('classId'), title: g('title'), start: g('start'), end: g('end'), location: g('location'), delivery: g('delivery'), hours: Number(g('hours')) || hoursBetween(g('start'), g('end')), room: g('room'), trainer: g('trainer'), ids: ids, att: att };
     let b = st.bid && db.batches.find(x => x.id === st.bid);
     if (b)
         Object.assign(b, o, { updated: Date.now() });
@@ -1845,13 +1902,19 @@ function saveBatch(form) {
     }
     syncBatchDone(b);
     save();
-    bfState = null;
-    renderTrainingStatus();
+    if (st.back === 'sched') {
+        scInit();
+        const d = new Date(o.start);
+        sc.y = d.getFullYear();
+        sc.m = d.getMonth();
+        sc.sel = o.start.slice(0, 10);
+    }
+    bfBack();
 }
 /* ----- form model and page plan (same layout as the Proof of Participation template) ----- */
 function batchModel(b) {
     const t = db.training.find(x => x.id === b.tid) || {};
-    const rows = b.ids.map(u => db.users.find(x => x.id === u)).filter(Boolean).map(u => ({ name: nameFmt(u.name), code: u.code || '', att: b.att[u.id] === 'no' ? 'no' : 'yes' })).sort((a, c) => a.name.localeCompare(c.name));
+    const rows = b.ids.map(u => db.users.find(x => x.id === u)).filter(Boolean).map(u => ({ name: nameFmt(u.name), code: u.code || '', att: b.status === 'planned' ? '' : (b.att[u.id] === 'no' ? 'no' : 'yes') })).sort((a, c) => a.name.localeCompare(c.name));
     return { classId: b.classId || '', title: b.title || t.title || '', start: fmtDT(b.start), end: fmtDT(b.end), location: b.location || '', delivery: b.delivery || '', hours: b.hours ? String(b.hours) : '', room: b.room || '', trainer: b.trainer || '', rows: rows };
 }
 function planPages(n) {
@@ -1898,9 +1961,9 @@ function zipStore(files) {
     return new Blob(parts, { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
 }
 const XE = s => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
-const wRun = (t, o) => { o = o || {}; return '<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>' + (o.b ? '<w:b/>' : '') + '<w:sz w:val="' + (o.sz || 22) + '"/><w:szCs w:val="' + (o.sz || 22) + '"/>' + (o.u ? '<w:u w:val="single"/>' : '') + (o.sup ? '<w:vertAlign w:val="superscript"/>' : '') + '</w:rPr><w:t xml:space="preserve">' + XE(t) + '</w:t></w:r>'; };
+const wRun = (t, o) => { o = o || {}; return '<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>' + (o.b ? '<w:b/>' : '') + (o.c ? '<w:color w:val="' + o.c + '"/>' : '') + '<w:sz w:val="' + (o.sz || 22) + '"/><w:szCs w:val="' + (o.sz || 22) + '"/>' + (o.u ? '<w:u w:val="single"/>' : '') + (o.sup ? '<w:vertAlign w:val="superscript"/>' : '') + '</w:rPr><w:t xml:space="preserve">' + XE(t) + '</w:t></w:r>'; };
 const wPara = (inner, o) => { o = o || {}; return '<w:p><w:pPr>' + (o.keep ? '<w:keepNext/>' : '') + (o.pb ? '<w:pageBreakBefore/>' : '') + (o.border ? '<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="1" w:color="000000"/></w:pBdr>' : '') + '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after || 0) + '" w:line="240" w:lineRule="auto"/>' + (o.jc ? '<w:jc w:val="' + o.jc + '"/>' : '') + (o.sz ? '<w:rPr><w:sz w:val="' + o.sz + '"/><w:szCs w:val="' + o.sz + '"/></w:rPr>' : '') + '</w:pPr>' + inner + '</w:p>'; };
-const wCell = (w, inner, o) => { o = o || {}; return '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/>' + (o.span ? '<w:gridSpan w:val="' + o.span + '"/>' : '') + (o.bb ? '<w:tcBorders><w:bottom w:val="single" w:sz="6" w:space="0" w:color="000000"/></w:tcBorders>' : '') + '<w:vAlign w:val="' + (o.va || 'center') + '"/></w:tcPr>' + (inner || wPara('')) + '</w:tc>'; };
+const wCell = (w, inner, o) => { o = o || {}; return '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/>' + (o.span ? '<w:gridSpan w:val="' + o.span + '"/>' : '') + (o.bb ? '<w:tcBorders><w:bottom w:val="single" w:sz="6" w:space="0" w:color="000000"/></w:tcBorders>' : '') + (o.shd ? '<w:shd w:val="clear" w:color="auto" w:fill="' + o.shd + '"/>' : '') + '<w:vAlign w:val="' + (o.va || 'center') + '"/></w:tcPr>' + (inner || wPara('')) + '</w:tc>'; };
 const wTbl = (cols, rows, bordered) => '<w:tbl><w:tblPr><w:tblW w:w="' + cols.reduce((a, b) => a + b, 0) + '" w:type="dxa"/>' + (bordered ? '<w:tblBorders><w:top w:val="single" w:sz="6" w:space="0" w:color="000000"/><w:left w:val="single" w:sz="6" w:space="0" w:color="000000"/><w:bottom w:val="single" w:sz="6" w:space="0" w:color="000000"/><w:right w:val="single" w:sz="6" w:space="0" w:color="000000"/><w:insideH w:val="single" w:sz="6" w:space="0" w:color="000000"/><w:insideV w:val="single" w:sz="6" w:space="0" w:color="000000"/></w:tblBorders>' : '') + '<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' + cols.map(c => '<w:gridCol w:w="' + c + '"/>').join('') + '</w:tblGrid>' + rows.join('') + '</w:tbl>';
 const PCOLS = [1390, 5740, 1770, 4470, 1768];
 function wFieldTable(pairs, vw) { return wTbl([2900, vw], pairs.map(p => '<w:tr><w:trPr><w:trHeight w:val="330" w:hRule="atLeast"/></w:trPr>' + wCell(2900, wPara(wRun(p[0], { sz: 24 }), {}), {}) + wCell(vw, wPara(wRun(p[1], { sz: 24 }), {}), { bb: true }) + '</w:tr>'), false); }
@@ -2011,18 +2074,7 @@ function drawFormPage(ctx, K, m, pg) {
     T(FOOT3, 42, 879, 8);
     T('INTERNAL', 645, 897, 13, { al: 'center' });
 }
-function buildPdfForm(m) {
-    const pages = planPages(m.rows.length), W = 2339, H = 1654, K = W / 1290, jp = [];
-    pages.forEach(pg => {
-        const cv = document.createElement('canvas');
-        cv.width = W;
-        cv.height = H;
-        drawFormPage(cv.getContext('2d'), K, m, pg);
-        const b64 = cv.toDataURL('image/jpeg', 0.92).split(',')[1], bin = atob(b64), u = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++)
-            u[i] = bin.charCodeAt(i);
-        jp.push({ bytes: u, w: W, h: H });
-    });
+function pdfAssemble(jp) {
     const enc = new TextEncoder(), ch = [], offs = [];
     let len = 0;
     const add = x => { const u = typeof x === 'string' ? enc.encode(x) : x; ch.push(u); len += u.length; };
@@ -2049,6 +2101,20 @@ function buildPdfForm(m) {
         x += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
     add(x + 'trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF');
     return new Blob(ch, { type: 'application/pdf' });
+}
+function buildPdfForm(m) {
+    const pages = planPages(m.rows.length), W = 2339, H = 1654, K = W / 1290, jp = [];
+    pages.forEach(pg => {
+        const cv = document.createElement('canvas');
+        cv.width = W;
+        cv.height = H;
+        drawFormPage(cv.getContext('2d'), K, m, pg);
+        const b64 = cv.toDataURL('image/jpeg', 0.92).split(',')[1], bin = atob(b64), u = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++)
+            u[i] = bin.charCodeAt(i);
+        jp.push({ bytes: u, w: W, h: H });
+    });
+    return pdfAssemble(jp);
 }
 async function downloadBatchForm(bid, kind, btn) {
     const b = db.batches.find(x => x.id === bid);
@@ -2079,6 +2145,367 @@ app.addEventListener('submit', e => { if (e.target.id === 'batchForm') {
     e.preventDefault();
     saveBatch(e.target);
 } });
+/* ===== Training schedule: monthly calendar, overdue tracking, downloads ===== */
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const ymd = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+const hhmm = v => String(v || '').slice(11, 16);
+const bEnd = b => { const e = new Date(b.end || b.start); return isNaN(e) ? new Date(b.start) : e; };
+const titleOf = e => e.b.title || e.t.title || 'Training';
+const ST = { upcoming: ['Scheduled', 'up'], overdue: ['Overdue', 'bad'], done: ['Completed', 'ok'], missed: ['Missed', 'bad'] };
+function bState(b, uid) {
+    if (b.status === 'planned') {
+        if (uid && trDone(b.tid, uid))
+            return 'done';
+        return bEnd(b) < new Date() ? 'overdue' : 'upcoming';
+    }
+    if (uid) {
+        if (trDone(b.tid, uid))
+            return 'done';
+        return b.att[uid] === 'no' ? 'missed' : 'done';
+    }
+    return 'done';
+}
+function entriesFor(uid) { return db.batches.filter(b => b.start && (!uid || b.ids.indexOf(uid) >= 0)).map(b => ({ b: b, t: db.training.find(x => x.id === b.tid) || {}, date: b.start.slice(0, 10), state: bState(b, uid) })); }
+const byStart = (a, b) => a.b.start.localeCompare(b.b.start);
+function adminOver() {
+    const sessions = entriesFor(null).filter(e => e.state === 'overdue').sort(byStart), missed = [];
+    db.batches.forEach(b => { if (isPlanned(b))
+        return; b.ids.forEach(uid => { if (b.att[uid] === 'no' && !trDone(b.tid, uid)) {
+        const u = db.users.find(x => x.id === uid);
+        if (u && u.active !== false)
+            missed.push({ b: b, u: u, t: db.training.find(x => x.id === b.tid) || {} });
+    } }); });
+    return { sessions: sessions, missed: missed };
+}
+function schedBadge() { if (!activeUser)
+    return 0; if (activeUser.role === 'admin') {
+    const o = adminOver();
+    return o.sessions.length + o.missed.length;
+} return entriesFor(activeUser.id).filter(e => e.state === 'overdue' || e.state === 'missed').length; }
+function schedBanner() {
+    if (!activeUser || activeUser.role === 'admin')
+        return '';
+    const ents = entriesFor(activeUser.id), over = ents.filter(e => e.state === 'overdue' || e.state === 'missed').sort(byStart), nxt = ents.filter(e => e.state === 'upcoming').sort(byStart)[0];
+    return (over.length ? '<section class="alert bad"><div><b>⚠ You have ' + over.length + ' overdue training' + (over.length > 1 ? 's' : '') + '</b><div class="small">' + over.slice(0, 3).map(e => esc(titleOf(e)) + ' – ' + esc(fmtDT(e.b.start).slice(0, 10)) + (e.state === 'missed' ? ' (missed)' : '')).join('<br>') + (over.length > 3 ? '<br>…and ' + (over.length - 3) + ' more' : '') + '</div></div><button class="btn" type="button" data-scover="1">View overdue</button></section>' : '') + (nxt ? '<section class="alert info"><div>📅 <b>Next training:</b> ' + esc(titleOf(nxt)) + '<div class="small">' + esc(fmtDT(nxt.b.start)) + (nxt.b.location ? ' · ' + esc(nxt.b.location) : '') + '</div></div><button class="btn light" type="button" data-nav="schedule">Open schedule</button></section>' : '');
+}
+function adminAlert() {
+    if (!activeUser || activeUser.role !== 'admin')
+        return '';
+    const o = adminOver();
+    if (!o.sessions.length && !o.missed.length)
+        return '';
+    return '<section class="alert bad"><div><b>⚠ Overdue trainings need your attention</b><div class="small">' + (o.sessions.length ? o.sessions.length + ' scheduled session' + (o.sessions.length > 1 ? 's' : '') + ' passed without attendance being recorded' : '') + (o.sessions.length && o.missed.length ? '<br>' : '') + (o.missed.length ? o.missed.length + ' employee' + (o.missed.length > 1 ? 's' : '') + ' missed their session and are still pending' : '') + '</div></div><button class="btn" type="button" data-scover="1">Review overdue</button></section>';
+}
+let sc = null;
+function scInit() { if (!sc) {
+    const d = new Date();
+    sc = { y: d.getFullYear(), m: d.getMonth(), seg: 'cal', sel: ymd(d) };
+} }
+function renderSchedule() {
+    const adm = activeUser.role === 'admin';
+    view = adm ? 'admin' : 'participant';
+    header();
+    scInit();
+    const nOver = schedBadge();
+    app.innerHTML = nav(adm ? 'admin' : 'participant') + `<section class="card"><div class="row"><div><h1>Training schedule</h1><p class="muted">${adm ? 'Plan training sessions by date and see them in the monthly calendar. Each employee sees only their own sessions.' : 'Your scheduled trainings by date. Overdue ones are shown in red.'}</p></div>${adm ? '<button class="btn" id="scNew" type="button">＋ Schedule training</button>' : ''}</div><div class="seg" style="margin-top:12px"><button class="segbtn" data-scseg="cal">Calendar</button><button class="segbtn" data-scseg="list">Upcoming</button><button class="segbtn" data-scseg="over">Overdue (${nOver})</button></div><div id="scBody"></div><div class="dlbar"><b>Download</b><span class="small muted" id="scDlLab"></span><button class="btn light" data-scdl="xlsx" type="button">Excel</button><button class="btn light" data-scdl="docx" type="button">Word</button><button class="btn light" data-scdl="pdf" type="button">PDF</button></div></section>`;
+    setNav(adm ? 'admin' : 'participant');
+    drawSchedule();
+}
+function sitem(e, adm) {
+    const b = e.b, pl = isPlanned(b), lab = (adm && e.state === 'done') ? 'Held' : ST[e.state][0], cl = ST[e.state][1];
+    const meta = [e.t.subject, b.location, b.room, b.trainer ? 'Trainer: ' + b.trainer : '', adm ? b.ids.length + ' participant' + (b.ids.length === 1 ? '' : 's') : ''].filter(Boolean).map(esc).join(' · ');
+    return '<div class="sitem s-' + cl + '"><div class="stime"><b>' + hhmm(b.start) + '</b><span>' + hhmm(b.end) + '</span></div><div class="sbody"><div><b>' + esc(titleOf(e)) + '</b> <span class="pill">' + esc(b.name) + '</span> <span class="pill st-' + cl + '">' + lab + '</span></div><div class="small muted">' + meta + '</div>'
+        + (e.state === 'missed' ? '<div class="small err">You were marked absent and this training is still pending.</div>' : (e.state === 'overdue' ? (adm ? '<div class="small err">Session date passed – attendance not recorded yet.</div>' : '<div class="small err">This session date has passed and the training is still pending. Please contact your administrator.</div>') : ''))
+        + (adm ? '<div class="sact">' + (pl ? '<button class="btn" type="button" data-brec="' + b.id + '">Record attendance</button>' : '') + '<button class="btn light" type="button" data-bdl="' + b.id + '|docx">Word</button><button class="btn light" type="button" data-bdl="' + b.id + '|pdf">PDF</button><button class="btn gray" type="button" data-bedit="' + b.id + '">Edit</button><button class="btn red" type="button" data-bdel="' + b.id + '">Delete</button></div>' : '') + '</div></div>';
+}
+function drawSchedule() {
+    const adm = activeUser.role === 'admin', uid = adm ? null : activeUser.id, ents = entriesFor(uid), body = $('#scBody');
+    if (!body)
+        return;
+    document.querySelectorAll('[data-scseg]').forEach(b => b.classList.toggle('active', b.dataset.scseg === sc.seg));
+    $('#scDlLab').textContent = MONTHS[sc.m] + ' ' + sc.y;
+    if (sc.seg === 'cal') {
+        const today = ymd(new Date()), first = new Date(sc.y, sc.m, 1), off = (first.getDay() + 6) % 7, days = new Date(sc.y, sc.m + 1, 0).getDate();
+        let cells = '';
+        DOW.forEach(d => { cells += '<div class="cal-h">' + d + '</div>'; });
+        for (let i = 0; i < off; i++)
+            cells += '<div class="cal-day empty"></div>';
+        for (let d = 1; d <= days; d++) {
+            const ds = sc.y + '-' + pad2(sc.m + 1) + '-' + pad2(d), ev = ents.filter(e => e.date === ds).sort(byStart);
+            cells += '<button type="button" class="cal-day' + (ds === today ? ' today' : '') + (ds === sc.sel ? ' sel' : '') + '" data-day="' + ds + '"><span class="dn">' + d + '</span>' + ev.slice(0, 2).map(e => '<i class="ev s-' + ST[e.state][1] + '">' + hhmm(e.b.start) + ' ' + esc(titleOf(e)) + '</i>').join('') + (ev.length > 2 ? '<i class="ev more">+' + (ev.length - 2) + ' more</i>' : '') + '<span class="dots">' + ev.slice(0, 4).map(e => '<u class="s-' + ST[e.state][1] + '"></u>').join('') + '</span></button>';
+        }
+        const sel = ents.filter(e => e.date === sc.sel).sort(byStart), sd = new Date(sc.sel + 'T00:00');
+        body.innerHTML = '<div class="mnav"><button class="btn light" data-scm="-1" type="button" aria-label="Previous month">‹</button><b class="mt">' + MONTHS[sc.m] + ' ' + sc.y + '</b><button class="btn light" data-scm="1" type="button" aria-label="Next month">›</button><button class="btn light" data-scm="0" type="button">Today</button></div><div class="cal">' + cells + '</div><div class="legend2"><span><u class="s-up"></u>Scheduled</span><span><u class="s-bad"></u>Overdue / missed</span><span><u class="s-ok"></u>Completed</span></div><h3 style="margin:16px 0 6px">' + DOW[(sd.getDay() + 6) % 7] + ', ' + sd.getDate() + ' ' + MONTHS[sd.getMonth()] + ' ' + sd.getFullYear() + '</h3>' + (sel.length ? sel.map(e => sitem(e, adm)).join('') : '<p class="small muted">No trainings on this day.' + (adm ? ' Tap “Schedule training” to add one.' : '') + '</p>');
+    }
+    else if (sc.seg === 'list') {
+        const up = ents.filter(e => e.state === 'upcoming').sort(byStart);
+        let last = '';
+        body.innerHTML = up.length ? up.map(e => { const d = new Date(e.b.start), h = MONTHS[d.getMonth()] + ' ' + d.getFullYear(), head = h !== last ? '<h3 style="margin:16px 0 6px">' + h + '</h3>' : ''; last = h; return head + '<div class="sdate">' + DOW[(d.getDay() + 6) % 7] + ' ' + d.getDate() + '</div>' + sitem(e, adm); }).join('') : '<p class="muted" style="margin-top:14px">No upcoming trainings are scheduled.</p>';
+    }
+    else {
+        if (adm) {
+            const o = adminOver();
+            body.innerHTML = (o.sessions.length ? '<h3 style="margin:14px 0 6px">Sessions passed without attendance recorded (' + o.sessions.length + ')</h3>' + o.sessions.map(e => sitem(e, true)).join('') : '<p class="small muted" style="margin-top:14px">No overdue sessions.</p>') + (o.missed.length ? '<h3 style="margin:18px 0 6px">Employees who missed their session (' + o.missed.length + ')</h3><div class="scroll"><table><thead><tr><th>Employee</th><th>ID</th><th>Training</th><th>Session</th><th></th></tr></thead><tbody>' + o.missed.map(x => '<tr><td>' + esc(x.u.name) + '</td><td class="small">' + esc(x.u.code) + '</td><td>' + esc(x.b.title || x.t.title || '') + '</td><td class="small">' + esc(fmtDT(x.b.start)) + '</td><td><button class="btn light" type="button" data-resched="' + x.u.id + '|' + x.b.tid + '">Schedule again</button></td></tr>').join('') + '</tbody></table></div>' : '');
+        }
+        else {
+            const over = ents.filter(e => e.state === 'overdue' || e.state === 'missed').sort(byStart);
+            body.innerHTML = over.length ? '<p class="err" style="margin-top:14px"><b>⚠ ' + over.length + ' overdue training' + (over.length > 1 ? 's' : '') + '</b></p>' + over.map(e => sitem(e, false)).join('') : '<p class="ok" style="margin-top:14px"><b>✔ You have no overdue trainings.</b></p>';
+        }
+    }
+}
+document.addEventListener('click', e => {
+    if (e.target.closest('#scNew')) {
+        bfState = null;
+        scInit();
+        return renderBatchForm(null, null, { status: 'planned', back: 'sched', date: sc.sel });
+    }
+    const rs = e.target.closest('[data-resched]');
+    if (rs) {
+        const p = rs.dataset.resched.split('|');
+        bfState = null;
+        return renderBatchForm(p[1], null, { status: 'planned', back: 'sched', pre: [p[0]] });
+    }
+    const so = e.target.closest('[data-scover]');
+    if (so) {
+        scInit();
+        sc.seg = 'over';
+        return renderSchedule();
+    }
+    if (!document.getElementById('scBody'))
+        return;
+    const sg = e.target.closest('[data-scseg]');
+    if (sg) {
+        sc.seg = sg.dataset.scseg;
+        return drawSchedule();
+    }
+    const mn = e.target.closest('[data-scm]');
+    if (mn) {
+        const k = +mn.dataset.scm;
+        if (!k) {
+            const d = new Date();
+            sc.y = d.getFullYear();
+            sc.m = d.getMonth();
+            sc.sel = ymd(d);
+        }
+        else {
+            const d = new Date(sc.y, sc.m + k, 1);
+            sc.y = d.getFullYear();
+            sc.m = d.getMonth();
+            sc.sel = ymd(d);
+        }
+        return drawSchedule();
+    }
+    const dy = e.target.closest('[data-day]');
+    if (dy) {
+        sc.sel = dy.dataset.day;
+        return drawSchedule();
+    }
+    const dl = e.target.closest('[data-scdl]');
+    if (dl)
+        downloadSchedule(dl.dataset.scdl, dl);
+});
+/* ----- schedule downloads: model ----- */
+function schedModel(uid, y, m) {
+    const ents = entriesFor(uid), u = uid && db.users.find(x => x.id === uid);
+    return { adm: !uid, uid: uid, y: y, m: m, who: u ? u.name : 'All employees', title: 'Training Schedule – ' + MONTHS[m] + ' ' + y,
+        ents: ents.filter(e => { const d = new Date(e.b.start); return d.getFullYear() === y && d.getMonth() === m; }).sort(byStart),
+        over: ents.filter(e => e.state === 'overdue' || e.state === 'missed').sort(byStart), all: ents };
+}
+const stLabel = (e, adm) => (adm && e.state === 'done') ? 'Held' : ST[e.state][0];
+function schedHead(adm) { return ['Date', 'Day', 'Time', 'Training', 'Category', 'Batch', 'Location', 'Trainer'].concat(adm ? ['Participants'] : [], ['Status']); }
+function schedRow(e, adm) { const b = e.b, d = new Date(b.start), r = [fmtDT(b.start).slice(0, 10), DOW[(d.getDay() + 6) % 7], hhmm(b.start) + '–' + hhmm(b.end), titleOf(e), e.t.subject || '', b.name, b.location || '', b.trainer || '']; if (adm)
+    r.push(b.ids.length); r.push(stLabel(e, adm)); return r; }
+function calGrid(M) {
+    const first = new Date(M.y, M.m, 1), off = (first.getDay() + 6) % 7, days = new Date(M.y, M.m + 1, 0).getDate(), weeks = [];
+    let d = 1 - off;
+    while (d <= days) {
+        const w = [];
+        for (let i = 0; i < 7; i++, d++) {
+            if (d < 1 || d > days)
+                w.push({ day: 0, ev: [] });
+            else {
+                const ds = M.y + '-' + pad2(M.m + 1) + '-' + pad2(d);
+                w.push({ day: d, ev: M.ents.filter(e => e.date === ds).map(e => ({ time: hhmm(e.b.start), title: titleOf(e), state: e.state })) });
+            }
+        }
+        weeks.push(w);
+    }
+    return weeks;
+}
+/* ----- Excel (.xlsx) written in the browser ----- */
+const colL = n => { let s = ''; n++; while (n > 0) {
+    const r = (n - 1) % 26;
+    s = String.fromCharCode(65 + r) + s;
+    n = Math.floor((n - 1) / 26);
+} return s; };
+function xlsxBuild(sheets) {
+    const NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"', H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    const cell = (c, r, v) => {
+        const ref = colL(c) + (r + 1);
+        let s = 0, val = v;
+        if (v && typeof v === 'object') {
+            s = v.s || 0;
+            val = v.v;
+        }
+        if (val === '' || val == null)
+            return s ? '<c r="' + ref + '" s="' + s + '"/>' : '';
+        if (typeof val === 'number')
+            return '<c r="' + ref + '"' + (s ? ' s="' + s + '"' : '') + '><v>' + val + '</v></c>';
+        return '<c r="' + ref + '" t="inlineStr"' + (s ? ' s="' + s + '"' : '') + '><is><t xml:space="preserve">' + XE(val) + '</t></is></c>';
+    };
+    const sheetXml = (sh, i) => H + '<worksheet ' + NS + '><sheetViews><sheetView workbookViewId="0"' + (i === 0 ? ' tabSelected="1"' : '') + '/></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>' + sh.cols.map((w, k) => '<col min="' + (k + 1) + '" max="' + (k + 1) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols><sheetData>' + sh.rows.map((row, ri) => '<row r="' + (ri + 1) + '"' + (sh.ht && sh.ht[ri] ? ' ht="' + sh.ht[ri] + '" customHeight="1"' : '') + '>' + row.map((v, ci) => cell(ci, ri, v)).join('') + '</row>').join('') + '</sheetData></worksheet>';
+    const bd = '<border><left style="thin"><color rgb="FFBFC8D4"/></left><right style="thin"><color rgb="FFBFC8D4"/></right><top style="thin"><color rgb="FFBFC8D4"/></top><bottom style="thin"><color rgb="FFBFC8D4"/></bottom><diagonal/></border>';
+    const styles = H + '<styleSheet ' + NS + '><fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFB42318"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF0A7A4A"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE5EAF1"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>' + bd + '</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="4" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    const n = sheets.length;
+    const wb = H + '<workbook ' + NS + ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + sheets.map((s, i) => '<sheet name="' + XE(s.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join('') + '</sheets></workbook>';
+    const wbRels = H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sheets.map((s, i) => '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join('') + '<Relationship Id="rId' + (n + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+    const ct = H + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' + sheets.map((s, i) => '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('') + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
+    const rels = H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+    const files = [{ name: '[Content_Types].xml', data: ct }, { name: '_rels/.rels', data: rels }, { name: 'xl/workbook.xml', data: wb }, { name: 'xl/_rels/workbook.xml.rels', data: wbRels }, { name: 'xl/styles.xml', data: styles }].concat(sheets.map((s, i) => ({ name: 'xl/worksheets/sheet' + (i + 1) + '.xml', data: sheetXml(s, i) })));
+    const blob = zipStore(files);
+    return new Blob([blob], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+function buildSchedXlsx(M) {
+    const head = schedHead(M.adm), HS = head.map(h => ({ v: h, s: 1 })), stS = e => e.state === 'done' ? 6 : (e.state === 'upcoming' ? 2 : 5);
+    const tbl = ents => [HS].concat(ents.length ? ents.map(e => schedRow(e, M.adm).map((v, i, a) => ({ v: v, s: i === a.length - 1 ? stS(e) : 2 }))) : [[{ v: 'None', s: 2 }]]);
+    const W = M.adm ? [12, 7, 14, 34, 16, 12, 20, 18, 13, 13] : [12, 7, 14, 36, 16, 12, 22, 20, 13];
+    const s1 = { name: 'Schedule', cols: W, rows: [[{ v: M.title, s: 3 }], [{ v: (M.adm ? 'All employees' : M.who) + ' · generated ' + fmtDT(new Date()).slice(0, 10), s: 0 }], []].concat(tbl(M.ents)) };
+    const weeks = calGrid(M), calRows = [DOW.map(d => ({ v: d, s: 1 }))], ht = {};
+    weeks.forEach((w, wi) => { calRows.push(w.map(c => ({ v: c.day ? c.day + '\n' + c.ev.map(x => x.time + ' ' + x.title + (x.state === 'overdue' || x.state === 'missed' ? ' (overdue)' : '')).join('\n') : '', s: 2 }))); ht[wi + 1] = 96; });
+    const s2 = { name: 'Calendar', cols: [24, 24, 24, 24, 24, 24, 24], rows: calRows, ht: ht };
+    const s3 = { name: 'Overdue', cols: W, rows: [[{ v: 'Overdue trainings', s: 3 }], []].concat(tbl(M.over)) };
+    const sheets = [s1, s2, s3];
+    if (M.adm) {
+        const pr = [['Date', 'Training', 'Batch', 'Employee', 'Employee ID', 'Department', 'Status'].map(h => ({ v: h, s: 1 }))];
+        M.ents.forEach(e => e.b.ids.forEach(uid => { const u = db.users.find(x => x.id === uid); if (!u)
+            return; const pl = isPlanned(e.b), st = pl ? (e.state === 'overdue' ? 'Overdue' : 'Scheduled') : (e.b.att[uid] === 'no' ? 'Absent' : 'Attended'); pr.push([fmtDT(e.b.start).slice(0, 10), titleOf(e), e.b.name, u.name, u.code, u.dept || '', st].map((v, i) => ({ v: v, s: i === 6 ? (st === 'Overdue' || st === 'Absent' ? 5 : (st === 'Attended' ? 6 : 2)) : 2 }))); }));
+        sheets.push({ name: 'Participants', cols: [12, 34, 12, 26, 14, 16, 13], rows: pr });
+    }
+    return xlsxBuild(sheets);
+}
+/* ----- Word (.docx) ----- */
+function docxPack(body, foot) {
+    const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"', H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    const sect = '<w:sectPr><w:footerReference w:type="default" r:id="rId2"/><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="700" w:right="850" w:bottom="1000" w:left="850" w:header="400" w:footer="300" w:gutter="0"/></w:sectPr>';
+    const styles = H + '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Arial" w:cs="Arial"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="en-GB"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>';
+    const ct = H + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>';
+    const rels = H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+    const drels = H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>';
+    return zipStore([{ name: '[Content_Types].xml', data: ct }, { name: '_rels/.rels', data: rels }, { name: 'word/document.xml', data: H + '<w:document ' + W + '><w:body>' + body + sect + '</w:body></w:document>' }, { name: 'word/_rels/document.xml.rels', data: drels }, { name: 'word/styles.xml', data: styles }, { name: 'word/footer1.xml', data: H + '<w:ftr ' + W + '>' + foot + '</w:ftr>' }]);
+}
+const SCOL = { upcoming: '1849A9', overdue: 'B42318', missed: 'B42318', done: '0A7A4A' };
+function buildSchedDocx(M) {
+    const COL = schedHead(M.adm), WID = M.adm ? [1200, 700, 1300, 3000, 1500, 1100, 1900, 1700, 1300, 1438] : [1300, 800, 1400, 3800, 1600, 1200, 2000, 1800, 1238];
+    const hdr = '<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="400" w:hRule="atLeast"/><w:tblHeader/></w:trPr>' + COL.map((c, i) => wCell(WID[i], wPara(wRun(c, { b: true, sz: 20 })), { shd: 'E5EAF1' })).join('') + '</w:tr>';
+    const row = e => { const r = schedRow(e, M.adm); return '<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="400" w:hRule="atLeast"/></w:trPr>' + r.map((v, i) => wCell(WID[i], wPara(wRun(String(v), { sz: 19, b: i === r.length - 1, c: i === r.length - 1 ? SCOL[e.state] : undefined })), {})).join('') + '</w:tr>'; };
+    const tbl = ents => wTbl(WID, [hdr].concat(ents.length ? ents.map(row) : ['<w:tr>' + wCell(WID.reduce((a, b) => a + b, 0), wPara(wRun('None', { sz: 19 })), { span: WID.length }) + '</w:tr>']), true);
+    const weeks = calGrid(M), CW = 2162;
+    const calHdr = '<w:tr><w:trPr><w:trHeight w:val="380" w:hRule="atLeast"/></w:trPr>' + DOW.map(d => wCell(CW, wPara(wRun(d, { b: true, sz: 20 }), { jc: 'center' }), { shd: 'E5EAF1' })).join('') + '</w:tr>';
+    const calRows = weeks.map(w => '<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="1180" w:hRule="atLeast"/></w:trPr>' + w.map(c => wCell(CW, c.day ? wPara(wRun(String(c.day), { b: true, sz: 20 })) + c.ev.slice(0, 4).map(x => wPara(wRun(x.time + ' ' + x.title, { sz: 15, c: SCOL[x.state] }))).join('') + (c.ev.length > 4 ? wPara(wRun('+' + (c.ev.length - 4) + ' more', { sz: 15 })) : '') : wPara(''), { va: 'top', shd: c.day ? undefined : 'F3F6F9' })).join('') + '</w:tr>').join('');
+    const body = wPara(wRun(M.title, { b: true, sz: 36 }), { after: 40 }) + wPara(wRun((M.adm ? 'All employees' : M.who) + ' · generated ' + fmtDT(new Date()).slice(0, 10), { sz: 20 }), { after: 120 })
+        + wTbl(Array(7).fill(CW), [calHdr + calRows], true)
+        + wPara(wRun('Scheduled', { sz: 18, c: SCOL.upcoming, b: true }) + wRun('   Overdue / missed', { sz: 18, c: SCOL.overdue, b: true }) + wRun('   Completed', { sz: 18, c: SCOL.done, b: true }), { before: 100 })
+        + wPara(wRun('Scheduled trainings – ' + MONTHS[M.m] + ' ' + M.y, { b: true, sz: 28 }), { pb: true, after: 100 }) + tbl(M.ents)
+        + (M.over.length ? wPara(wRun('Overdue trainings', { b: true, sz: 28 }), { before: 300, after: 100, keep: true }) + tbl(M.over) : '') + wPara('', { sz: 8 });
+    const foot = wPara(wRun('Generated from the HT Training app · ' + fmtDT(new Date()), { sz: 16 }), { jc: 'center' });
+    return docxPack(body, foot);
+}
+/* ----- PDF ----- */
+function kit(ctx, K) {
+    const F = (px, b) => (b ? 'bold ' : '') + (px * K) + 'px Arial, "Segoe UI", Roboto, "Noto Sans", sans-serif';
+    const T = (t, x, y, px, o) => { o = o || {}; t = String(t); let s = px; ctx.font = F(s, o.b); if (o.max) {
+        while (ctx.measureText(t).width > o.max * K && s > px * .6) {
+            s -= .5;
+            ctx.font = F(s, o.b);
+        }
+        while (t.length > 1 && ctx.measureText(t).width > o.max * K)
+            t = t.slice(0, -2) + '…';
+    } ctx.fillStyle = o.c || '#000'; ctx.textAlign = o.al || 'left'; ctx.fillText(t, x * K, y * K); return ctx.measureText(t).width / K; };
+    const L = (x1, y1, x2, y2, w, c) => { ctx.strokeStyle = c || '#000'; ctx.lineWidth = (w || 1) * K; ctx.beginPath(); ctx.moveTo(x1 * K, y1 * K); ctx.lineTo(x2 * K, y2 * K); ctx.stroke(); };
+    const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x * K, y * K, w * K, h * K); };
+    return { T: T, L: L, R: R };
+}
+const SCPDF = { upcoming: '#1849a9', overdue: '#b42318', missed: '#b42318', done: '#0a7a4a' };
+function buildSchedPdf(M) {
+    const W = 2339, H = 1654, K = W / 1290, cvs = [];
+    const newPage = () => { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); cvs.push(cv); return kit(c, K); };
+    let k = newPage();
+    k.T(M.title, 42, 70, 30, { b: true });
+    k.T((M.adm ? 'All employees' : M.who) + ' · generated ' + fmtDT(new Date()).slice(0, 10), 42, 98, 16, { c: '#444' });
+    const weeks = calGrid(M), gx = 42, cw = 1206 / 7, gy = 118, hh = 28, rh = Math.min(132, (868 - gy - hh) / weeks.length);
+    DOW.forEach((d, i) => { k.R(gx + i * cw, gy, cw, hh, '#e5eaf1'); k.T(d, gx + i * cw + cw / 2, gy + 19, 14, { b: true, al: 'center' }); });
+    weeks.forEach((w, wi) => {
+        w.forEach((c, ci) => {
+            const x = gx + ci * cw, y = gy + hh + wi * rh;
+            if (!c.day)
+                k.R(x, y, cw, rh, '#f3f6f9');
+            k.L(x, y, x + cw, y, 1, '#9aa5b4');
+            k.L(x, y, x, y + rh, 1, '#9aa5b4');
+            if (c.day) {
+                k.T(String(c.day), x + 6, y + 17, 14, { b: true });
+                c.ev.slice(0, Math.floor((rh - 24) / 15)).forEach((ev, i) => k.T(ev.time + ' ' + ev.title, x + 6, y + 34 + i * 15, 11.5, { max: cw - 10, c: SCPDF[ev.state] }));
+                const room = Math.floor((rh - 24) / 15);
+                if (c.ev.length > room)
+                    k.T('+' + (c.ev.length - room) + ' more', x + 6, y + 34 + room * 15, 11, { c: '#555' });
+            }
+        });
+        k.L(gx + 1206, gy + hh + wi * rh, gx + 1206, gy + hh + (wi + 1) * rh, 1, '#9aa5b4');
+    });
+    const by = gy + hh + weeks.length * rh;
+    k.L(gx, by, gx + 1206, by, 1, '#9aa5b4');
+    [['Scheduled', SCPDF.upcoming], ['Overdue / missed', SCPDF.overdue], ['Completed', SCPDF.done]].forEach((p, i) => { k.R(42 + i * 170, by + 14, 12, 12, p[1]); k.T(p[0], 60 + i * 170, by + 25, 13); });
+    const cols = M.adm ? [100, 50, 110, 250, 110, 80, 160, 140, 90, 116] : [110, 55, 120, 300, 120, 90, 170, 150, 91], head = schedHead(M.adm);
+    const secs = [{ t: 'Scheduled trainings – ' + MONTHS[M.m] + ' ' + M.y, ents: M.ents, empty: 'No trainings are scheduled in this month.' }];
+    if (M.over.length)
+        secs.push({ t: 'Overdue trainings', ents: M.over });
+    let y = 0;
+    const start = () => { k = newPage(); y = 70; };
+    secs.forEach((sec, si) => {
+        if (si === 0 || y + 120 > 872)
+            start();
+        else
+            y += 24;
+        const hd = cont => { k.T(sec.t + (cont ? ' (continued)' : ''), 42, y + 22, 22, { b: true }); y += 36; k.R(42, y, 1206, 30, '#e5eaf1'); let x = 42; head.forEach((h, i) => { k.T(h, x + 7, y + 20, 13, { b: true, max: cols[i] - 10 }); x += cols[i]; }); k.L(42, y + 30, 1248, y + 30, 1, '#555'); y += 30; };
+        hd(false);
+        if (!sec.ents.length) {
+            k.T(sec.empty || 'None.', 49, y + 22, 15, { c: '#555' });
+            y += 34;
+        }
+        sec.ents.forEach(e => { if (y + 28 > 872) {
+            start();
+            hd(true);
+        } const r = schedRow(e, M.adm); let x = 42; r.forEach((v, i) => { const last = i === r.length - 1; k.T(String(v), x + 7, y + 19, 13, { max: cols[i] - 12, c: last ? SCPDF[e.state] : '#000', b: last }); x += cols[i]; }); k.L(42, y + 28, 1248, y + 28, .6, '#bbb'); y += 28; });
+    });
+    cvs.forEach((cv, i) => { const kk = kit(cv.getContext('2d'), K); kk.T('HT Training · page ' + (i + 1) + ' of ' + cvs.length, 645, 900, 11, { al: 'center', c: '#666' }); });
+    return pdfAssemble(cvs.map(cv => { const b64 = cv.toDataURL('image/jpeg', 0.92).split(',')[1], bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++)
+        u[i] = bin.charCodeAt(i); return { bytes: u, w: W, h: H }; }));
+}
+function downloadSchedule(kind, btn) {
+    scInit();
+    const adm = activeUser.role === 'admin', M = schedModel(adm ? null : activeUser.id, sc.y, sc.m), safe = s => String(s).replace(/[^A-Za-z0-9\-]+/g, '_').replace(/^_+|_+$/g, '');
+    const base = 'Training-Schedule_' + MONTHS[sc.m] + '-' + sc.y + (adm ? '' : '_' + (safe(activeUser.name) || 'employee'));
+    const old = btn && btn.textContent;
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = '…';
+    }
+    try {
+        if (kind === 'xlsx')
+            saveBlob(buildSchedXlsx(M), base + '.xlsx');
+        else if (kind === 'docx')
+            saveBlob(buildSchedDocx(M), base + '.docx');
+        else
+            saveBlob(buildSchedPdf(M), base + '.pdf');
+    }
+    catch (e) {
+        alert('Could not create the file: ' + (e && e.message || e));
+    }
+    if (btn) {
+        btn.disabled = false;
+        btn.textContent = old;
+    }
+}
 load();
 renderLogin();
 window.__appReady = true;
