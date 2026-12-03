@@ -209,6 +209,8 @@ table.mb th{background:var(--soft2);color:var(--ink)}table.mb .mbt{color:#228b22
 table.mb td.mc{height:84px;min-width:78px}table.mb td.nm{height:36px;font-size:12px;font-weight:600}table.mb td.ed{cursor:pointer}table.mb td.ed:hover{background:var(--tabact)}
 .cnth{width:74px;height:74px;object-fit:cover;border-radius:8px;cursor:zoom-in}
 @media(min-width:840px){.awards{grid-template-columns:repeat(3,1fr)}}
+.vo,.docview,.vo canvas,.vo img{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.docview{max-width:100%;overflow:auto;padding:4px 2px}.docview table{border-collapse:collapse}.docview td,.docview th{border:1px solid var(--line);padding:4px 8px}.docview img{max-width:100%}
+@media print{.vo,.docview,.fview{display:none!important}}
 .qintro{margin:6px 2px 0}.qintro .hello{font-size:13px;font-weight:650;color:var(--muted);margin:0}
 .qhead{position:sticky;top:calc(var(--hh) + env(safe-area-inset-top));z-index:40;background:var(--hdr);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);margin:10px -16px 8px;padding:10px 16px 12px;border-bottom:1px solid var(--line2)}
 .timerbar{display:flex;align-items:center;gap:8px;font-weight:650;color:var(--muted)}.timerbar span{flex:1}.timerbar b{font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
@@ -229,7 +231,7 @@ table.mb td.mc{height:84px;min-width:78px}table.mb td.nm{height:36px;font-size:1
 .rvbad{border-left-color:var(--red)}.rvok{border-left-color:var(--green)}
 .rvc{padding:5px 10px;border-radius:9px;margin:4px 0}
 .rvc-ok{background:rgba(6,160,90,.15);font-weight:600}.rvc-bad{background:rgba(200,40,30,.15);font-weight:600}
-</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v19</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main>
+</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v20</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main>
 <script>var __rest = (this && this.__rest) || function (s, e) {
     var t = {};
     for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
@@ -1068,38 +1070,27 @@ function renderTrainingView() {
     const shown = trSeg === 'pending' ? pend : trSeg === 'completed' ? comp : items;
     const cats = [...new Set(shown.map(t => t.subject || 'Others'))].sort((a, b) => catIdx(a) - catIdx(b) || a.localeCompare(b));
     const seg = (k, l, n) => `<button class="segbtn${trSeg === k ? ' active' : ''}" type="button" data-seg="${k}">${l} (${n})</button>`;
-    app.innerHTML = nav('participant') + `<section class="card"><h1>Training</h1><p class="muted">Required trainings are assigned to you by your administrator. Open each topic and study it. Your administrator records your attendance, and the topic then moves to Done.</p><div class="seg" style="margin-top:12px">${seg('pending', 'Pending', pend.length)}${seg('completed', 'Done', comp.length)}${seg('all', 'All', items.length)}</div><div id="trList">${shown.length ? cats.map(c => `<h3 style="margin-top:20px">${esc(c)}</h3>` + shown.filter(t => (t.subject || 'Others') === c).sort((a, b) => (a.created || 0) - (b.created || 0)).map(t => { const d = trDone(t.id, uid); return `<article class="quiz"><div class="row"><div><b>${esc(t.title)}</b> <span class="pill">${typeLabel(t)}</span> ${req(t) ? (d ? `<span class="pill" style="color:var(--green)">✔ Completed ${dshort(d.at)}</span>` : '<span class="pill" style="color:var(--red)">⏳ Pending</span>') : '<span class="pill">Reading</span>'}</div><div><button class="btn light" data-open="${t.id}">Open</button></div></div><div id="tr-${t.id}"></div></article>`; }).join('')).join('') : `<p class="muted">${trSeg === 'pending' ? '🎉 You have no pending trainings.' : trSeg === 'completed' ? 'No completed trainings yet.' : 'No training material has been added yet.'}</p>`}</div></section>`;
+    app.innerHTML = nav('participant') + `<section class="card"><h1>Training</h1><p class="muted">Required trainings are assigned to you by your administrator. Open each topic and study it. Your administrator records your attendance, and the topic then moves to Done.</p><div class="seg" style="margin-top:12px">${seg('pending', 'Pending', pend.length)}${seg('completed', 'Done', comp.length)}${seg('all', 'All', items.length)}</div><div id="trList">${shown.length ? cats.map(c => `<h3 style="margin-top:20px">${esc(c)}</h3>` + shown.filter(t => (t.subject || 'Others') === c).sort((a, b) => (a.created || 0) - (b.created || 0)).map(t => { const d = trDone(t.id, uid); return `<article class="quiz"><div class="row"><div><b>${esc(t.title)}</b> <span class="pill">${typeLabel(t)}</span> ${req(t) ? (d ? `<span class="pill" style="color:var(--green)">✔ Completed ${dshort(d.at)}</span>` : '<span class="pill" style="color:var(--red)">⏳ Pending</span>') : '<span class="pill">Reading</span>'}</div><div><button class="btn light" data-open="${t.id}">View</button></div></div><div id="tr-${t.id}"></div></article>`; }).join('')).join('') : `<p class="muted">${trSeg === 'pending' ? '🎉 You have no pending trainings.' : trSeg === 'completed' ? 'No completed trainings yet.' : 'No training material has been added yet.'}</p>`}</div></section>`;
     setNav('participant');
     document.querySelectorAll('[data-seg]').forEach(b => b.onclick = () => { trSeg = b.dataset.seg; renderTrainingView(); });
     document.querySelectorAll('[data-open]').forEach(b => b.onclick = async () => {
         const t = db.training.find(x => x.id === b.dataset.open), box = document.getElementById('tr-' + t.id);
         if (box.innerHTML) {
             box.innerHTML = '';
-            b.textContent = 'Open';
+            b.textContent = 'View';
             return;
         }
         b.textContent = 'Close';
         if (t.type === 'file') {
-            box.innerHTML = '<p class="muted">Loading file…</p>';
+            box.innerHTML = '<p class="muted">Loading…</p>';
             try {
                 const blob = await getFileBlob(t);
                 if (b.textContent !== 'Close')
                     return;
-                box.innerHTML = `<p class="small muted">${esc(t.fileName)} · ${fmtSize(t.fileSize)}</p><p><button class="btn" data-dl type="button">Download / open in phone app</button></p><div class="fview"></div>` + completeBar(t);
-                box.querySelector('[data-dl]').onclick = () => saveBlob(blob, t.fileName);
-                const k = fileKind(t.fileName), v = box.querySelector('.fview');
-                if (k === 'PDF') {
-                    try {
-                        await showPdf(v, blob);
-                    }
-                    catch (e) {
-                        v.innerHTML = '<p class="small muted">Preview is not available right now. Use the Download button to open the file.</p>';
-                    }
-                }
-                else if (k === 'Image')
-                    v.innerHTML = `<img alt="" style="max-width:100%;border-radius:8px" src="${URL.createObjectURL(blob)}">`;
-                else
-                    v.innerHTML = '<p class="small muted">Word, PowerPoint and Excel files open in the matching app on your phone after you tap Download.</p>';
+                box.innerHTML = '<p class="small muted">' + esc(t.fileName) + ' · view only</p><div class="fview vo"></div>' + completeBar(t);
+                const v = box.querySelector('.fview');
+                v.oncontextmenu = ev => ev.preventDefault();
+                await viewOnly(v, blob, t);
             }
             catch (e) {
                 box.innerHTML = '<p class="err">Could not load the file. Check your internet connection and try again.</p>' + completeBar(t);
@@ -1358,7 +1349,7 @@ function renderTrainingAdmin() {
     app.innerHTML = nav('admin') + `<section class="card"><h1>Training</h1><p class="muted">Add training topics by category, choose the participants who must complete each one, then track completed and pending in the <b>Training status</b> tab.</p>
  <form id="trForm"><div class="row"><div><label>Training topic</label><input name="title" required maxlength="120" value="${esc(t === null || t === void 0 ? void 0 : t.title)}" placeholder="e.g. Furnace safety basics"></div><div><label>Category</label><select name="subject" id="trCat">${cats.map(c => `<option value="${esc(c)}"${c === curCat ? ' selected' : ''}>${esc(c)}</option>`).join('')}<option value="__new">➕ New category…</option></select><input name="newcat" id="trNewCat" class="hidden" maxlength="60" placeholder="Type the new category name"></div></div>
  <label>Material type</label><select name="type" id="trType"><option value="file"${(t === null || t === void 0 ? void 0 : t.type) === 'file' ? ' selected' : ''}>Upload a file (PDF, Word, PowerPoint, Excel, image)</option><option value="text"${t && t.type === 'text' ? ' selected' : ''}>Notes (typed text)</option><option value="link"${(t === null || t === void 0 ? void 0 : t.type) === 'link' ? ' selected' : ''}>Web link, Google Drive or YouTube video</option></select>
- <div id="trFileBox"><label>File (maximum 15 MB)</label><input type="file" id="trFile" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.csv,.txt,image/*">${FB ? '' : '<p class="small err">Online sync is not set up, so file upload is not available.</p>'}${t && t.type === 'file' ? `<p class="small muted">Current file: ${esc(t.fileName)} (${fmtSize(t.fileSize)}). Choose a new file only if you want to replace it.</p>` : ''}</div>
+ <div id="trFileBox"><label>File (maximum 15 MB)</label><input type="file" id="trFile" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.csv,.txt,image/*"><p class="small muted">Employees can only <b>view</b> the file inside the app (no download). PDF and pictures show best; Word (.docx) and Excel are shown in a simple view. PowerPoint cannot be shown – please save it as PDF first.</p>${FB ? '' : '<p class="small err">Online sync is not set up, so file upload is not available.</p>'}${t && t.type === 'file' ? `<p class="small muted">Current file: ${esc(t.fileName)} (${fmtSize(t.fileSize)}). Choose a new file only if you want to replace it.</p>` : ''}</div>
  <div id="trTextBox"><label id="trLab">Content</label><textarea name="content" id="trContent" rows="6">${esc(t === null || t === void 0 ? void 0 : t.content)}</textarea></div>
  <h3 style="margin-top:18px">Required participants</h3>
  <select name="mode" id="trMode"><option value="selected"${mode === 'selected' ? ' selected' : ''}>Selected employees (add participant names below)</option><option value="all"${mode === 'all' ? ' selected' : ''}>All employees</option><option value="open"${mode === 'open' ? ' selected' : ''}>Everyone can read – not required, no tracking</option></select>
@@ -1437,6 +1428,8 @@ async function saveTraining(form) {
         if (!file && !(cur && cur.type === 'file'))
             return msg('Please choose a file to upload.', 'err');
         if (file) {
+            if (/\.(pptx?|doc)$/i.test(file.name) && !confirm('Employees cannot view this type of file inside the app (view-only mode). Please upload it as a PDF instead.\n\nUpload anyway?'))
+                return;
             if (!FB)
                 return msg('Online sync is not set up, so files cannot be uploaded.', 'err');
             if (file.size > MAXFILE)
@@ -1957,6 +1950,10 @@ const FOOT1 = 'The "Attendance" column is filled in by the trainer with a yes or
 const FOOT2 = 'This document does not apply to the countries Spain, South Africa, Mexico, and Slovakia. Local versions of this document must include the minimum content presented in this document.';
 const FOOT3 = 'TL000071 "Proof of Participation" form - Version "6" 2026-04 created by Schaeffler Academy';
 /* ----- Word (.docx) built in the browser ----- */
+const LOGO_B64 = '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';
+const b64u8 = b => { const r = atob(b), u = new Uint8Array(r.length); for (let i = 0; i < r.length; i++)
+    u[i] = r.charCodeAt(i); return u; };
+const LOGO = new Image(), LOGO_READY = new Promise(r => { LOGO.onload = r; LOGO.onerror = r; LOGO.src = 'data:image/png;base64,' + LOGO_B64; });
 const _crcT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) {
     let c = n;
     for (let k = 0; k < 8; k++)
@@ -1970,7 +1967,7 @@ function zipStore(files) {
     let off = 0;
     const u16 = v => [v & 255, (v >> 8) & 255], u32 = v => [v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >>> 24) & 255];
     files.forEach(f => {
-        const nm = enc.encode(f.name), d = enc.encode(f.data), crc = crc32(d);
+        const nm = enc.encode(f.name), d = typeof f.data === 'string' ? enc.encode(f.data) : f.data, crc = crc32(d);
         const lh = new Uint8Array([0x50, 0x4b, 3, 4].concat(u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc), u32(d.length), u32(d.length), u16(nm.length), u16(0)));
         parts.push(lh, nm, d);
         cd.push({ nm: nm, crc: crc, len: d.length, off: off });
@@ -1996,7 +1993,8 @@ function wHeadRow() {
 function wDataRow(n, r) { return '<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="510" w:hRule="atLeast"/></w:trPr>' + wCell(PCOLS[0], wPara(wRun(n + '.'), { jc: 'right' }), { va: 'bottom' }) + wCell(PCOLS[1], wPara(r ? wRun(r.name) : '')) + wCell(PCOLS[2], wPara(r ? wRun(r.code) : '')) + wCell(PCOLS[3], wPara('')) + wCell(PCOLS[4], wPara(r ? wRun(r.att) : '')) + '</w:tr>'; }
 function buildDocx(m) {
     const pages = planPages(m.rows.length), body = [];
-    const top = (pb) => wPara(wRun('Proof of Participation', { b: true, u: true, sz: 36 }), { pb: pb, after: 60 }) + wFieldTable([['Training ID (class ID):', m.classId], ['Course Title:', m.title], ['Start (Date and Time):', m.start], ['End (Date and Time):', m.end]], 6200);
+    const logoRun = '<w:r><w:drawing><wp:anchor xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="251659264" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="margin"><wp:align>right</wp:align></wp:positionH><wp:positionV relativeFrom="paragraph"><wp:posOffset>36000</wp:posOffset></wp:positionV><wp:extent cx="1422000" cy="160000"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="1" name="Logo"/><wp:cNvGraphicFramePr/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="logo.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId3"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1422000" cy="160000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>';
+    const top = (pb) => wPara(wRun('Proof of Participation', { b: true, u: true, sz: 36 }) + logoRun, { pb: pb, after: 60 }) + wFieldTable([['Training ID (class ID):', m.classId], ['Course Title:', m.title], ['Start (Date and Time):', m.start], ['End (Date and Time):', m.end]], 6200);
     pages.forEach((pg, pi) => {
         body.push(top(pi > 0));
         if (pg.kind === 'first') {
@@ -2016,10 +2014,10 @@ function buildDocx(m) {
     const doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' + W + '><w:body>' + body.join('') + sect + '</w:body></w:document>';
     const foot = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ' + W + '>' + wPara(wRun('1', { sz: 13, sup: true }) + wRun(FOOT1, { sz: 13 }), { after: 40 }) + wPara(wRun(FOOT2, { sz: 13 }), { after: 40 }) + wPara(wRun(FOOT3, { sz: 13 }), { after: 40 }) + wPara(wRun('INTERNAL', { sz: 16 }), { jc: 'center' }) + '</w:ftr>';
     const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Arial" w:cs="Arial"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="en-GB"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>';
-    const ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>';
+    const ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>';
     const rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
-    const drels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>';
-    return zipStore([{ name: '[Content_Types].xml', data: ct }, { name: '_rels/.rels', data: rels }, { name: 'word/document.xml', data: doc }, { name: 'word/_rels/document.xml.rels', data: drels }, { name: 'word/styles.xml', data: styles }, { name: 'word/footer1.xml', data: foot }]);
+    const drels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/logo.png"/></Relationships>';
+    return zipStore([{ name: '[Content_Types].xml', data: ct }, { name: '_rels/.rels', data: rels }, { name: 'word/document.xml', data: doc }, { name: 'word/_rels/document.xml.rels', data: drels }, { name: 'word/styles.xml', data: styles }, { name: 'word/footer1.xml', data: foot }, { name: 'word/media/logo.png', data: b64u8(LOGO_B64) }]);
 }
 /* ----- PDF: each page is drawn on a canvas (any language prints correctly) and wrapped as a print-ready PDF ----- */
 function drawFormPage(ctx, K, m, pg) {
@@ -2045,6 +2043,11 @@ function drawFormPage(ctx, K, m, pg) {
     ctx.strokeStyle = '#000';
     const tw = T('Proof of Participation', 42, 111, 30, { b: true });
     L(42, 116, 42 + tw, 116, 2);
+    if (LOGO.complete && LOGO.naturalWidth) {
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(LOGO, 1053 * K, 80.5 * K, 171.6 * K, 19.3 * K);
+    }
     [['Training ID (class ID):', m.classId], ['Course Title:', m.title], ['Start (Date and Time):', m.start], ['End (Date and Time):', m.end]].forEach((p, i) => { const y = 137 + i * 24.5; T(p[0], 42, y, 19); L(262, y + 2, 644, y + 2, 1); T(p[1], 266, y - 2, 19, { max: 372 }); });
     const col = [42, 152, 607, 746, 1100, 1240];
     const head = (y) => {
@@ -2150,6 +2153,7 @@ async function downloadBatchForm(bid, kind, btn) {
         btn.textContent = '…';
     }
     try {
+        await LOGO_READY;
         if (kind === 'docx')
             saveBlob(buildDocx(m), base + '.docx');
         else
@@ -2655,13 +2659,16 @@ document.addEventListener('click', async (e) => {
         box.innerHTML = '<p class="small muted">Loading…</p>';
         try {
             const blob = await getFileBlob({ fileId: d.fileId, mime: 'application/pdf' });
-            box.innerHTML = '<p><button class="btn" type="button" data-cndl="' + w + '">Download ' + esc(d.fileName || 'PDF') + '</button></p><div class="fview"></div>';
-            box.querySelector('[data-cndl]').onclick = () => saveBlob(blob, d.fileName || 'checksheet.pdf');
+            box.innerHTML = (isAdm() ? '<p><button class="btn" type="button" data-cndl="' + w + '">Download ' + esc(d.fileName || 'PDF') + '</button></p>' : '') + '<div class="fview vo"></div>';
+            const dlb = box.querySelector('[data-cndl]');
+            if (dlb)
+                dlb.onclick = () => saveBlob(blob, d.fileName || 'checksheet.pdf');
+            box.querySelector('.fview').oncontextmenu = ev => ev.preventDefault();
             try {
                 await showPdf(box.querySelector('.fview'), blob);
             }
             catch (x) {
-                box.querySelector('.fview').innerHTML = '<p class="small muted">Preview is not available. Use the Download button.</p>';
+                box.querySelector('.fview').innerHTML = '<p class="small muted">The viewer could not load. Please check your internet connection and try again.</p>';
             }
         }
         catch (x) {
@@ -2829,6 +2836,45 @@ async function compressPhoto(file, max) {
     URL.revokeObjectURL(url);
     const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.82));
     return { blob: blob, mime: 'image/jpeg', url: URL.createObjectURL(blob) };
+}
+/* ===== view-only material for employees (no download button) ===== */
+const _ld = {};
+function loadScript(u) { return _ld[u] || (_ld[u] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = u; s.onload = res; s.onerror = () => { delete _ld[u]; rej(new Error('load')); }; document.head.appendChild(s); })); }
+async function viewOnly(v, blob, t) {
+    const ext = (String(t.fileName).split('.').pop() || '').toLowerCase(), note = m => { v.innerHTML = '<p class="small muted">' + m + '</p>'; };
+    try {
+        if (ext === 'pdf') {
+            try {
+                await showPdf(v, blob);
+            }
+            catch (e) {
+                note('The document viewer could not load. Please check your internet connection and try again.');
+            }
+        }
+        else if (/^(png|jpe?g|gif|webp)$/.test(ext)) {
+            v.innerHTML = '<img alt="" draggable="false" style="max-width:100%;border-radius:8px;-webkit-touch-callout:none" src="' + URL.createObjectURL(blob) + '">';
+        }
+        else if (ext === 'docx') {
+            await loadScript('https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js');
+            const r = await mammoth.convertToHtml({ arrayBuffer: await blob.arrayBuffer() });
+            v.innerHTML = '<div class="docview">' + r.value + '</div>';
+            v.querySelectorAll('a').forEach(a => a.removeAttribute('href'));
+        }
+        else if (/^(xlsx|xls)$/.test(ext)) {
+            if (!window.XLSX)
+                await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+            const wb = XLSX.read(await blob.arrayBuffer(), { type: 'array' });
+            v.innerHTML = '<div class="docview">' + wb.SheetNames.slice(0, 8).map(n => { const h = XLSX.utils.sheet_to_html(wb.Sheets[n], { header: '', footer: '' }), m = h.match(/<table[\s\S]*<\/table>/); return '<h4>' + esc(n) + '</h4><div class="scroll">' + (m ? m[0] : '') + '</div>'; }).join('') + '</div>';
+        }
+        else if (/^(txt|csv)$/.test(ext)) {
+            v.innerHTML = '<pre class="docview" style="white-space:pre-wrap">' + esc(await blob.text()) + '</pre>';
+        }
+        else
+            note('This type of file cannot be shown inside the app. Please ask your administrator to share it as a PDF.');
+    }
+    catch (e) {
+        note('This file could not be shown. Please try again, or ask your administrator to share it as a PDF.');
+    }
 }
 load();
 renderLogin();
