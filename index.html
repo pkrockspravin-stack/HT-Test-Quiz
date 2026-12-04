@@ -211,6 +211,8 @@ table.mb td.mc{height:84px;min-width:78px}table.mb td.nm{height:36px;font-size:1
 @media(min-width:840px){.awards{grid-template-columns:repeat(3,1fr)}}
 .vo,.docview,.vo canvas,.vo img{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.docview{max-width:100%;overflow:auto;padding:4px 2px}.docview table{border-collapse:collapse}.docview td,.docview th{border:1px solid var(--line);padding:4px 8px}.docview img{max-width:100%}
 @media print{.vo,.docview,.fview{display:none!important}}
+.av{overflow:hidden}.av img,.avbig img{width:100%;height:100%;object-fit:cover;display:block}.av.sm{width:34px;height:34px;flex-basis:34px;font-size:13px}.hchip{cursor:pointer}
+.avrow{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.avbig{width:96px;height:96px;flex:0 0 96px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:32px;font-weight:800;overflow:hidden}
 .qintro{margin:6px 2px 0}.qintro .hello{font-size:13px;font-weight:650;color:var(--muted);margin:0}
 .qhead{position:sticky;top:calc(var(--hh) + env(safe-area-inset-top));z-index:40;background:var(--hdr);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);margin:10px -16px 8px;padding:10px 16px 12px;border-bottom:1px solid var(--line2)}
 .timerbar{display:flex;align-items:center;gap:8px;font-weight:650;color:var(--muted)}.timerbar span{flex:1}.timerbar b{font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
@@ -231,7 +233,7 @@ table.mb td.mc{height:84px;min-width:78px}table.mb td.nm{height:36px;font-size:1
 .rvbad{border-left-color:var(--red)}.rvok{border-left-color:var(--green)}
 .rvc{padding:5px 10px;border-radius:9px;margin:4px 0}
 .rvc-ok{background:rgba(6,160,90,.15);font-weight:600}.rvc-bad{background:rgba(200,40,30,.15);font-weight:600}
-</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v20</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main>
+</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v21</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main>
 <script>var __rest = (this && this.__rest) || function (s, e) {
     var t = {};
     for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
@@ -854,7 +856,7 @@ function drawReports() {
 function userDetail(uid, subject) { let u = db.users.find(x => x.id === uid), { qs, at } = rpData(subject), pm = rpPass(); $('#rpDetail').innerHTML = `<div class="quiz" style="margin-top:16px"><div class="row"><h3>${esc(u.name)} (${esc(u.code)}) – quiz details</h3><button class="btn gray" type="button" onclick="document.querySelector('#rpDetail').innerHTML=''">Close</button></div><div class="scroll"><table><thead><tr><th>Subject</th><th>Quiz</th><th>Score</th><th>Percent</th><th>Result</th><th>Rank (1st attempt)</th><th>Submitted</th><th>Attempts</th><th>Retest</th></tr></thead><tbody>${qs.map(q => { let a = at.find(x => x.quizId === q.id && x.userId === uid); if (!a)
     return `<tr><td>${esc(q.subject)}</td><td>${esc(q.title)}</td><td colspan="7" class="muted">Pending</td></tr>`; let list = firstAttempts(db.attempts.filter(x => x.quizId === q.id)).sort(rankSort); let rank = list.findIndex(x => x.userId === uid) + 1; return `<tr><td>${esc(q.subject)}</td><td>${esc(q.title)}</td><td>${a.score}/${a.total}</td><td>${a.percent}%</td><td class="${a.percent >= pm ? 'ok' : 'err'}">${a.percent >= pm ? 'Pass' : 'Fail'}</td><td>${rank} / ${list.length}</td><td class="small">${new Date(a.submitted).toLocaleString()}</td><td>${attemptsOf(q.id, uid).length}</td><td>${retestCell(q.id, uid)}</td></tr>`; }).join('')}</tbody></table></div></div>`; $('#rpDetail').scrollIntoView({ behavior: 'smooth' }); }
 function exportReportCsv() { let subject = $('#rpSubject').value, { qs, at } = rpData(subject), pm = rpPass(); let rows = [['Participant', 'Participant ID', 'Subject', 'Quiz', 'Score', 'Total', 'Percent', 'Result', 'Submitted', 'Attempts']]; db.users.forEach(u => qs.forEach(q => { let a = at.find(x => x.quizId === q.id && x.userId === u.id); rows.push(a ? [u.name, u.code, q.subject, q.title, a.score, a.total, a.percent, a.percent >= pm ? 'Pass' : 'Fail', new Date(a.submitted).toLocaleString(), attemptsOf(q.id, u.id).length] : [u.name, u.code, q.subject, q.title, '', '', '', 'Pending', '', 0]); })); let csv = '\ufeff' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n'); let l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); l.download = 'participant_training_report.csv'; document.body.appendChild(l); l.click(); setTimeout(() => { URL.revokeObjectURL(l.href); l.remove(); }, 1000); }
-function renderSettings() { view = 'admin'; header(); app.innerHTML = nav('admin') + `<section class="card"><h1>Administrator settings</h1><p class="muted">Change the admin PIN used to access quiz and participant management.</p><form id="settingsForm"><label>Current admin PIN</label><input name="current" type="password" required><label>New admin PIN (at least 4 characters)</label><input name="next" type="password" minlength="4" required><label>Confirm new PIN</label><input name="confirm" type="password" minlength="4" required><p><button class="btn">Update admin PIN</button></p></form><div id="msg" class="msg"></div><hr><h3>Data controls</h3><p class="small muted">Export downloads current browser data as a JSON backup. Import replaces the current data. Keep backups private because they include participant names and scores.</p><button id="exportData" class="btn light">Export backup</button> <label class="btn light" style="display:inline-block;cursor:pointer">Import backup<input id="importData" type="file" accept="application/json" style="display:none"></label><button id="resetData" class="btn red">Delete ALL data</button></section>`; setNav('admin'); $('#exportData').onclick = downloadBackup; $('#importData').onchange = async (e) => { try {
+function renderSettings() { view = 'admin'; header(); app.innerHTML = nav('admin') + adminProfileCard() + `<section class="card"><h1>Administrator settings</h1><p class="muted">Change the admin PIN used to access quiz and participant management.</p><form id="settingsForm"><label>Current admin PIN</label><input name="current" type="password" required><label>New admin PIN (at least 4 characters)</label><input name="next" type="password" minlength="4" required><label>Confirm new PIN</label><input name="confirm" type="password" minlength="4" required><p><button class="btn">Update admin PIN</button></p></form><div id="msg" class="msg"></div><hr><h3>Data controls</h3><p class="small muted">Export downloads current browser data as a JSON backup. Import replaces the current data. Keep backups private because they include participant names and scores.</p><button id="exportData" class="btn light">Export backup</button> <label class="btn light" style="display:inline-block;cursor:pointer">Import backup<input id="importData" type="file" accept="application/json" style="display:none"></label><button id="resetData" class="btn red">Delete ALL data</button></section>`; setNav('admin'); bindAdminPhoto(); $('#exportData').onclick = downloadBackup; $('#importData').onchange = async (e) => { try {
     let x = JSON.parse(await e.target.files[0].text());
     if (!x || !Array.isArray(x.quizzes) || !Array.isArray(x.users) || !Array.isArray(x.attempts))
         throw Error();
@@ -935,13 +937,6 @@ async function employeeLogin(form) {
     renderParticipant();
 }
 /* ---------- participant: account + training ---------- */
-function renderAccount() {
-    view = 'participant';
-    header();
-    const u = db.users.find(x => x.id === activeUser.id) || activeUser;
-    app.innerHTML = nav('participant') + `<section class="card"><h1>My account</h1><p><b>${esc(u.name)}</b><br><span class="muted">Employee ID: ${esc(u.code)}${u.dept ? ' · ' + esc(u.dept) : ''}</span></p><h3 style="margin-top:20px">Change password</h3><form id="pwForm"><label>Current password</label><input name="cur" type="password" required autocomplete="current-password"><label>New password (at least 6 characters)</label><input name="next" type="password" minlength="6" required autocomplete="new-password"><label>Confirm new password</label><input name="conf" type="password" minlength="6" required autocomplete="new-password"><p><button class="btn">Update password</button></p></form><div id="msg" class="msg"></div></section>`;
-    setNav('participant');
-}
 async function changeMyPw(form) {
     const f = new FormData(form), u = db.users.find(x => x.id === activeUser.id);
     if (!u)
@@ -1139,11 +1134,17 @@ function drawEmpTable() {
     var _a;
     const q = (((_a = $('#empSearch')) === null || _a === void 0 ? void 0 : _a.value) || '').toLowerCase(), list = db.users.filter(u => !q || [u.name, u.code, u.dept].join(' ').toLowerCase().includes(q)).sort((a, b) => String(a.name).localeCompare(String(b.name)));
     $('#empCount').textContent = db.users.length + ' total';
-    $('#empTable').innerHTML = list.length ? `<div class="scroll"><table><thead><tr><th>Name</th><th>Employee ID</th><th>Department</th><th>Status</th><th>Password</th><th>Tests</th><th>Actions</th></tr></thead><tbody>${list.map(u => `<tr><td>${esc(u.name)}</td><td>${esc(u.code)}</td><td>${esc(u.dept || '')}</td><td>${u.active === false ? '<span class="pill err">Disabled</span>' : '<span class="pill">Active</span>'}</td><td>${u.hash ? 'Set' : '<span class="err">Not set</span>'}</td><td>${db.attempts.filter(a => a.userId === u.id).length}</td><td style="white-space:nowrap"><button class="btn light" data-ea="edit" data-id="${u.id}">Edit</button> <button class="btn light" data-ea="reset" data-id="${u.id}">Reset password</button> <button class="btn gray" data-ea="toggle" data-id="${u.id}">${u.active === false ? 'Enable' : 'Disable'}</button> <button class="btn red" data-ea="del" data-id="${u.id}">Delete</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">No employees yet. Add the first employee above.</p>';
-    document.querySelectorAll('[data-ea]').forEach(b => b.onclick = async () => {
+    $('#empTable').innerHTML = list.length ? `<div class="scroll"><table><thead><tr><th></th><th>Name</th><th>Employee ID</th><th>Department</th><th>Status</th><th>Password</th><th>Tests</th><th>Actions</th></tr></thead><tbody>${list.map(u => `<tr><td>${avatar(u.photo, u.name, 'av sm', u.id)}</td><td><a href="#" data-ea="info" data-id="${u.id}" style="color:var(--ink);font-weight:650">${esc(u.name)}</a></td><td>${esc(u.code)}</td><td>${esc(u.dept || '')}</td><td>${u.active === false ? '<span class="pill err">Disabled</span>' : '<span class="pill">Active</span>'}</td><td>${u.hash ? 'Set' : '<span class="err">Not set</span>'}</td><td>${db.attempts.filter(a => a.userId === u.id).length}</td><td style="white-space:nowrap"><button class="btn light" data-ea="info" data-id="${u.id}">Info</button> <button class="btn light" data-ea="edit" data-id="${u.id}">Edit</button> <button class="btn light" data-ea="reset" data-id="${u.id}">Reset password</button> <button class="btn gray" data-ea="toggle" data-id="${u.id}">${u.active === false ? 'Enable' : 'Disable'}</button> <button class="btn red" data-ea="del" data-id="${u.id}">Delete</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">No employees yet. Add the first employee above.</p>';
+    loadAvatars($('#empTable'));
+    document.querySelectorAll('[data-ea]').forEach(b => b.onclick = async (ev) => {
+        if (ev && ev.preventDefault)
+            ev.preventDefault();
         const u = db.users.find(x => x.id === b.dataset.id), a = b.dataset.ea;
         if (!u)
             return;
+        if (a === 'info') {
+            return renderEmployeeInfo(u.id);
+        }
         if (a === 'edit') {
             editEmp = u.id;
             renderEmployees();
@@ -1170,6 +1171,7 @@ function drawEmpTable() {
                 return alert(u.name + ' has ' + n + ' completed test(s). Disable this employee instead of deleting, so results are kept.');
             if (!confirm('Delete ' + u.name + ' from the employee list?'))
                 return;
+            dropPhoto(u.photo);
             db.users = db.users.filter(x => x.id !== u.id);
             db.trainDone = db.trainDone.filter(r => r.uid !== u.id);
             db.batches.forEach(b => { b.ids = b.ids.filter(i => i !== u.id); delete b.att[u.id]; });
@@ -1568,12 +1570,9 @@ document.addEventListener('click', e => {
     if ($('#rpDetail') && $('#rpDetail').innerHTML)
         userDetail(uid, $('#rpSubject').value);
 });
-window.onCloudChange = () => { if (activeUser && activeUser.role === 'participant' && document.getElementById('quizList') && !document.querySelector('.pinForm'))
+window.onCloudChange = () => { if (activeUser)
+    header(); if (activeUser && activeUser.role === 'participant' && document.getElementById('quizList') && !document.querySelector('.pinForm'))
     renderParticipant(); };
-function header() { const el = document.querySelector('#headerUser'); if (!activeUser) {
-    el.innerHTML = '';
-    return;
-} const n = String(activeUser.name || '').trim(), ini = n.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?'; el.innerHTML = '<span class="hchip"><span class="av">' + esc(ini) + '</span><span class="un">' + esc(n) + '</span></span>'; }
 function nav(role) {
     const sb = schedBadge(), sl = 'Schedule' + (sb ? ' (' + sb + ')' : ''), pc = pendCount();
     const adm = [['home', 'Dashboard', 'home', 0], ['quizzes', 'Quizzes', 'quiz', 0], ['training', 'Training', 'training', 0], ['schedule', sl, 'calendar', 0], ['corner', 'Motivation', 'star', 1], ['employees', 'Employees', 'employees', 1], ['participants', 'Ranking', 'rank', 1], ['reports', 'Reports', 'report', 1], ['trstatus', 'Training status', 'trstatus', 1], ['settings', 'Settings', 'settings', 1]];
@@ -1739,7 +1738,7 @@ function postRender() {
     }));
 }
 new MutationObserver(() => { app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); postRender(); }).observe(app, { childList: true });
-[['renderAdmin', 'home'], ['renderQuizAdmin', 'quizzes'], ['renderRanking', 'participants'], ['renderReports', 'reports'], ['renderSettings', 'settings'], ['renderEmployees', 'employees'], ['renderTrainingAdmin', 'training'], ['renderTrainingStatus', 'trstatus'], ['renderBatchForm', 'trstatus'], ['renderSchedule', 'schedule'], ['renderCorner', 'corner'], ['renderCornerEdit', 'corner'], ['renderParticipant', 'home'], ['renderTakeQuiz', 'home'], ['renderResult', 'home'], ['renderReview', 'home'], ['renderTrainingView', 'training'], ['renderAccount', 'account']].forEach(p => { const o = window[p[0]]; if (typeof o !== 'function')
+[['renderAdmin', 'home'], ['renderQuizAdmin', 'quizzes'], ['renderRanking', 'participants'], ['renderReports', 'reports'], ['renderSettings', 'settings'], ['renderEmployees', 'employees'], ['renderTrainingAdmin', 'training'], ['renderTrainingStatus', 'trstatus'], ['renderBatchForm', 'trstatus'], ['renderSchedule', 'schedule'], ['renderEmployeeInfo', 'employees'], ['renderCorner', 'corner'], ['renderCornerEdit', 'corner'], ['renderParticipant', 'home'], ['renderTakeQuiz', 'home'], ['renderResult', 'home'], ['renderReview', 'home'], ['renderTrainingView', 'training'], ['renderAccount', 'account']].forEach(p => { const o = window[p[0]]; if (typeof o !== 'function')
     return; window[p[0]] = function () { window.__tab = p[1]; return o.apply(this, arguments); }; });
 /* ---------- training batches + Proof of Participation form ---------- */
 const DELIV = ['Classroom', 'Online', 'On-the-job', 'Blended'];
@@ -2876,6 +2875,127 @@ async function viewOnly(v, blob, t) {
         note('This file could not be shown. Please try again, or ask your administrator to share it as a PDF.');
     }
 }
+/* ===== profile photos (employee, admin) and employee information page ===== */
+const hasPhoto = p => !!(p && (p.fileId || p.data));
+async function squarePhoto(file, size) {
+    size = size || 320;
+    const url = URL.createObjectURL(file);
+    const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('bad image')); im.src = url; });
+    const s = Math.min(img.naturalWidth, img.naturalHeight), sx = (img.naturalWidth - s) / 2, sy = (img.naturalHeight - s) / 2, cv = document.createElement('canvas');
+    cv.width = cv.height = size;
+    const cx = cv.getContext('2d');
+    cx.fillStyle = '#fff';
+    cx.fillRect(0, 0, size, size);
+    cx.drawImage(img, sx, sy, s, s, 0, 0, size, size);
+    URL.revokeObjectURL(url);
+    return new Promise(r => cv.toBlob(r, 'image/jpeg', 0.85));
+}
+async function makePhoto(blob, old) {
+    if (FB) {
+        const fid = await uploadFile(blob, () => { });
+        if (old && old.fileId)
+            fb('/files/' + old.fileId, { method: 'DELETE' }).catch(() => { });
+        return { fileId: fid, mime: 'image/jpeg' };
+    }
+    return { data: await blobToDataUrl(blob) };
+}
+const dropPhoto = p => { if (p && p.fileId && FB)
+    fb('/files/' + p.fileId, { method: 'DELETE' }).catch(() => { }); };
+const avUrl = new Map();
+async function avSrc(p) { if (p.data)
+    return p.data; if (avUrl.has(p.fileId))
+    return avUrl.get(p.fileId); const u = URL.createObjectURL(await getFileBlob({ fileId: p.fileId, mime: p.mime || 'image/jpeg' })); avUrl.set(p.fileId, u); return u; }
+const inits = n => String(n || '').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
+function avatar(photo, name, cls, who) { return hasPhoto(photo) ? '<span class="' + cls + '"><img alt="" draggable="false" data-avid="' + (who || 'x') + '"></span>' : '<span class="' + cls + '">' + esc(inits(name)) + '</span>'; }
+function loadAvatars(root) { (root || document).querySelectorAll('img[data-avid]').forEach(async (im) => { const w = im.dataset.avid, p = w === 'admin' ? db.adminPhoto : (db.users.find(x => x.id === w) || {}).photo; if (!hasPhoto(p))
+    return; try {
+    im.src = await avSrc(p);
+}
+catch (e) {
+    im.remove();
+} }); }
+function header() {
+    const el = document.querySelector('#headerUser');
+    if (!activeUser) {
+        el.innerHTML = '';
+        return;
+    }
+    const adm = activeUser.role === 'admin', n = String(activeUser.name || '').trim(), ph = adm ? db.adminPhoto : (db.users.find(x => x.id === activeUser.id) || {}).photo;
+    el.innerHTML = '<span class="hchip" role="button" tabindex="0" title="My profile" id="hdrChip">' + avatar(ph, n, 'av', adm ? 'admin' : activeUser.id) + '<span class="un">' + esc(n) + '</span></span>';
+    loadAvatars(el);
+}
+document.addEventListener('click', e => { if (e.target.closest('#hdrChip') && activeUser) {
+    activeUser.role === 'admin' ? renderSettings() : renderAccount();
+} });
+function photoControls(photo, name, who, fileId, rmId) { return '<div class="avrow">' + avatar(photo, name, 'avbig', who) + '<div><label style="margin-top:0">Profile photo</label><input type="file" id="' + fileId + '" accept="image/*"><p class="small muted" style="margin:6px 0">A clear, front-facing photo works best. It is cropped to a square.</p>' + (hasPhoto(photo) ? '<button class="btn red tiny" type="button" id="' + rmId + '">Remove photo</button>' : '') + '</div></div>'; }
+function bindPhoto(fileId, rmId, get, set, after) {
+    const f = $('#' + fileId);
+    if (f)
+        f.onchange = async (e) => {
+            const file = e.target.files[0];
+            if (!file)
+                return;
+            if (!/^image\//.test(file.type))
+                return msg('Please choose a picture file.', 'err');
+            msg('Saving photo…', 'ok');
+            try {
+                const blob = await squarePhoto(file);
+                set(await makePhoto(blob, get()));
+                save();
+                header();
+                after();
+                msg('Photo saved.', 'ok');
+            }
+            catch (x) {
+                msg('Could not save the photo. Check your internet connection and try again.', 'err');
+            }
+        };
+    const r = $('#' + rmId);
+    if (r)
+        r.onclick = () => { if (!confirm('Remove this photo?'))
+            return; dropPhoto(get()); set(null); save(); header(); after(); msg('Photo removed.', 'ok'); };
+}
+function renderAccount() {
+    view = 'participant';
+    header();
+    const u = db.users.find(x => x.id === activeUser.id) || activeUser;
+    app.innerHTML = nav('participant') + `<section class="card"><h1>My account</h1>${photoControls(u.photo, u.name, u.id, 'phFile', 'phRm')}<p style="margin-top:14px"><b>${esc(u.name)}</b><br><span class="muted">Employee ID: ${esc(u.code)}${u.dept ? ' · ' + esc(u.dept) : ''}</span></p><h3 style="margin-top:20px">Change password</h3><form id="pwForm"><label>Current password</label><input name="cur" type="password" required autocomplete="current-password"><label>New password (at least 6 characters)</label><input name="next" type="password" minlength="6" required autocomplete="new-password"><label>Confirm new password</label><input name="conf" type="password" minlength="6" required autocomplete="new-password"><p><button class="btn">Update password</button></p></form><div id="msg" class="msg"></div></section>`;
+    setNav('participant');
+    loadAvatars($('#app'));
+    bindPhoto('phFile', 'phRm', () => u.photo, v => { if (v)
+        u.photo = v;
+    else
+        delete u.photo; }, renderAccount);
+}
+function adminProfileCard() { return '<section class="card"><h2>My profile</h2>' + photoControls(db.adminPhoto, 'Administrator', 'admin', 'adPhoto', 'adPhotoRm') + '</section>'; }
+function bindAdminPhoto() { loadAvatars($('#app')); bindPhoto('adPhoto', 'adPhotoRm', () => db.adminPhoto, v => { db.adminPhoto = v; }, renderSettings); }
+/* ----- admin: employee information page ----- */
+function renderEmployeeInfo(uid) {
+    const u = db.users.find(x => x.id === uid);
+    if (!u)
+        return renderEmployees();
+    view = 'admin';
+    header();
+    const pm = rpPass(), att = db.attempts.filter(a => a.userId === uid).sort((a, b) => b.submitted - a.submitted), lb = latestAttempts(att), avg = lb.length ? Math.round(lb.reduce((s, a) => s + a.percent, 0) / lb.length) : 0;
+    const req = db.training.filter(t => t.published !== false && trRequired(t, uid)), done = req.filter(t => trDone(t.id, uid)).length, ents = entriesFor(uid).sort(byStart), over = ents.filter(e => e.state === 'overdue' || e.state === 'missed').length;
+    const qn = id_ => { const q = db.quizzes.find(x => x.id === id_); return q ? esc(q.subject) + ' — ' + esc(q.title) : '(removed quiz)'; };
+    app.innerHTML = nav('admin') + `<section class="card"><p class="small muted"><a href="#" id="eiBack">‹ Employees</a></p><div class="avrow">${avatar(u.photo, u.name, 'avbig', u.id)}<div style="flex:1;min-width:200px"><h1 style="margin:0">${esc(u.name)}</h1><p class="muted" style="margin:2px 0 8px">Employee ID: <b>${esc(u.code)}</b>${u.dept ? ' · ' + esc(u.dept) : ''} · ${u.active === false ? '<span class="err">Disabled</span>' : 'Active'} · Password ${u.hash ? 'set' : '<span class="err">not set</span>'}</p><div class="actions"><button class="btn light" type="button" id="eiEdit">Edit details</button><button class="btn light" type="button" id="eiReset">Reset password</button></div></div></div>
+ <div style="margin-top:14px"><label style="margin-top:0">Profile photo</label><input type="file" id="eiPhoto" accept="image/*">${hasPhoto(u.photo) ? '<p><button class="btn red tiny" type="button" id="eiPhotoRm" style="margin-top:8px">Remove photo</button></p>' : ''}</div><div id="msg" class="msg"></div></section>
+ <div class="tiles"><div class="tile static"><span class="lb">Quizzes taken</span><b>${lb.length}</b></div><div class="tile static"><span class="lb">Average score</span><b>${avg}<small>%</small></b></div><div class="tile static"><span class="lb">Trainings done</span><b>${done}<small>/${req.length}</small></b></div><div class="tile static"><span class="lb">Overdue trainings</span><b class="${over ? 'err' : ''}">${over}</b></div></div>
+ <section class="card"><h3>Quiz results</h3>${att.length ? `<div class="scroll"><table><thead><tr><th>Quiz</th><th>Attempt</th><th>Marks</th><th>Percent</th><th>Result</th><th>Time</th><th>Date</th></tr></thead><tbody>${att.map(a => `<tr><td>${qn(a.quizId)}</td><td>${a.attemptNo || 1}</td><td><b>${a.score}/${a.total}</b></td><td>${a.percent}%</td><td class="${a.percent >= pm ? 'ok' : 'err'}"><b>${a.percent >= pm ? 'Pass' : 'Fail'}</b></td><td>${a.duration != null ? fmtT(a.duration) : '—'}</td><td class="small">${esc(fmtDT(a.submitted).slice(0, 10))}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">No quizzes taken yet.</p>'}</section>
+ <section class="card"><h3>Required trainings</h3>${req.length ? `<div class="scroll"><table><thead><tr><th>Category</th><th>Training</th><th>Status</th></tr></thead><tbody>${req.map(t => { const d = trDone(t.id, uid); return `<tr><td>${esc(t.subject || '')}</td><td>${esc(t.title)}</td><td>${d ? '<span class="ok"><b>✔ Completed</b></span> <span class="small muted">' + esc(fmtDT(d.at).slice(0, 10)) + '</span>' : '<span class="err"><b>⏳ Pending</b></span>'}</td></tr>`; }).join('')}</tbody></table></div>` : '<p class="muted">No required trainings assigned.</p>'}</section>
+ <section class="card"><h3>Scheduled sessions</h3>${ents.length ? ents.map(e => sitem(e, false)).join('') : '<p class="muted">No sessions scheduled for this employee.</p>'}</section>`;
+    setNav('admin');
+    loadAvatars($('#app'));
+    $('#eiBack').onclick = ev => { ev.preventDefault(); renderEmployees(); };
+    $('#eiEdit').onclick = () => { editEmp = u.id; renderEmployees(); window.scrollTo(0, 0); };
+    $('#eiReset').onclick = async () => { if (!confirm('Create a new password for ' + u.name + '?'))
+        return; const pw = genPw(); await setPw(u, pw); save(); lastCreds = [{ name: u.name, code: u.code, pw }]; renderEmployees(); window.scrollTo(0, 0); };
+    bindPhoto('eiPhoto', 'eiPhotoRm', () => u.photo, v => { if (v)
+        u.photo = v;
+    else
+        delete u.photo; }, () => renderEmployeeInfo(uid));
+}
 load();
 renderLogin();
 window.__appReady = true;
@@ -2899,6 +3019,8 @@ window.__appReady = true;
             o['settings/adminPin'] = JSON.stringify(d.adminPin);
         if (d.passMark !== undefined)
             o['settings/passMark'] = JSON.stringify(d.passMark);
+        if (d.adminPhoto !== undefined)
+            o['settings/adminPhoto'] = JSON.stringify(d.adminPhoto);
         return o;
     }
     function flat0() { return flat(db); }
@@ -2954,6 +3076,8 @@ window.__appReady = true;
             d.adminPin = p(s.adminPin);
         if (s.passMark !== undefined)
             d.passMark = p(s.passMark);
+        if (s.adminPhoto !== undefined)
+            d.adminPhoto = p(s.adminPhoto);
         COLS.forEach(c => Object.values(cloud[c] || {}).forEach(v => { const x = p(v); if (x)
             d[c].push(x); }));
         return d;
