@@ -260,7 +260,11 @@ body.has-bb .syncbadge{bottom:calc(120px + env(safe-area-inset-bottom))}
 .shprev{background:var(--soft);border-radius:12px;overflow:hidden;max-height:46vh;overflow-y:auto;margin-bottom:12px}.shprev img{display:block;width:100%;height:auto}
 .shpanel textarea{width:100%;font-size:14px}.shbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.shbtns .btn{flex:1 1 45%}
 @media(min-width:700px){#shareModal{align-items:center}.shpanel{border-radius:20px}}
-</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><div id="tickerTop"></div><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v24</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main><div id="tickerBot"></div>
+#alertPop{position:fixed;top:8px;left:0;right:0;z-index:99990;display:flex;justify-content:center;padding:0 10px;pointer-events:none}
+.albox{pointer-events:auto;background:var(--surface);color:var(--ink);border:2px solid #b25e09;border-left-width:8px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.3);max-width:520px;width:100%;padding:12px 14px;animation:alpop .35s ease}
+.alitem{padding:6px 0;border-bottom:1px solid var(--line3)}.alitem:last-child{border:0}.alact{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
+@keyframes alpop{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
+</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><div id="tickerTop"></div><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v25</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main><div id="tickerBot"></div>
 <script>var __rest = (this && this.__rest) || function (s, e) {
     var t = {};
     for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
@@ -3565,6 +3569,58 @@ document.addEventListener('click', async e => {
     } catch (err) { alert('Could not prepare the share. ' + (err && err.message || '')); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') shClose(); });
+
+
+/* ===== Employee alerts: pop-up + beep when a training is planned / changed or a message is posted ===== */
+let _ac = null, _pendBeep = 0;
+function beepNow(n) {
+    try {
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        _ac = _ac || new AC();
+        if (_ac.state === 'suspended') _ac.resume();
+        if (_ac.state !== 'running') { _pendBeep = Math.max(_pendBeep, n); return; }
+        for (let i = 0; i < n; i++) {
+            const o = _ac.createOscillator(), g = _ac.createGain(), t0 = _ac.currentTime + i * 0.32;
+            o.type = 'sine'; o.frequency.value = 880; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.35, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.24);
+            o.connect(g); g.connect(_ac.destination); o.start(t0); o.stop(t0 + 0.26);
+        }
+        if (navigator.vibrate) navigator.vibrate(n > 1 ? [200, 100, 200] : 200);
+    } catch (e) { }
+}
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { _ac = _ac || new AC(); if (_ac.state === 'suspended') _ac.resume(); } if (_pendBeep) { const n = _pendBeep; _pendBeep = 0; setTimeout(() => beepNow(n), 50); } } catch (e) { } }, { passive: true }));
+const alKey = () => 'htAlertSeen_' + (activeUser ? activeUser.id : '');
+const alMap = () => { try { return JSON.parse(localStorage.getItem(alKey()) || '{}'); } catch (e) { return {}; } };
+const alSave = m => { try { localStorage.setItem(alKey(), JSON.stringify(m)); } catch (e) { } };
+function alItems() {
+    const uid = activeUser.id, now = new Date(), out = [];
+    db.batches.forEach(b => {
+        if (!b.start || b.ids.indexOf(uid) < 0 || (b.status !== 'planned' && b.status !== 'cancelled') || bEnd(b) < now) return;
+        const t = shTr(b.tid), title = b.title || t.title || 'Training', cx = b.status === 'cancelled';
+        out.push({ key: 'b|' + b.id + '|' + b.status + '|' + b.start, kind: 'sched', n: 1, html: (cx ? '❌ <b>Training cancelled</b>' : '📅 <b>Training scheduled for you</b>') + '<br>' + esc(title) + ' – ' + esc(b.name) + '<br><span class="small">' + esc(shD(b.start) + ', ' + shT(b.start) + (b.end ? '–' + shT(b.end) : '')) + (b.location ? ' · ' + esc(b.location) : '') + '</span>' });
+    });
+    liveMsgs().forEach(m => out.push({ key: 'm|' + m.id + '|' + msgStamp(m), kind: 'msg', n: m.prio === 'high' ? 3 : 1, html: (m.prio === 'high' ? '📢 <b>Important message</b>' : '📣 <b>New message</b>') + '<br>' + esc(m.title) }));
+    return out;
+}
+function alCheck() {
+    if (!activeUser || activeUser.role === 'admin') { const p = document.getElementById('alertPop'); if (p) p.remove(); return; }
+    const mp = alMap(), items = alItems().filter(i => (mp[i.key] || 0) < 2), fresh = items.filter(i => !mp[i.key]);
+    if (fresh.length) { fresh.forEach(i => { mp[i.key] = 1; }); alSave(mp); beepNow(Math.max.apply(null, fresh.map(i => i.n))); }
+    let p = document.getElementById('alertPop');
+    if (!items.length) { if (p) p.remove(); return; }
+    const sig = items.map(i => i.key).join(',');
+    if (p && p.dataset.sig === sig) return;
+    if (!p) { p = document.createElement('div'); p.id = 'alertPop'; p.setAttribute('role', 'alert'); document.body.appendChild(p); }
+    p.dataset.sig = sig;
+    const hasS = items.some(i => i.kind === 'sched');
+    p.innerHTML = '<div class="albox"><div class="albody">' + items.slice(0, 4).map(i => '<div class="alitem">' + i.html + '</div>').join('') + (items.length > 4 ? '<div class="small">…and ' + (items.length - 4) + ' more</div>' : '') + '</div><div class="alact"><button class="btn" type="button" data-alview="' + (hasS ? 'schedule' : 'messages') + '">' + (hasS ? 'View schedule' : 'Read') + '</button><button class="btn gray" type="button" data-aldone="1">OK</button></div></div>';
+}
+document.addEventListener('click', e => {
+    const d = e.target.closest('[data-aldone],[data-alview]'); if (!d) return;
+    const mp = alMap(); alItems().forEach(i => { mp[i.key] = 2; }); alSave(mp);
+    const p = document.getElementById('alertPop'); if (p) p.remove();
+    if (d.dataset.alview === 'schedule') renderSchedule(); else if (d.dataset.alview === 'messages') renderMessages();
+});
+setInterval(() => { try { alCheck(); } catch (e) { } }, 4000);
 
 </script><script>(function () {
     const BASE = String(window.CLOUD_DB_URL || '').trim().replace(/\/+$/, '');
