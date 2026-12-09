@@ -253,7 +253,14 @@ body.has-bb .syncbadge{bottom:calc(120px + env(safe-area-inset-bottom))}
 .rvbad{border-left-color:var(--red)}.rvok{border-left-color:var(--green)}
 .rvc{padding:5px 10px;border-radius:9px;margin:4px 0}
 .rvc-ok{background:rgba(6,160,90,.15);font-weight:600}.rvc-bad{background:rgba(200,40,30,.15);font-weight:600}
-</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><div id="tickerTop"></div><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v23</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main><div id="tickerBot"></div>
+.btn.wa{background:#128c4a;color:#fff}.btn.wa:hover{background:#0e7a40}
+#shareModal{position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;background:rgba(10,18,30,.6);display:flex;align-items:flex-end;justify-content:center}
+.shpanel{background:var(--surface);color:var(--ink);width:100%;max-width:560px;max-height:94vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 22px}
+.shhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.shprev{background:var(--soft);border-radius:12px;overflow:hidden;max-height:46vh;overflow-y:auto;margin-bottom:12px}.shprev img{display:block;width:100%;height:auto}
+.shpanel textarea{width:100%;font-size:14px}.shbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.shbtns .btn{flex:1 1 45%}
+@media(min-width:700px){#shareModal{align-items:center}.shpanel{border-radius:20px}}
+</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><div id="tickerTop"></div><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v24</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main><div id="tickerBot"></div>
 <script>var __rest = (this && this.__rest) || function (s, e) {
     var t = {};
     for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
@@ -835,7 +842,7 @@ document.addEventListener('click', e => {
     }
 });
 function drawQuizTable() { let el = $('#quizTable'); if (!el)
-    return; el.innerHTML = db.quizzes.length ? `<div class="scroll"><table><thead><tr><th>Subject / quiz</th><th>Access PIN</th><th>Participants</th><th>Status</th><th>Actions</th></tr></thead><tbody>${db.quizzes.map(q => `<tr><td><b>${esc(q.subject)}</b><br>${esc(q.title)} <span class="pill">${q.questions.length} Q</span></td><td><code>${esc(q.pin)}</code></td><td>${new Set(db.attempts.filter(a => a.quizId === q.id).map(a => a.userId)).size}${q.limit ? ` / ${q.limit}` : ''}</td><td>${q.enabled ? 'Available' : 'Locked'}</td><td><button class="btn light" data-editquiz="${q.id}">Edit</button> <button class="btn light" data-toggle="${q.id}">${q.enabled ? 'Lock' : 'Unlock'}</button> <button class="btn red" data-delquiz="${q.id}">Delete</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">No quizzes yet. Create one above.</p>'; }
+    return; el.innerHTML = db.quizzes.length ? `<div class="scroll"><table><thead><tr><th>Subject / quiz</th><th>Access PIN</th><th>Participants</th><th>Status</th><th>Actions</th></tr></thead><tbody>${db.quizzes.map(q => `<tr><td><b>${esc(q.subject)}</b><br>${esc(q.title)} <span class="pill">${q.questions.length} Q</span></td><td><code>${esc(q.pin)}</code></td><td>${new Set(db.attempts.filter(a => a.quizId === q.id).map(a => a.userId)).size}${q.limit ? ` / ${q.limit}` : ''}</td><td>${q.enabled ? 'Available' : 'Locked'}</td><td><button class="btn light" data-editquiz="${q.id}">Edit</button> <button class="btn light" data-toggle="${q.id}">${q.enabled ? 'Lock' : 'Unlock'}</button> ${shBtn('quiz', q.id)} <button class="btn red" data-delquiz="${q.id}">Delete</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">No quizzes yet. Create one above.</p>'; }
 function renderRanking() { view = 'admin'; header(); app.innerHTML = nav('admin') + `<section class="card"><h1>Participants & ranking</h1><p class="muted">Ranking is shown separately for each subject quiz, by score percentage, then score, then earliest submission.</p><label>Filter by quiz</label><select id="rankFilter"><option value="all">All quizzes</option>${db.quizzes.map(q => `<option value="${q.id}">${esc(q.subject)} — ${esc(q.title)}</option>`).join('')}</select><div id="rankTables"></div></section><section class="card"><h2>Participant directory</h2><div id="usersTable"></div></section>`; setNav('admin'); $('#rankFilter').onchange = drawRankTables; drawRankTables(); $('#usersTable').innerHTML = db.users.length ? `<div class="scroll"><table><tr><th>Name</th><th>Participant ID</th><th>Tests completed</th></tr>${db.users.map(u => `<tr><td>${esc(u.name)}</td><td>${esc(u.code)}</td><td>${db.attempts.filter(a => a.userId === u.id).length}</td></tr>`).join('')}</table></div>` : '<p class="muted">No participants have signed in yet.</p>'; }
 const rankSort = (a, b) => { var _a, _b; return b.percent - a.percent || b.score - a.score || (((_a = a.duration) !== null && _a !== void 0 ? _a : Infinity) - ((_b = b.duration) !== null && _b !== void 0 ? _b : Infinity)) || a.submitted - b.submitted; };
 function firstAttempts(list) { const m = new Map(); list.forEach(a => { const k = a.userId + '|' + a.quizId, o = m.get(k); if (!o || a.submitted < o.submitted)
@@ -853,7 +860,7 @@ function drawRankTables() {
             return `<tr><td>${esc(a.name)}</td><td>${esc(a.code)}</td><td>${f ? f.score + '/' + f.total + ' (' + f.percent + '%)' : '—'}</td><td>Retest ${n}</td><td><b>${a.score}/${a.total}</b></td><td>${a.percent}%</td><td class="${a.percent >= pm ? 'ok' : 'err'}">${a.percent >= pm ? 'Pass' : 'Fail'}</td><td>${tm(a)}</td><td class="small">${new Date(a.submitted).toLocaleString()}</td><td>${last ? retestCell(q.id, a.userId) : ''}</td></tr>`;
         }).concat(pend.map(g => { const f = first.find(x => x.userId === g.userId); return `<tr><td>${esc(f.name)}</td><td>${esc(f.code)}</td><td>${f.score}/${f.total} (${f.percent}%)</td><td colspan="6" class="muted">Retest allowed – not taken yet</td><td>${retestCell(q.id, g.userId)}</td></tr>`; }));
         const t2 = rows.length ? `<div class="scroll"><table><thead><tr><th>Participant</th><th>ID</th><th>First attempt</th><th>Attempt</th><th>Retest marks</th><th>Percent</th><th>Result</th><th>Time</th><th>Date</th><th>Action</th></tr></thead><tbody>${rows.join('')}</tbody></table></div><p class="small muted">Retests are not counted in the rank above.</p>` : '<p class="small muted">No retests allowed or taken yet.</p>';
-        return `<h3 style="margin-top:22px">${esc(q.subject)} — ${esc(q.title)}</h3>${t1}<h4 style="margin:16px 0 6px">Retest results</h4>${t2}`;
+        return `<div class="row" style="margin-top:22px;align-items:center"><h3 style="margin:0">${esc(q.subject)} — ${esc(q.title)}</h3>${shBtn('rank', q.id, 'Share ranking')}</div>${t1}<h4 style="margin:16px 0 6px">Retest results</h4>${t2}`;
     }).join('') : '<p class="muted">No quizzes available to rank.</p>';
 }
 function downloadBackup(showAlert = true) { let a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' })); a.download = 'subject-training-quiz-backup.json'; a.style.display = 'none'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); if (showAlert && view === 'admin')
@@ -1090,7 +1097,7 @@ function renderTrainingView() {
     const shown = trSeg === 'pending' ? pend : trSeg === 'completed' ? comp : items;
     const cats = [...new Set(shown.map(t => t.subject || 'Others'))].sort((a, b) => catIdx(a) - catIdx(b) || a.localeCompare(b));
     const seg = (k, l, n) => `<button class="segbtn${trSeg === k ? ' active' : ''}" type="button" data-seg="${k}">${l} (${n})</button>`;
-    app.innerHTML = nav('participant') + `<section class="card"><h1>Training</h1><p class="muted">Required trainings are assigned to you by your administrator. Open each topic and study it. Your administrator records your attendance, and the topic then moves to Done.</p><div class="seg" style="margin-top:12px">${seg('pending', 'Pending', pend.length)}${seg('completed', 'Done', comp.length)}${seg('all', 'All', items.length)}</div><div id="trList">${shown.length ? cats.map(c => `<h3 style="margin-top:20px">${esc(c)}</h3>` + shown.filter(t => (t.subject || 'Others') === c).sort((a, b) => (a.created || 0) - (b.created || 0)).map(t => { const d = trDone(t.id, uid); return `<article class="quiz"><div class="row"><div><b>${esc(t.title)}</b> <span class="pill">${typeLabel(t)}</span> ${req(t) ? (d ? `<span class="pill" style="color:var(--green)">✔ Completed ${dshort(d.at)}</span>` : '<span class="pill" style="color:var(--red)">⏳ Pending</span>') : '<span class="pill">Reading</span>'}</div><div><button class="btn light" data-open="${t.id}">View</button></div></div><div id="tr-${t.id}"></div></article>`; }).join('')).join('') : `<p class="muted">${trSeg === 'pending' ? '🎉 You have no pending trainings.' : trSeg === 'completed' ? 'No completed trainings yet.' : 'No training material has been added yet.'}</p>`}</div></section>`;
+    app.innerHTML = nav('participant') + `<section class="card"><h1>Training</h1><p class="muted">Required trainings are assigned to you by your administrator. Open each topic and study it. Your administrator records your attendance, and the topic then moves to Done.</p><div class="seg" style="margin-top:12px">${seg('pending', 'Pending', pend.length)}${seg('completed', 'Done', comp.length)}${seg('all', 'All', items.length)}</div><div id="trList">${shown.length ? cats.map(c => `<h3 style="margin-top:20px">${esc(c)}</h3>` + shown.filter(t => (t.subject || 'Others') === c).sort((a, b) => (a.created || 0) - (b.created || 0)).map(t => { const d = trDone(t.id, uid); return `<article class="quiz"><div class="row"><div><b>${esc(t.title)}</b> <span class="pill">${typeLabel(t)}</span> ${req(t) ? (d ? `<span class="pill" style="color:var(--green)">✔ Completed ${dshort(d.at)}</span>` : '<span class="pill" style="color:var(--red)">⏳ Pending</span>') : '<span class="pill">Reading</span>'}</div><div><button class="btn light" data-open="${t.id}">View</button> ${shBtn('material', t.id)}</div></div><div id="tr-${t.id}"></div></article>`; }).join('')).join('') : `<p class="muted">${trSeg === 'pending' ? '🎉 You have no pending trainings.' : trSeg === 'completed' ? 'No completed trainings yet.' : 'No training material has been added yet.'}</p>`}</div></section>`;
     setNav('participant');
     document.querySelectorAll('[data-seg]').forEach(b => b.onclick = () => { trSeg = b.dataset.seg; renderTrainingView(); });
     document.querySelectorAll('[data-open]').forEach(b => b.onclick = async () => {
@@ -1411,7 +1418,7 @@ function renderTrainingAdmin() {
 }
 function drawTrTable() {
     const f = $('#trFilter').value, list = db.training.filter(x => f === 'all' || x.subject === f).sort((a, b) => catIdx(a.subject) - catIdx(b.subject) || (a.subject || '').localeCompare(b.subject || '') || (a.created || 0) - (b.created || 0));
-    $('#trTable').innerHTML = list.length ? `<div class="scroll"><table><thead><tr><th>Topic</th><th>Category</th><th>Required for</th><th>Completed</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map(x => { const m = trMode(x), st = trStats(x); return `<tr><td>${esc(x.title)}<br><span class="small muted">${typeLabel(x)}${x.type === 'file' ? ' · ' + esc(x.fileName) + ' · ' + fmtSize(x.fileSize) + (x.dlOn ? ' · 🔒 download with password' : '') : ''}</span></td><td>${esc(x.subject)}</td><td>${m === 'open' ? 'Reading only' : m === 'all' ? 'All employees (' + st.total + ')' : st.total + ' selected'}</td><td>${m === 'open' ? '—' : st.completed.length + ' / ' + st.total}</td><td>${x.published === false ? '<span class="pill err">Hidden</span>' : '<span class="pill">Visible</span>'}</td><td style="white-space:nowrap"><button class="btn light" data-ta="edit" data-id="${x.id}">Edit</button> <button class="btn gray" data-ta="toggle" data-id="${x.id}">${x.published === false ? 'Show' : 'Hide'}</button> <button class="btn red" data-ta="del" data-id="${x.id}">Delete</button></td></tr>`; }).join('')}</tbody></table></div>` : '<p class="muted">No trainings in this category.</p>';
+    $('#trTable').innerHTML = list.length ? `<div class="scroll"><table><thead><tr><th>Topic</th><th>Category</th><th>Required for</th><th>Completed</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map(x => { const m = trMode(x), st = trStats(x); return `<tr><td>${esc(x.title)}<br><span class="small muted">${typeLabel(x)}${x.type === 'file' ? ' · ' + esc(x.fileName) + ' · ' + fmtSize(x.fileSize) + (x.dlOn ? ' · 🔒 download with password' : '') : ''}</span></td><td>${esc(x.subject)}</td><td>${m === 'open' ? 'Reading only' : m === 'all' ? 'All employees (' + st.total + ')' : st.total + ' selected'}</td><td>${m === 'open' ? '—' : st.completed.length + ' / ' + st.total}</td><td>${x.published === false ? '<span class="pill err">Hidden</span>' : '<span class="pill">Visible</span>'}</td><td style="white-space:nowrap"><button class="btn light" data-ta="edit" data-id="${x.id}">Edit</button> <button class="btn gray" data-ta="toggle" data-id="${x.id}">${x.published === false ? 'Show' : 'Hide'}</button> ${shBtn('material', x.id)} <button class="btn red" data-ta="del" data-id="${x.id}">Delete</button></td></tr>`; }).join('')}</tbody></table></div>` : '<p class="muted">No trainings in this category.</p>';
     document.querySelectorAll('[data-ta]').forEach(b => b.onclick = () => {
         const x = db.training.find(y => y.id === b.dataset.id), a = b.dataset.ta;
         if (!x)
@@ -1576,7 +1583,7 @@ function drawTrainingStatus() {
             html += `<h2 style="margin:22px 4px 8px">${esc(t.subject || 'Others')}</h2>`;
             last = t.subject;
         }
-        html += `<section class="card"><div class="row"><div><b>${esc(t.title)}</b> ${t.published === false ? '<span class="pill err">Hidden</span>' : ''}<br><span class="small muted">${typeLabel(t)} · ${trMode(t) === 'all' ? 'All employees' : 'Selected employees'} · ${R.on ? comp.length + ' completed in the selected dates' : 'Completed ' + st.completed.length + ' of ' + st.total + ' (' + pct + '%)'}</span></div></div>${R.on ? '' : '<div style="margin:8px 0 14px">' + tbar(pct) + '</div>'}`
+        html += `<section class="card"><div class="row"><div><b>${esc(t.title)}</b> ${t.published === false ? '<span class="pill err">Hidden</span>' : ''}<br><span class="small muted">${typeLabel(t)} · ${trMode(t) === 'all' ? 'All employees' : 'Selected employees'} · ${R.on ? comp.length + ' completed in the selected dates' : 'Completed ' + st.completed.length + ' of ' + st.total + ' (' + pct + '%)'}</span></div><div class="sact">${shBtn('pending', t.id, 'Pending')}${shBtn('done', t.id, 'Completed')}</div></div>${R.on ? '' : '<div style="margin:8px 0 14px">' + tbar(pct) + '</div>'}`
             + batchSection(t, R.on ? R.inB : null)
             + (tsF.stat !== 'pending' ? `<h4 style="margin:6px 0;color:var(--green)">✅ Training completed (${st.completed.length})</h4>${comp.length ? `<div class="scroll"><table><tbody>${comp.map(c => `<tr><td>${esc(c.u.name)}</td><td class="small">${esc(c.u.code)}</td><td class="small">${dshort(c.r.at)}${c.r.by === 'self' ? ' · <span style="color:var(--amber)">marked by employee (not verified)</span>' : ' · by admin'}</td><td><button class="btn gray" data-tdone="${t.id}|${c.u.id}" data-act="undo">Undo</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="small muted">Nobody yet.</p>'}` : '')
             + (tsF.stat !== 'completed' && !R.on ? `<h4 style="margin:12px 0 6px;color:var(--red)">⏳ Training pending (${st.pending.length})</h4>${pend.length ? `<div class="scroll"><table><tbody>${pend.map(u => `<tr><td>${esc(u.name)}</td><td class="small">${esc(u.code)}</td><td class="small">${esc(u.dept || '')}</td><td><button class="btn light" data-tdone="${t.id}|${u.id}" data-act="mark">Mark completed</button></td></tr>`).join('')}</tbody></table></div>${st.pending.length > 1 && !q ? `<p><button class="btn gray" data-tall="${t.id}">Mark all pending as completed</button></p>` : ''}` : '<p class="small muted">No pending participants. 🎉</p>'}` : '')
@@ -1854,7 +1861,7 @@ function batchSection(t, inR) {
     const bs = batchesOf(t.id).filter(b => !inR || inR(b));
     return '<h4 style="margin:18px 0 8px">🗓 Training batches &amp; attendance form</h4>' + (bs.length ? bs.map(b => {
         const att = b.ids.filter(u => b.att[u] !== 'no').length, pl = isPlanned(b), cx = b.status === 'cancelled', od = pl && bEnd(b) < new Date();
-        return '<div class="brow"><div class="binfo"><b>' + esc(b.name) + (pl ? ' <span class="pill" style="color:' + (od ? 'var(--red)' : 'var(--blue)') + '">' + (od ? 'Overdue' : 'Scheduled') + '</span>' : '') + (cx ? ' <span class="pill st-off">Cancelled</span>' : '') + '</b><span class="small muted">' + esc(fmtDT(b.start)) + (b.end ? ' – ' + esc(fmtDT(b.end).slice(11)) : '') + ' · ' + b.ids.length + ' participant' + (b.ids.length === 1 ? '' : 's') + (pl || cx ? '' : ' · ' + att + ' attended') + (cx && b.cancelReason ? ' · ' + esc(b.cancelReason) : '') + '</span></div><div class="bbtn">' + (pl ? '<button class="btn" type="button" data-brec="' + b.id + '">Record attendance</button><button class="btn light" type="button" data-bact="' + b.id + '|reschedule">Reschedule / Cancel</button>' : '') + (cx ? '<button class="btn light" type="button" data-bact="' + b.id + '|restore">Restore</button>' : '<button class="btn light" type="button" data-bdl="' + b.id + '|docx">Word</button><button class="btn light" type="button" data-bdl="' + b.id + '|pdf">PDF</button><button class="btn gray" type="button" data-bedit="' + b.id + '">Edit</button>') + '<button class="btn red" type="button" data-bdel="' + b.id + '">Delete</button></div></div>';
+        return '<div class="brow"><div class="binfo"><b>' + esc(b.name) + (pl ? ' <span class="pill" style="color:' + (od ? 'var(--red)' : 'var(--blue)') + '">' + (od ? 'Overdue' : 'Scheduled') + '</span>' : '') + (cx ? ' <span class="pill st-off">Cancelled</span>' : '') + '</b><span class="small muted">' + esc(fmtDT(b.start)) + (b.end ? ' – ' + esc(fmtDT(b.end).slice(11)) : '') + ' · ' + b.ids.length + ' participant' + (b.ids.length === 1 ? '' : 's') + (pl || cx ? '' : ' · ' + att + ' attended') + (cx && b.cancelReason ? ' · ' + esc(b.cancelReason) : '') + '</span></div><div class="bbtn">' + (pl ? '<button class="btn" type="button" data-brec="' + b.id + '">Record attendance</button><button class="btn light" type="button" data-bact="' + b.id + '|reschedule">Reschedule / Cancel</button>' : '') + (cx ? '<button class="btn light" type="button" data-bact="' + b.id + '|restore">Restore</button>' : '<button class="btn light" type="button" data-bdl="' + b.id + '|docx">Word</button><button class="btn light" type="button" data-bdl="' + b.id + '|pdf">PDF</button><button class="btn gray" type="button" data-bedit="' + b.id + '">Edit</button>') + shBtn('batch', b.id) + '<button class="btn red" type="button" data-bdel="' + b.id + '">Delete</button></div></div>';
     }).join('') : '<p class="small muted">' + (inR ? 'No sessions in the selected dates.' : 'No batches yet. Schedule or record each training session (Batch 1, Batch 2 …) to get its Proof of Participation form.') + '</p>') + (inR ? '' : '<p style="margin-top:10px"><button class="btn" type="button" data-bnew="' + t.id + '">＋ New batch</button></p>');
 }
 document.addEventListener('click', e => {
@@ -2320,7 +2327,7 @@ function renderSchedule() {
     header();
     scInit();
     const nOver = schedBadge();
-    app.innerHTML = nav(adm ? 'admin' : 'participant') + `<section class="card"><div class="row"><div><h1>Training schedule</h1><p class="muted">${adm ? 'Plan training sessions by date and see them in the monthly calendar. Each employee sees only their own sessions.' : 'Your scheduled trainings by date. Overdue ones are shown in red.'}</p></div>${adm ? '<button class="btn" id="scNew" type="button">＋ Schedule training</button>' : ''}</div><div class="seg" style="margin-top:12px"><button class="segbtn" data-scseg="cal">Calendar</button><button class="segbtn" data-scseg="list">Upcoming</button><button class="segbtn" data-scseg="over">Overdue (${nOver})</button></div><div id="scBody"></div><div class="dlbar"><b>Download</b><span class="small muted" id="scDlLab"></span><button class="btn light" data-scdl="xlsx" type="button">Excel</button><button class="btn light" data-scdl="docx" type="button">Word</button><button class="btn light" data-scdl="pdf" type="button">PDF</button></div></section>`;
+    app.innerHTML = nav(adm ? 'admin' : 'participant') + `<section class="card"><div class="row"><div><h1>Training schedule</h1><p class="muted">${adm ? 'Plan training sessions by date and see them in the monthly calendar. Each employee sees only their own sessions.' : 'Your scheduled trainings by date. Overdue ones are shown in red.'}</p></div>${adm ? '<button class="btn" id="scNew" type="button">＋ Schedule training</button>' : ''}</div><div class="seg" style="margin-top:12px"><button class="segbtn" data-scseg="cal">Calendar</button><button class="segbtn" data-scseg="list">Upcoming</button><button class="segbtn" data-scseg="over">Overdue (${nOver})</button></div><div id="scBody"></div><div class="dlbar"><b>Download</b><span class="small muted" id="scDlLab"></span><button class="btn light" data-scdl="xlsx" type="button">Excel</button><button class="btn light" data-scdl="docx" type="button">Word</button><button class="btn light" data-scdl="pdf" type="button">PDF</button><button class="btn wa" data-share="month|x" type="button">${ico('share', 16)} Share</button></div></section>`;
     setNav(adm ? 'admin' : 'participant');
     drawSchedule();
 }
@@ -2328,7 +2335,7 @@ function sitem(e, adm) {
     const b = e.b, pl = isPlanned(b), cx = b.status === 'cancelled', lab = (adm && e.state === 'done') ? 'Held' : ST[e.state][0], cl = ST[e.state][1], ch = lastChange(b);
     const meta = [e.t.subject, b.location, b.room, b.trainer ? 'Trainer: ' + b.trainer : '', adm ? b.ids.length + ' participant' + (b.ids.length === 1 ? '' : 's') : ''].filter(Boolean).map(esc).join(' · ');
     const note = cx ? '<div class="small muted">Cancelled' + (b.cancelReason ? ': ' + esc(b.cancelReason) : '') + '</div>' : (ch && (ch.type === 'reschedule' || ch.type === 'postpone') && pl ? '<div class="small muted">↻ ' + (ch.type === 'postpone' ? 'Postponed' : 'Rescheduled') + ' from ' + esc(fmtDT(ch.fromStart)) + (ch.reason ? ' – ' + esc(ch.reason) : '') + '</div>' : '');
-    const btns = adm ? '<div class="sact">' + (pl ? '<button class="btn" type="button" data-brec="' + b.id + '">Record attendance</button><button class="btn light" type="button" data-bact="' + b.id + '|reschedule">Reschedule / Cancel</button>' : '') + (cx ? '<button class="btn light" type="button" data-bact="' + b.id + '|restore">Restore</button>' : '<button class="btn light" type="button" data-bdl="' + b.id + '|docx">Word</button><button class="btn light" type="button" data-bdl="' + b.id + '|pdf">PDF</button><button class="btn gray" type="button" data-bedit="' + b.id + '">Edit</button>') + '<button class="btn red" type="button" data-bdel="' + b.id + '">Delete</button></div>' : '';
+    const btns = adm ? '<div class="sact">' + (pl ? '<button class="btn" type="button" data-brec="' + b.id + '">Record attendance</button><button class="btn light" type="button" data-bact="' + b.id + '|reschedule">Reschedule / Cancel</button>' : '') + (cx ? '<button class="btn light" type="button" data-bact="' + b.id + '|restore">Restore</button>' : '<button class="btn light" type="button" data-bdl="' + b.id + '|docx">Word</button><button class="btn light" type="button" data-bdl="' + b.id + '|pdf">PDF</button><button class="btn gray" type="button" data-bedit="' + b.id + '">Edit</button>') + shBtn('batch', b.id) + '<button class="btn red" type="button" data-bdel="' + b.id + '">Delete</button></div>' : '<div class="sact">' + shBtn('batch', b.id) + '</div>';
     return '<div class="sitem s-' + cl + '"><div class="stime"><b>' + hhmm(b.start) + '</b><span>' + hhmm(b.end) + '</span></div><div class="sbody"><div><b>' + esc(titleOf(e)) + '</b> <span class="pill">' + esc(b.name) + '</span> <span class="pill st-' + cl + '">' + lab + '</span></div><div class="small muted">' + meta + '</div>' + note
         + (e.state === 'missed' ? '<div class="small err">You were marked absent and this training is still pending.</div>' : (e.state === 'overdue' ? (adm ? '<div class="small err">Session date passed – attendance not recorded yet.</div>' : '<div class="small err">This session date has passed and the training is still pending. Please contact your administrator.</div>') : '')) + btns + '</div></div>';
 }
@@ -2359,7 +2366,7 @@ function drawSchedule() {
     else {
         if (adm) {
             const o = adminOver();
-            body.innerHTML = (o.sessions.length ? '<h3 style="margin:14px 0 6px">Sessions passed without attendance recorded (' + o.sessions.length + ')</h3>' + o.sessions.map(e => sitem(e, true)).join('') : '<p class="small muted" style="margin-top:14px">No overdue sessions.</p>') + (o.missed.length ? '<h3 style="margin:18px 0 6px">Employees who missed their session (' + o.missed.length + ')</h3><div class="scroll"><table><thead><tr><th>Employee</th><th>ID</th><th>Training</th><th>Session</th><th></th></tr></thead><tbody>' + o.missed.map(x => '<tr><td>' + esc(x.u.name) + '</td><td class="small">' + esc(x.u.code) + '</td><td>' + esc(x.b.title || x.t.title || '') + '</td><td class="small">' + esc(fmtDT(x.b.start)) + '</td><td><button class="btn light" type="button" data-resched="' + x.u.id + '|' + x.b.tid + '">Schedule again</button></td></tr>').join('') + '</tbody></table></div>' : '');
+            body.innerHTML = ((o.sessions.length || o.missed.length) ? '<p style="margin:12px 0 0">' + shBtn('overdue', 'x', 'Share overdue list') + '</p>' : '') + (o.sessions.length ? '<h3 style="margin:14px 0 6px">Sessions passed without attendance recorded (' + o.sessions.length + ')</h3>' + o.sessions.map(e => sitem(e, true)).join('') : '<p class="small muted" style="margin-top:14px">No overdue sessions.</p>') + (o.missed.length ? '<h3 style="margin:18px 0 6px">Employees who missed their session (' + o.missed.length + ')</h3><div class="scroll"><table><thead><tr><th>Employee</th><th>ID</th><th>Training</th><th>Session</th><th></th></tr></thead><tbody>' + o.missed.map(x => '<tr><td>' + esc(x.u.name) + '</td><td class="small">' + esc(x.u.code) + '</td><td>' + esc(x.b.title || x.t.title || '') + '</td><td class="small">' + esc(fmtDT(x.b.start)) + '</td><td><button class="btn light" type="button" data-resched="' + x.u.id + '|' + x.b.tid + '">Schedule again</button></td></tr>').join('') + '</tbody></table></div>' : '');
         }
         else {
             const over = ents.filter(e => e.state === 'overdue' || e.state === 'missed').sort(byStart);
@@ -2682,11 +2689,11 @@ function drawCorner() {
         const chips = MON3.map((m, i) => '<button type="button" class="mchip' + (i === cn.m ? ' on' : '') + '" data-cnm="' + i + '">' + m + '</button>').join('');
         const cards = AWARDS.map(a => {
             const c = mCell(y, a.k, cn.m), me = mMeta(y, a.k);
-            return '<article class="award"><div class="ah"><div><b>' + esc(a.n) + '</b><div class="small muted">' + esc(me.guideline) + '</div>' + (me.assessors ? '<div class="small muted">Assessors: ' + esc(me.assessors) + '</div>' : '') + '</div>' + (adm ? '<div class="aed"><button class="btn light" type="button" data-cned="cell|' + a.k + '|' + cn.m + '">' + (c ? 'Edit' : '＋ Add') + '</button><button class="btn gray" type="button" data-cned="award|' + a.k + '|0">Details</button></div>' : '') + '</div>' + (c && (c.names || hasPic(c)) ? (tag(c) + '<div class="wn">' + nlHtml(c.names) + '</div>') : '<p class="small muted" style="margin:10px 0 0">' + (adm ? 'No entry yet for ' + MONTHS[cn.m] + '.' : 'To be announced.') + '</p>') + '</article>';
+            return '<article class="award"><div class="ah"><div><b>' + esc(a.n) + '</b><div class="small muted">' + esc(me.guideline) + '</div>' + (me.assessors ? '<div class="small muted">Assessors: ' + esc(me.assessors) + '</div>' : '') + '</div>' + (adm ? '<div class="aed"><button class="btn light" type="button" data-cned="cell|' + a.k + '|' + cn.m + '">' + (c ? 'Edit' : '＋ Add') + '</button><button class="btn gray" type="button" data-cned="award|' + a.k + '|0">Details</button></div>' : '') + '</div>' + (c && (c.names || hasPic(c)) ? (tag(c) + '<div class="wn">' + nlHtml(c.names) + '</div>' + '<div style="margin-top:8px">' + shBtn('award', a.k + '_' + cn.m + '_' + y) + '</div>') : '<p class="small muted" style="margin:10px 0 0">' + (adm ? 'No entry yet for ' + MONTHS[cn.m] + '.' : 'To be announced.') + '</p>') + '</article>';
         }).join('');
         const kz = mKz(y, cn.m);
         const docs = Object.keys(DOCS).map(w => { const d = mDoc(y, w); return d || adm ? '<div class="docrow"><span>📄 ' + DOCS[w] + '</span>' + (d ? '<button class="btn light" type="button" data-cnpdf="' + w + '">Open</button>' : '<span class="small muted">Not uploaded</span>') + (adm ? '<button class="btn gray" type="button" data-cned="doc|' + w + '|0">' + (d ? 'Replace' : 'Upload PDF') + '</button>' : '') + '</div><div id="cnpdf-' + w + '"></div>' : ''; }).join('');
-        body.innerHTML = '<div class="mchips">' + chips + '</div><h3 style="margin:14px 0 8px">' + MONTHS[cn.m] + ' ' + y + '</h3><div class="awards">' + cards + '</div><article class="award"><div class="ah"><div><b>Best Kaizen picture – ' + MONTHS[cn.m] + '</b></div>' + (adm ? '<div class="aed"><button class="btn light" type="button" data-cned="kaizen|kz|' + cn.m + '">' + (kz ? 'Edit' : '＋ Add') + '</button></div>' : '') + '</div>' + (kz && hasPic(kz) ? tag(kz, 'cnpic big') + (kz.caption ? '<div class="wn">' + nlHtml(kz.caption) + '</div>' : '') : '<p class="small muted" style="margin:10px 0 0">' + (adm ? 'No picture yet.' : 'To be announced.') + '</p>') + '</article><article class="award"><div class="ah"><div><b>Checksheets</b><div class="small muted">Format documents for ' + y + '</div></div></div>' + (docs || '<p class="small muted">No checksheets uploaded.</p>') + '</article>';
+        body.innerHTML = '<div class="mchips">' + chips + '</div><div class="row" style="margin:14px 0 8px;align-items:center"><h3 style="margin:0">' + MONTHS[cn.m] + ' ' + y + '</h3>' + shBtn('winners', y + '_' + cn.m, 'Share winners') + '</div><div class="awards">' + cards + '</div><article class="award"><div class="ah"><div><b>Best Kaizen picture – ' + MONTHS[cn.m] + '</b></div>' + (adm ? '<div class="aed"><button class="btn light" type="button" data-cned="kaizen|kz|' + cn.m + '">' + (kz ? 'Edit' : '＋ Add') + '</button></div>' : '') + '</div>' + (kz && hasPic(kz) ? tag(kz, 'cnpic big') + (kz.caption ? '<div class="wn">' + nlHtml(kz.caption) + '</div>' : '') : '<p class="small muted" style="margin:10px 0 0">' + (adm ? 'No picture yet.' : 'To be announced.') + '</p>') + '</article><article class="award"><div class="ah"><div><b>Checksheets</b><div class="small muted">Format documents for ' + y + '</div></div></div>' + (docs || '<p class="small muted">No checksheets uploaded.</p>') + '</article>';
     }
     else {
         const th = '<tr><th>Sr. No.</th><th>Month Award</th><th>Guideline</th><th>Assessors</th>' + MON3.map(m => '<th>' + m + '</th>').join('') + '</tr>';
@@ -3292,7 +3299,7 @@ function renderMessages() {
     const seen = msgSeenMap(), L = adm ? db.msgs.slice().sort(msgSort) : liveMsgs(), m0 = msgEdit ? db.msgs.find(x => x.id === msgEdit) : null, t0 = todayStr();
     const st = m => !m.active && m.active !== undefined && m.active === false ? ['Hidden', 'off'] : (m.until && t0 > m.until ? ['Expired', 'off'] : (m.from && t0 < m.from ? ['Scheduled', 'up'] : ['Live', 'ok']));
     const compose = adm ? `<section class="card"><h1>${m0 ? 'Edit message' : 'Post a message'}</h1><p class="muted">Important messages scroll across the top of every screen. All live messages also show in the bar at the bottom.</p><form id="msgForm"><label>Title</label><input name="title" required maxlength="90" value="${esc(m0 ? m0.title : '')}" placeholder="e.g. Safety shoes are compulsory from Monday"><label>Message (optional)</label><textarea name="body" rows="3" maxlength="400" placeholder="More details for employees">${esc(m0 ? m0.body : '')}</textarea><div class="row"><div><label>Priority</label><select name="prio"><option value="high"${m0 && m0.prio === 'high' ? ' selected' : ''}>Important – scrolls across the top</option><option value="normal"${!m0 || m0.prio !== 'high' ? ' selected' : ''}>Normal – bottom bar only</option></select></div><div><label>Show from</label><input type="date" name="from" value="${esc(m0 ? m0.from || '' : t0)}"></div><div><label>Show until (optional)</label><input type="date" name="until" value="${esc(m0 ? m0.until || '' : '')}"></div></div><label class="checkrow"><input type="checkbox" name="active"${m0 && m0.active === false ? '' : ' checked'}> Visible to employees</label><p><button class="btn big">${m0 ? 'Save changes' : 'Post message'}</button>${m0 ? ' <button type="button" class="btn gray" id="msgCancel">Cancel</button>' : ''}</p></form><div id="msg" class="msg"></div></section>` : '';
-    app.innerHTML = nav(adm ? 'admin' : 'participant') + compose + `<section class="card"><h1>${adm ? 'All messages' : 'Messages'}</h1>${L.length ? L.map(m => { const s = st(m), isNew = !adm && seen[m.id] !== msgStamp(m); return `<article class="award" style="border-left-color:${m.prio === 'high' ? 'var(--red)' : 'var(--blue)'}"><div class="ah"><div><b>${esc(m.title)}</b> <span class="pill" style="color:${m.prio === 'high' ? 'var(--red)' : 'var(--blue)'}">${m.prio === 'high' ? 'Important' : 'Normal'}</span>${adm ? ' <span class="pill st-' + s[1] + '">' + s[0] + '</span>' : ''}${isNew ? ' <span class="pill" style="background:var(--red);color:#fff">New</span>' : ''}<div class="small muted">${esc(fmtDT(m.created).slice(0, 10))}${m.until ? ' · until ' + esc(fmtDT(m.until + 'T00:00').slice(0, 10)) : ''}</div></div>${adm ? '<div class="aed"><button class="btn light" type="button" data-medit="' + m.id + '">Edit</button><button class="btn gray" type="button" data-mtog="' + m.id + '">' + (m.active === false ? 'Show' : 'Hide') + '</button><button class="btn red" type="button" data-mdel="' + m.id + '">Delete</button></div>' : ''}</div>${m.body ? '<div style="margin-top:8px;white-space:pre-wrap">' + esc(m.body) + '</div>' : ''}</article>`; }).join('') : '<p class="muted">' + (adm ? 'No messages yet. Post the first one above.' : 'No messages right now.') + '</p>'}</section>`;
+    app.innerHTML = nav(adm ? 'admin' : 'participant') + compose + `<section class="card"><h1>${adm ? 'All messages' : 'Messages'}</h1>${L.length ? L.map(m => { const s = st(m), isNew = !adm && seen[m.id] !== msgStamp(m); return `<article class="award" style="border-left-color:${m.prio === 'high' ? 'var(--red)' : 'var(--blue)'}"><div class="ah"><div><b>${esc(m.title)}</b> <span class="pill" style="color:${m.prio === 'high' ? 'var(--red)' : 'var(--blue)'}">${m.prio === 'high' ? 'Important' : 'Normal'}</span>${adm ? ' <span class="pill st-' + s[1] + '">' + s[0] + '</span>' : ''}${isNew ? ' <span class="pill" style="background:var(--red);color:#fff">New</span>' : ''}<div class="small muted">${esc(fmtDT(m.created).slice(0, 10))}${m.until ? ' · until ' + esc(fmtDT(m.until + 'T00:00').slice(0, 10)) : ''}</div></div>${adm ? '<div class="aed"><button class="btn light" type="button" data-medit="' + m.id + '">Edit</button><button class="btn gray" type="button" data-mtog="' + m.id + '">' + (m.active === false ? 'Show' : 'Hide') + '</button><button class="btn wa tiny" type="button" data-share="message|' + m.id + '">Share</button><button class="btn red" type="button" data-mdel="' + m.id + '">Delete</button></div>' : ''}</div>${m.body ? '<div style="margin-top:8px;white-space:pre-wrap">' + esc(m.body) + '</div>' : ''}</article>`; }).join('') : '<p class="muted">' + (adm ? 'No messages yet. Post the first one above.' : 'No messages right now.') + '</p>'}</section>`;
     setNav(adm ? 'admin' : 'participant');
     if (!adm) {
         markMsgsSeen();
@@ -3354,6 +3361,211 @@ app.addEventListener('submit', e => {
 load();
 renderLogin();
 window.__appReady = true;
+
+/* ===== Share to WhatsApp (image card + text) ===== */
+IC.share = '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>';
+const wx = s => String(s == null ? '' : s).replace(/[*_~`]/g, '').replace(/\s+/g, ' ').trim();
+const APPURL = () => { try { return location.href.split('#')[0].split('?')[0]; } catch (e) { return ''; } };
+const SHDOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const shD = s => { const d = new Date(s); return isNaN(d) ? '' : SHDOW[d.getDay()] + ' ' + pad2(d.getDate()) + ' ' + MON3[d.getMonth()] + ' ' + d.getFullYear(); };
+const shT = s => String(s || '').slice(11, 16);
+const shFoot = () => '\n\n_HT Training app – Heat Treatment_' + (APPURL() ? '\n' + APPURL() : '');
+const shBtn = (k, a, l) => '<button class="btn wa tiny" type="button" data-share="' + k + '|' + esc(a) + '" title="Share on WhatsApp">' + ico('share', 14) + (l ? ' ' + esc(l) : ' Share') + '</button>';
+const shTr = id_ => db.training.find(x => x.id === id_) || {};
+const shUserLine = u => wx(u.name) + (u.code ? ' (' + wx(u.code) + ')' : '');
+
+function shBatch(b) {
+    const t = shTr(b.tid), adm = isAdm(), title = b.title || t.title || 'Training', pl = isPlanned(b), cx = b.status === 'cancelled';
+    const when = shD(b.start) + (b.start ? ', ' + shT(b.start) + (b.end ? ' – ' + shT(b.end) : '') : '');
+    const facts = [['Training', title], ['Batch', b.name], ['Category', t.subject], ['When', when], ['Venue', [b.location, b.room].filter(Boolean).join(' · ')], ['Trainer', b.trainer], ['Status', cx ? 'Cancelled' : pl ? 'Scheduled' : 'Completed']].filter(f => f[1]);
+    const us = adm ? b.ids.map(i => db.users.find(u => u.id === i)).filter(Boolean) : [];
+    const sections = [{ type: 'facts', rows: facts }];
+    if (us.length) sections.push({ type: 'list', h: 'Participants (' + us.length + ')', lines: us.map(u => shUserLine(u) + (!pl && !cx && b.att && b.att[u.id] === 'no' ? ' – absent' : '')) });
+    let tx = '*' + (cx ? '❌ Training cancelled' : pl ? '🗓 Training scheduled' : '✅ Training completed') + '*\n*' + wx(title) + '* – ' + wx(b.name) + '\n';
+    facts.forEach(f => { if (f[0] !== 'Training' && f[0] !== 'Batch' && f[0] !== 'Status') tx += '• ' + f[0] + ': ' + wx(f[1]) + '\n'; });
+    if (us.length) tx += '\n*Participants (' + us.length + ')*\n' + us.map((u, i) => (i + 1) + '. ' + shUserLine(u)).join('\n');
+    return { title: cx ? 'Training cancelled' : pl ? 'Training scheduled' : 'Training completed', sub: wx(title) + ' – ' + wx(b.name), accent: cx ? '#8a2b2b' : pl ? '#005eb8' : '#0a7a4a', sections: sections, text: tx.trim() + shFoot(), fname: 'Training-' + wx(title).slice(0, 30) + '-' + wx(b.name) };
+}
+function shPending(tid, mode) {
+    const t = shTr(tid), s = trStats(t), done = mode === 'done';
+    const us = done ? s.completed.map(c => c.u) : s.pending;
+    us.sort((a, b) => String(a.name).localeCompare(String(b.name)));
+    const head = done ? 'Training completed' : 'Training pending';
+    const tx = '*' + (done ? '✅ ' : '⏳ ') + head + '*\n*' + wx(t.title) + '*' + (t.subject ? ' (' + wx(t.subject) + ')' : '') + '\nCompleted ' + s.completed.length + ' of ' + s.total + '\n\n*' + (done ? 'Completed' : 'Pending') + ' (' + us.length + ')*\n' + (us.length ? us.map((u, i) => (i + 1) + '. ' + shUserLine(u)).join('\n') : '–') + (done ? '' : '\n\nPlease complete your training at the earliest.') + shFoot();
+    return { title: head, sub: wx(t.title) + (t.subject ? ' · ' + wx(t.subject) : ''), accent: done ? '#0a7a4a' : '#b25e09', sections: [{ type: 'facts', rows: [['Training', t.title], ['Category', t.subject], ['Completed', s.completed.length + ' of ' + s.total]].filter(f => f[1]) }, { type: 'list', h: (done ? 'Completed' : 'Pending') + ' (' + us.length + ')', lines: us.map(shUserLine) }], text: tx, fname: head + '-' + wx(t.title).slice(0, 30) };
+}
+function shMonth() {
+    const adm = isAdm(), ents = entriesFor(adm ? null : activeUser.id).filter(e => e.date.slice(0, 7) === sc.y + '-' + pad2(sc.m + 1) && e.state !== 'cancelled').sort(byStart);
+    const lines = ents.map(e => shD(e.b.start).slice(0, 10) + ' · ' + shT(e.b.start) + '–' + shT(e.b.end) + ' · ' + wx(titleOf(e)) + ' (' + wx(e.b.name) + ')' + (e.b.location ? ' · ' + wx(e.b.location) : ''));
+    const h = MONTHS[sc.m] + ' ' + sc.y;
+    const tx = '*🗓 Training schedule – ' + h + '*\n\n' + (lines.length ? lines.map((l, i) => (i + 1) + '. ' + l).join('\n') : 'No training scheduled.') + shFoot();
+    return { title: 'Training schedule', sub: h, accent: '#005eb8', sections: [{ type: 'list', h: lines.length + ' session' + (lines.length === 1 ? '' : 's'), lines: lines }], text: tx, fname: 'Schedule-' + MONTHS[sc.m] + '-' + sc.y };
+}
+function shOverdue() {
+    const o = adminOver();
+    const a = o.sessions.map(e => shD(e.b.start).slice(0, 10) + ' · ' + wx(titleOf(e)) + ' (' + wx(e.b.name) + ')');
+    const m = o.missed.map(x => shUserLine(x.u) + ' – ' + wx(x.b.title || x.t.title) + ' (' + wx(x.b.name) + ')');
+    let tx = '*⚠️ Overdue training*\n';
+    if (a.length) tx += '\n*Sessions without attendance (' + a.length + ')*\n' + a.map((l, i) => (i + 1) + '. ' + l).join('\n') + '\n';
+    if (m.length) tx += '\n*Missed by (' + m.length + ')*\n' + m.map((l, i) => (i + 1) + '. ' + l).join('\n') + '\n';
+    if (!a.length && !m.length) tx += '\nNothing overdue.';
+    const sec = [];
+    if (a.length) sec.push({ type: 'list', h: 'Sessions without attendance (' + a.length + ')', lines: a });
+    if (m.length) sec.push({ type: 'list', h: 'Missed by (' + m.length + ')', lines: m });
+    if (!sec.length) sec.push({ type: 'list', h: 'Nothing overdue', lines: [] });
+    return { title: 'Overdue training', sub: 'As on ' + shD(Date.now()), accent: '#b42318', sections: sec, text: tx.trim() + shFoot(), fname: 'Overdue-training' };
+}
+async function shPhoto(rec) {
+    if (!hasPic(rec)) return null;
+    try {
+        const src = rec.imgData || URL.createObjectURL(await getFileBlob({ fileId: rec.img.fileId, mime: rec.img.mime }));
+        return await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+    } catch (e) { return null; }
+}
+async function shWinners(y, m, only) {
+    const aw = AWARDS.filter(a => !only || a.k === only), rows = [];
+    for (const a of aw) { const c = mCell(y, a.k, m); if (c && (c.names || hasPic(c))) rows.push({ a: a, c: c, img: await shPhoto(c) }); }
+    let kz = null, kzImg = null;
+    if (!only) { kz = mKz(y, m); if (kz && hasPic(kz)) kzImg = await shPhoto(kz); }
+    const h = MONTHS[m] + ' ' + y;
+    let tx = '*🏆 Motivational Corner – ' + h + '*\n';
+    rows.forEach(r => { tx += '\n*' + wx(r.a.n) + '*\n' + String(r.c.names || '').split('\n').map(wx).filter(Boolean).map(n => '🏅 ' + n).join('\n') + '\n'; });
+    if (kz && kzImg && kz.caption) tx += '\n*Best Kaizen picture*\n' + wx(kz.caption) + '\n';
+    if (!rows.length) tx += '\nWinners to be announced.';
+    tx += '\nCongratulations to all winners! 👏';
+    const sec = [{ type: 'winners', items: rows.map(r => ({ h: r.a.n, g: mMeta(y, r.a.k).guideline, names: String(r.c.names || '').split('\n').map(wx).filter(Boolean), img: r.img })) }];
+    if (kzImg) sec.push({ type: 'winners', items: [{ h: 'Best Kaizen picture', g: '', names: kz.caption ? [wx(kz.caption)] : [], img: kzImg }] });
+    return { title: only ? (aw[0].n) : 'Motivational Corner', sub: only ? 'Winner – ' + h : 'Winners – ' + h, accent: '#0a7a4a', sections: sec, text: tx.trim() + shFoot(), fname: 'Winners-' + MONTHS[m] + '-' + y };
+}
+function shRank(qid) {
+    const q = db.quizzes.find(x => x.id === qid); if (!q) return null;
+    const first = firstAttempts(db.attempts.filter(a => a.quizId === qid)).sort(rankSort), pm = rpPass(), top = first.slice(0, 10);
+    const ln = (a, i) => wx(a.name) + ' – ' + a.score + '/' + a.total + ' (' + a.percent + '%)' + (a.duration != null ? ' · ' + fmtT(a.duration) : '');
+    const tx = '*🏅 Ranking – ' + wx(q.subject) + '*\n' + wx(q.title) + '\n\n' + (top.length ? top.map((a, i) => (i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1) + '.') + ' ' + ln(a, i)).join('\n') : 'No attempts yet.') + (first.length > 10 ? '\n…and ' + (first.length - 10) + ' more' : '') + '\n\nParticipants: ' + first.length + ' · Pass mark ' + pm + '%\n_Rank by first attempt: marks, then time._' + shFoot();
+    return { title: 'Quiz ranking', sub: wx(q.subject) + ' – ' + wx(q.title), accent: '#7a3db8', sections: [{ type: 'facts', rows: [['Participants', String(first.length)], ['Pass mark', pm + '%'], ['Passed', String(first.filter(a => a.percent >= pm).length)]] }, { type: 'list', h: 'Top ' + top.length + ' (first attempt)', lines: top.map((a, i) => ln(a, i)) }], text: tx, fname: 'Ranking-' + wx(q.title).slice(0, 30) };
+}
+function shMaterial(tid) {
+    const t = shTr(tid), link = t.type === 'link' && okUrl(t.content) ? t.content.trim() : '';
+    const tx = '*📚 Training material*\n*' + wx(t.title) + '*\nCategory: ' + wx(t.subject || 'Others') + '\nType: ' + typeLabel(t) + (link ? '\n' + link : '') + '\n\nOpen the HT Training app → Training → ' + wx(t.title) + ' to study it.' + shFoot();
+    return { title: 'Training material', sub: wx(t.title), accent: '#005eb8', sections: [{ type: 'facts', rows: [['Topic', t.title], ['Category', t.subject || 'Others'], ['Type', typeLabel(t)], ['Where', 'HT Training app → Training']] }], text: tx, fname: 'Material-' + wx(t.title).slice(0, 30), file: isAdm() && t.type === 'file' ? t : null };
+}
+function shMessage(mid) {
+    const m = db.msgs.find(x => x.id === mid); if (!m) return null;
+    const hi = m.prio === 'high';
+    const tx = '*' + (hi ? '📢 Important message' : '📣 Message') + '*\n*' + wx(m.title) + '*' + (m.body ? '\n' + String(m.body).split('\n').map(l => l.trim()).filter(Boolean).join('\n') : '') + shFoot();
+    return { title: hi ? 'Important message' : 'Message', sub: '', accent: hi ? '#b42318' : '#005eb8', sections: [{ type: 'para', h: m.title, lines: m.body ? String(m.body).split('\n') : [] }], text: tx, fname: 'Message' };
+}
+function shQuiz(qid) {
+    const q = db.quizzes.find(x => x.id === qid); if (!q) return null;
+    const tx = '*📝 Quiz open*\n*' + wx(q.subject) + '* – ' + wx(q.title) + '\nQuestions: ' + q.questions.length + '\nAccess PIN: *' + wx(q.pin) + '*\n\nLogin to the HT Training app with your employee ID and attempt the quiz.' + shFoot();
+    return { title: 'Quiz invitation', sub: wx(q.subject) + ' – ' + wx(q.title), accent: '#7a3db8', sections: [{ type: 'facts', rows: [['Subject', q.subject], ['Quiz', q.title], ['Questions', String(q.questions.length)], ['Access PIN', q.pin]] }], text: tx, fname: 'Quiz-' + wx(q.title).slice(0, 30) };
+}
+
+async function makeCard(sp) {
+    const W = 1080, P = 56, F = 'system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif', c = document.createElement('canvas'), x = c.getContext('2d');
+    const wrap = (t, w, font) => { x.font = font; const out = []; String(t).split('\n').forEach(par => { let line = ''; par.split(' ').forEach(wd => { const tr = line ? line + ' ' + wd : wd; if (x.measureText(tr).width > w && line) { out.push(line); line = wd; } else line = tr; }); out.push(line); }); return out; };
+    const MAXL = 22;
+    const run = (draw) => {
+        let y = 0;
+        const hdrFont = '800 54px ' + F, subFont = '500 30px ' + F;
+        const tl = wrap(sp.title, W - 2 * P, hdrFont), sl = sp.sub ? wrap(sp.sub, W - 2 * P, subFont) : [];
+        const hh = 40 + 36 + tl.length * 64 + (sl.length ? 14 + sl.length * 42 : 0) + 44;
+        if (draw) { const g = x.createLinearGradient(0, 0, W, hh); g.addColorStop(0, sp.accent); g.addColorStop(1, '#111c2e'); x.fillStyle = g; x.fillRect(0, 0, W, hh); x.fillStyle = 'rgba(255,255,255,.8)'; x.font = '700 24px ' + F; x.fillText('HT TRAINING · HEAT TREATMENT', P, 62); x.fillStyle = '#fff'; x.font = hdrFont; tl.forEach((l, i) => x.fillText(l, P, 40 + 36 + 50 + i * 64)); x.font = subFont; x.fillStyle = 'rgba(255,255,255,.9)'; sl.forEach((l, i) => x.fillText(l, P, 40 + 36 + tl.length * 64 + 20 + i * 42)); }
+        y = hh + 36;
+        sp.sections.forEach(s => {
+            if (s.type === 'facts') {
+                s.rows.forEach(r => { const vl = wrap(r[1], W - 2 * P - 250, '600 30px ' + F); if (draw) { x.fillStyle = '#5b6678'; x.font = '500 28px ' + F; x.fillText(r[0], P, y + 30); x.fillStyle = '#152033'; x.font = '600 30px ' + F; vl.forEach((l, i) => x.fillText(l, P + 250, y + 30 + i * 40)); } y += Math.max(1, vl.length) * 40 + 14; });
+                y += 14;
+            } else if (s.type === 'list' || s.type === 'para') {
+                if (s.h) { if (draw) { x.fillStyle = sp.accent; x.fillRect(P, y, 8, 40); x.fillStyle = '#152033'; x.font = '800 32px ' + F; x.fillText(s.h, P + 24, y + 31); } y += 64; }
+                const lines = s.lines.slice(0, MAXL), more = s.lines.length - lines.length;
+                if (!s.lines.length && s.type === 'list') { if (draw) { x.fillStyle = '#5b6678'; x.font = '500 28px ' + F; x.fillText('–', P + 24, y + 28); } y += 48; }
+                lines.forEach((l, i) => { const t = s.type === 'list' ? (i + 1) + '.  ' + l : l, wl = wrap(t, W - 2 * P - 24, '500 28px ' + F); if (draw) { x.fillStyle = '#243049'; x.font = '500 28px ' + F; wl.forEach((w2, k) => x.fillText(w2, P + 24, y + 28 + k * 38)); } y += wl.length * 38 + 10; });
+                if (more > 0) { if (draw) { x.fillStyle = '#5b6678'; x.font = 'italic 500 26px ' + F; x.fillText('…and ' + more + ' more (see the message text)', P + 24, y + 26); } y += 44; }
+                y += 20;
+            } else if (s.type === 'winners') {
+                s.items.forEach(it => {
+                    const R = 84, tx0 = it.img ? P + 2 * R + 32 : P + 24, nl = it.names.map(n => wrap('🏅 ' + n, W - tx0 - P, '700 32px ' + F)).reduce((a, b) => a.concat(b), []), gl = it.g ? wrap(it.g, W - tx0 - P, '500 24px ' + F) : [];
+                    const th = 44 + gl.length * 32 + nl.length * 44, bh = Math.max(th, it.img ? 2 * R : 0) + 36;
+                    if (draw) {
+                        x.fillStyle = '#f3f6f9'; x.beginPath(); x.roundRect ? x.roundRect(P, y, W - 2 * P, bh, 22) : x.rect(P, y, W - 2 * P, bh); x.fill();
+                        if (it.img) { x.save(); x.beginPath(); x.arc(P + 18 + R, y + bh / 2, R, 0, 7); x.closePath(); x.clip(); const iw = it.img.naturalWidth, ih = it.img.naturalHeight, sc2 = Math.max(2 * R / iw, 2 * R / ih), dw = iw * sc2, dh = ih * sc2; x.drawImage(it.img, P + 18 + R - dw / 2, y + bh / 2 - dh / 2, dw, dh); x.restore(); }
+                        let ty = y + 18 + 30; x.fillStyle = sp.accent; x.font = '800 30px ' + F; x.fillText(it.h, tx0 - (it.img ? 0 : 0), ty); x.fillStyle = '#5b6678'; x.font = '500 24px ' + F; gl.forEach(l => { ty += 32; x.fillText(l, tx0, ty); }); x.fillStyle = '#152033'; x.font = '700 32px ' + F; nl.forEach(l => { ty += 44; x.fillText(l, tx0, ty); });
+                    }
+                    y += bh + 20;
+                });
+            }
+        });
+        y += 10;
+        const fh = 110;
+        if (draw) { x.fillStyle = '#eef2f7'; x.fillRect(0, y, W, fh); x.fillStyle = '#243049'; x.font = '700 26px ' + F; x.fillText('Shared from HT Training app', P, y + 46); x.fillStyle = '#5b6678'; x.font = '500 24px ' + F; x.fillText(APPURL().replace(/^https?:\/\//, '').slice(0, 60), P, y + 82); x.textAlign = 'right'; x.fillText(shD(Date.now()), W - P, y + 46); x.textAlign = 'left'; }
+        return y + fh;
+    };
+    c.width = W; c.height = 400; const H = run(false);
+    c.height = H; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.textBaseline = 'alphabetic'; run(true);
+    return await new Promise(res => c.toBlob(b => res(b), 'image/png'));
+}
+
+let shState = null;
+function shClose() { const m = document.getElementById('shareModal'); if (m) m.remove(); if (shState && shState.url) URL.revokeObjectURL(shState.url); shState = null; }
+async function openShare(sp) {
+    if (!sp) return;
+    shClose();
+    const m = document.createElement('div'); m.id = 'shareModal';
+    m.innerHTML = '<div class="shpanel" role="dialog" aria-modal="true" aria-label="Share on WhatsApp"><div class="shhead"><b>Share on WhatsApp</b><button class="btn gray tiny" type="button" id="shX" aria-label="Close">✕</button></div><div class="shprev"><p class="muted small" style="padding:30px;text-align:center">Making the picture…</p></div><label class="small muted">Message text (you can edit it)</label><textarea id="shTx" rows="7"></textarea><div class="shbtns"><button class="btn wa" type="button" id="shImg">Share image + text</button><button class="btn wa" type="button" id="shTxt">WhatsApp – text only</button><button class="btn light" type="button" id="shDl">Download image</button><button class="btn light" type="button" id="shCp">Copy text</button>' + (sp.file ? '<button class="btn light" type="button" id="shFile">Share the file…</button>' : '') + '</div><p class="small muted" id="shNote"></p></div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', e => { if (e.target === m) shClose(); });
+    m.querySelector('#shX').onclick = shClose;
+    const tx = m.querySelector('#shTx'); tx.value = sp.text;
+    const note = t => { m.querySelector('#shNote').textContent = t; };
+    let blob = null;
+    try { blob = await makeCard(sp); } catch (e) { blob = null; }
+    if (!document.getElementById('shareModal')) return;
+    shState = { blob: blob };
+    const prev = m.querySelector('.shprev');
+    if (blob) { shState.url = URL.createObjectURL(blob); prev.innerHTML = '<img alt="Preview" src="' + shState.url + '">'; } else prev.innerHTML = '<p class="err small" style="padding:20px">Could not make the picture. You can still share the text.</p>';
+    const fname = (sp.fname || 'HT-Training').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') + '.png';
+    const dl = () => { if (!blob) return; const a = document.createElement('a'); a.href = shState.url; a.download = fname; a.style.display = 'none'; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 800); };
+    const waText = () => { window.open('https://wa.me/?text=' + encodeURIComponent(tx.value), '_blank', 'noopener'); };
+    m.querySelector('#shImg').onclick = async () => {
+        if (!blob) return waText();
+        const f = new File([blob], fname, { type: 'image/png' });
+        try {
+            if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: tx.value }); return; }
+        } catch (e) { if (e && e.name === 'AbortError') return; }
+        dl(); waText(); note('Picture saved to your phone. In WhatsApp, tap the attach (📎) button and add it to the message.');
+    };
+    m.querySelector('#shTxt').onclick = waText;
+    m.querySelector('#shDl').onclick = () => { dl(); note('Picture downloaded.'); };
+    m.querySelector('#shCp').onclick = async () => { try { await navigator.clipboard.writeText(tx.value); note('Text copied.'); } catch (e) { tx.select(); try { document.execCommand('copy'); note('Text copied.'); } catch (e2) { note('Select the text and copy it.'); } } };
+    if (sp.file) m.querySelector('#shFile').onclick = async () => {
+        note('Loading the file…');
+        try {
+            const b = await getFileBlob(sp.file), f = new File([b], sp.file.fileName || 'training-file', { type: b.type || sp.file.mime || 'application/octet-stream' });
+            if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: sp.text }); note(''); }
+            else note('This device cannot share files from the browser. Use Download image / text instead.');
+        } catch (e) { if (!e || e.name !== 'AbortError') note('Could not share the file.'); else note(''); }
+    };
+}
+document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-share]'); if (!b) return;
+    e.preventDefault();
+    const p = b.dataset.share.split('|'), k = p[0], a = p.slice(1).join('|');
+    try {
+        if (k === 'batch') { const bb = db.batches.find(x => x.id === a); return openShare(bb && shBatch(bb)); }
+        if (k === 'pending' || k === 'done') return openShare(shPending(a, k));
+        if (k === 'month') return openShare(shMonth());
+        if (k === 'overdue') return openShare(shOverdue());
+        if (k === 'winners') { const q = a.split('_'); return openShare(await shWinners(+q[0], +q[1])); }
+        if (k === 'award') { const q = a.split('_'); return openShare(await shWinners(+q[2], +q[1], q[0])); }
+        if (k === 'rank') return openShare(shRank(a));
+        if (k === 'material') return openShare(shMaterial(a));
+        if (k === 'message') return openShare(shMessage(a));
+        if (k === 'quiz') return openShare(shQuiz(a));
+    } catch (err) { alert('Could not prepare the share. ' + (err && err.message || '')); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') shClose(); });
+
 </script><script>(function () {
     const BASE = String(window.CLOUD_DB_URL || '').trim().replace(/\/+$/, '');
     const badge = document.createElement('div');
