@@ -264,7 +264,7 @@ body.has-bb .syncbadge{bottom:calc(120px + env(safe-area-inset-bottom))}
 .albox{pointer-events:auto;background:var(--surface);color:var(--ink);border:2px solid #b25e09;border-left-width:8px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.3);max-width:520px;width:100%;padding:12px 14px;animation:alpop .35s ease}
 .alitem{padding:6px 0;border-bottom:1px solid var(--line3)}.alitem:last-child{border:0}.alact{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
 @keyframes alpop{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
-</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><div id="tickerTop"></div><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v25</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main><div id="tickerBot"></div>
+</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><div id="tickerTop"></div><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v26</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main><div id="tickerBot"></div>
 <script>var __rest = (this && this.__rest) || function (s, e) {
     var t = {};
     for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
@@ -1078,15 +1078,20 @@ const trRequired = (t, uid) => { const m = trMode(t); if (m === 'open')
     return false; const u = db.users.find(x => x.id === uid); if (!u || u.active === false)
     return false; return m === 'all' || (t.assign.users || []).includes(uid); };
 const trVisible = (t, uid) => t.published !== false && (trMode(t) === 'open' || trRequired(t, uid));
-const trDone = (tid, uid) => db.trainDone.find(r => r.tid === tid && r.uid === uid);
+const trAtt = (tid, uid) => db.trainDone.find(r => r.tid === tid && r.uid === uid);
+const trQz = t => t && t.quizId ? db.quizzes.find(q => q.id === t.quizId) : null;
+const trTested = (t, uid) => !trQz(t) || db.attempts.some(a => a.userId === uid && a.quizId === t.quizId);
+const trDone = (tid, uid) => { const r = trAtt(tid, uid); if (!r) return undefined; if (r.waive) return r; const t = db.training.find(x => x.id === tid); return trTested(t, uid) ? r : undefined; };
+const trTestPend = (t, uid) => !!(trAtt(t.id, uid) && !trDone(t.id, uid));
+function testBanner() { if (!activeUser || activeUser.role === 'admin') return ''; const L = db.training.filter(t => t.published !== false && trRequired(t, activeUser.id) && trTestPend(t, activeUser.id)); return L.length ? '<section class="alert warn" style="border-left:6px solid var(--amber)"><div>📝 <b>Test pending</b><div class="small">' + L.map(t => esc(t.title) + ' → solve the quiz <b>' + esc(trQz(t).subject) + ' — ' + esc(trQz(t).title) + '</b>').join('<br>') + '</div><div class="small muted">Your training is marked completed only after you solve the test. Ask your administrator for the quiz PIN if you do not have it.</div></div></section>' : ''; }
 function trStats(t) { const as = trAssigned(t), completed = [], pending = []; as.forEach(u => { const r = trDone(t.id, u.id); r ? completed.push({ u, r }) : pending.push(u); }); return { total: as.length, completed, pending }; }
 function pendCount() { if (!activeUser)
     return 0; return db.training.filter(t => t.published !== false && trRequired(t, activeUser.id) && !trDone(t.id, activeUser.id)).length; }
-function pendBanner() { const n = pendCount(); return n ? `<p class="err"><b>⏳ You have ${n} pending required training${n > 1 ? 's' : ''}.</b> <button class="btn light" data-nav="training" type="button">Open training</button></p>` : ''; }
+function pendBanner() { const n = pendCount(); return testBanner() + (n ? `<p class="err"><b>⏳ You have ${n} pending required training${n > 1 ? 's' : ''}.</b> <button class="btn light" data-nav="training" type="button">Open training</button></p>` : ''); }
 const dshort = ts => new Date(ts).toLocaleDateString();
 let trSeg = null;
 function completeBar(t) { const uid = activeUser.id; if (!trRequired(t, uid))
-    return ''; const d = trDone(t.id, uid); return d ? '<p class="small ok" style="margin-top:12px"><b>✔ Completed on ' + dshort(d.at) + '</b> – recorded by your administrator.</p>' : '<p class="small muted" style="margin-top:12px">⏳ Pending – your administrator records your attendance after the training, and it then moves to Done.</p>'; }
+    return ''; const d = trDone(t.id, uid); if (!d && trAtt(t.id, uid)) return '<p class="small err" style="margin-top:12px"><b>📝 Attendance recorded – test pending.</b> Solve the quiz <b>' + esc(trQz(t).title) + '</b> (Quizzes tab) to complete this training.</p>'; return d ? '<p class="small ok" style="margin-top:12px"><b>✔ Completed on ' + dshort(d.at) + '</b> – recorded by your administrator.</p>' : '<p class="small muted" style="margin-top:12px">⏳ Pending – your administrator records your attendance after the training, and it then moves to Done.</p>'; }
 function renderTrainingView() {
     view = 'participant';
     header();
@@ -1101,7 +1106,7 @@ function renderTrainingView() {
     const shown = trSeg === 'pending' ? pend : trSeg === 'completed' ? comp : items;
     const cats = [...new Set(shown.map(t => t.subject || 'Others'))].sort((a, b) => catIdx(a) - catIdx(b) || a.localeCompare(b));
     const seg = (k, l, n) => `<button class="segbtn${trSeg === k ? ' active' : ''}" type="button" data-seg="${k}">${l} (${n})</button>`;
-    app.innerHTML = nav('participant') + `<section class="card"><h1>Training</h1><p class="muted">Required trainings are assigned to you by your administrator. Open each topic and study it. Your administrator records your attendance, and the topic then moves to Done.</p><div class="seg" style="margin-top:12px">${seg('pending', 'Pending', pend.length)}${seg('completed', 'Done', comp.length)}${seg('all', 'All', items.length)}</div><div id="trList">${shown.length ? cats.map(c => `<h3 style="margin-top:20px">${esc(c)}</h3>` + shown.filter(t => (t.subject || 'Others') === c).sort((a, b) => (a.created || 0) - (b.created || 0)).map(t => { const d = trDone(t.id, uid); return `<article class="quiz"><div class="row"><div><b>${esc(t.title)}</b> <span class="pill">${typeLabel(t)}</span> ${req(t) ? (d ? `<span class="pill" style="color:var(--green)">✔ Completed ${dshort(d.at)}</span>` : '<span class="pill" style="color:var(--red)">⏳ Pending</span>') : '<span class="pill">Reading</span>'}</div><div><button class="btn light" data-open="${t.id}">View</button> ${shBtn('material', t.id)}</div></div><div id="tr-${t.id}"></div></article>`; }).join('')).join('') : `<p class="muted">${trSeg === 'pending' ? '🎉 You have no pending trainings.' : trSeg === 'completed' ? 'No completed trainings yet.' : 'No training material has been added yet.'}</p>`}</div></section>`;
+    app.innerHTML = nav('participant') + `<section class="card"><h1>Training</h1><p class="muted">Required trainings are assigned to you by your administrator. Open each topic and study it. Your administrator records your attendance, and the topic then moves to Done.</p><div class="seg" style="margin-top:12px">${seg('pending', 'Pending', pend.length)}${seg('completed', 'Done', comp.length)}${seg('all', 'All', items.length)}</div><div id="trList">${shown.length ? cats.map(c => `<h3 style="margin-top:20px">${esc(c)}</h3>` + shown.filter(t => (t.subject || 'Others') === c).sort((a, b) => (a.created || 0) - (b.created || 0)).map(t => { const d = trDone(t.id, uid); return `<article class="quiz"><div class="row"><div><b>${esc(t.title)}</b> <span class="pill">${typeLabel(t)}</span> ${req(t) ? (d ? `<span class="pill" style="color:var(--green)">✔ Completed ${dshort(d.at)}</span>` : (trAtt(t.id, uid) ? '<span class="pill" style="color:var(--amber)">📝 Test pending</span>' : '<span class="pill" style="color:var(--red)">⏳ Pending</span>')) : '<span class="pill">Reading</span>'}</div><div><button class="btn light" data-open="${t.id}">View</button> ${shBtn('material', t.id)}</div></div><div id="tr-${t.id}"></div></article>`; }).join('')).join('') : `<p class="muted">${trSeg === 'pending' ? '🎉 You have no pending trainings.' : trSeg === 'completed' ? 'No completed trainings yet.' : 'No training material has been added yet.'}</p>`}</div></section>`;
     setNav('participant');
     document.querySelectorAll('[data-seg]').forEach(b => b.onclick = () => { trSeg = b.dataset.seg; renderTrainingView(); });
     document.querySelectorAll('[data-open]').forEach(b => b.onclick = async () => {
@@ -1390,6 +1395,8 @@ function renderTrainingAdmin() {
  <label>Material type</label><select name="type" id="trType"><option value="file"${(t === null || t === void 0 ? void 0 : t.type) === 'file' ? ' selected' : ''}>Upload a file (PDF, Word, PowerPoint, Excel, image)</option><option value="text"${t && t.type === 'text' ? ' selected' : ''}>Notes (typed text)</option><option value="link"${(t === null || t === void 0 ? void 0 : t.type) === 'link' ? ' selected' : ''}>Web link, Google Drive or YouTube video</option></select>
  <div id="trFileBox"><label>File (maximum 15 MB)</label><input type="file" id="trFile" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.csv,.txt,image/*"><p class="small muted">Employees can only <b>view</b> the file inside the app (no download). PDF and pictures show best; Word (.docx) and Excel are shown in a simple view. PowerPoint cannot be shown – please save it as PDF first.</p><label class="checkrow"><input type="checkbox" name="dlOn" id="trDlOn"${t && t.dlOn ? ' checked' : ''}> Allow employees to download this file after entering a password</label><div id="trDlBox" class="hidden"><label>Download password</label><input name="dlPw" id="trDlPw" maxlength="40" autocomplete="off" placeholder="${t && t.dlHash ? 'A password is set – type a new one to change it' : 'Set a password to share with employees'}"><p class="small muted">Employees can view the file without a password. They need this password only to download it. Share it only with the people who should be able to download.</p></div>${FB ? '' : '<p class="small err">Online sync is not set up, so file upload is not available.</p>'}${t && t.type === 'file' ? `<p class="small muted">Current file: ${esc(t.fileName)} (${fmtSize(t.fileSize)}). Choose a new file only if you want to replace it.</p>` : ''}</div>
  <div id="trTextBox"><label id="trLab">Content</label><textarea name="content" id="trContent" rows="6">${esc(t === null || t === void 0 ? void 0 : t.content)}</textarea></div>
+ <h3 style="margin-top:18px">Test after training (optional)</h3>
+ <select name="quizId" id="trQuiz"><option value="">No test – completed when attendance is recorded</option>${db.quizzes.map(q => `<option value="${q.id}"${t && t.quizId === q.id ? ' selected' : ''}>${esc(q.subject)} — ${esc(q.title)}</option>`).join('')}</select><p class="small muted">If you choose a quiz, the employee's training stays <b>pending (test pending)</b> after attendance is recorded, and becomes <b>completed</b> only after the employee solves that quiz.</p>
  <h3 style="margin-top:18px">Required participants</h3>
  <select name="mode" id="trMode"><option value="selected"${mode === 'selected' ? ' selected' : ''}>Selected employees (add participant names below)</option><option value="all"${mode === 'all' ? ' selected' : ''}>All employees</option><option value="open"${mode === 'open' ? ' selected' : ''}>Everyone can read – not required, no tracking</option></select>
  <div id="trPickBox"><div class="row"><div><input id="trPickSearch" placeholder="Search name, ID or department"></div><button type="button" class="btn light" id="trPickAll">Select all shown</button><button type="button" class="btn gray" id="trPickNone">Clear all</button></div><div id="trPickList" style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin-top:8px"></div><p class="small muted" id="trPickCount"></p></div>
@@ -1458,7 +1465,7 @@ async function saveTraining(form) {
     const mode = f.get('mode'), users = mode === 'selected' ? [...trPick] : [];
     if (mode === 'selected' && !users.length)
         return msg('Add at least one participant for this required training (or choose "All employees").', 'err');
-    const o = { title: f.get('title').trim(), subject: cat, type, content: type === 'file' ? '' : f.get('content').trim(), published: !!f.get('published'), assign: { mode, users }, selfDone: false };
+    const o = { title: f.get('title').trim(), subject: cat, type, content: type === 'file' ? '' : f.get('content').trim(), published: !!f.get('published'), assign: { mode, users }, selfDone: false, quizId: String(f.get('quizId') || '') };
     if (!o.title)
         return;
     if (type !== 'file' && !o.content)
@@ -1590,7 +1597,7 @@ function drawTrainingStatus() {
         html += `<section class="card"><div class="row"><div><b>${esc(t.title)}</b> ${t.published === false ? '<span class="pill err">Hidden</span>' : ''}<br><span class="small muted">${typeLabel(t)} · ${trMode(t) === 'all' ? 'All employees' : 'Selected employees'} · ${R.on ? comp.length + ' completed in the selected dates' : 'Completed ' + st.completed.length + ' of ' + st.total + ' (' + pct + '%)'}</span></div><div class="sact">${shBtn('pending', t.id, 'Pending')}${shBtn('done', t.id, 'Completed')}</div></div>${R.on ? '' : '<div style="margin:8px 0 14px">' + tbar(pct) + '</div>'}`
             + batchSection(t, R.on ? R.inB : null)
             + (tsF.stat !== 'pending' ? `<h4 style="margin:6px 0;color:var(--green)">✅ Training completed (${st.completed.length})</h4>${comp.length ? `<div class="scroll"><table><tbody>${comp.map(c => `<tr><td>${esc(c.u.name)}</td><td class="small">${esc(c.u.code)}</td><td class="small">${dshort(c.r.at)}${c.r.by === 'self' ? ' · <span style="color:var(--amber)">marked by employee (not verified)</span>' : ' · by admin'}</td><td><button class="btn gray" data-tdone="${t.id}|${c.u.id}" data-act="undo">Undo</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="small muted">Nobody yet.</p>'}` : '')
-            + (tsF.stat !== 'completed' && !R.on ? `<h4 style="margin:12px 0 6px;color:var(--red)">⏳ Training pending (${st.pending.length})</h4>${pend.length ? `<div class="scroll"><table><tbody>${pend.map(u => `<tr><td>${esc(u.name)}</td><td class="small">${esc(u.code)}</td><td class="small">${esc(u.dept || '')}</td><td><button class="btn light" data-tdone="${t.id}|${u.id}" data-act="mark">Mark completed</button></td></tr>`).join('')}</tbody></table></div>${st.pending.length > 1 && !q ? `<p><button class="btn gray" data-tall="${t.id}">Mark all pending as completed</button></p>` : ''}` : '<p class="small muted">No pending participants. 🎉</p>'}` : '')
+            + (tsF.stat !== 'completed' && !R.on ? `<h4 style="margin:12px 0 6px;color:var(--red)">⏳ Training pending (${st.pending.length})</h4>${pend.length ? `<div class="scroll"><table><tbody>${pend.map(u => `<tr><td>${esc(u.name)}</td><td class="small">${esc(u.code)}</td><td class="small">${trAtt(t.id, u.id) ? '<span style="color:var(--amber)">📝 attended – test pending</span>' : esc(u.dept || '')}</td><td><button class="btn light" data-tdone="${t.id}|${u.id}" data-act="mark">Mark completed</button></td></tr>`).join('')}</tbody></table></div>${st.pending.length > 1 && !q ? `<p><button class="btn gray" data-tall="${t.id}">Mark all pending as completed</button></p>` : ''}` : '<p class="small muted">No pending participants. 🎉</p>'}` : '')
             + '</section>';
     });
     $('#tsList').innerHTML = selfNote() + (R.on ? '<section class="alert info"><div>📅 Showing trainings from <b>' + esc(tsF.from ? fmtDT(tsF.from + 'T00:00').slice(0, 10) : 'the beginning') + '</b> to <b>' + esc(tsF.to ? fmtDT(tsF.to + 'T00:00').slice(0, 10) : 'today onwards') + '</b>. Pending lists are hidden while dates are selected.</div></section>' : '') + (html || '<section class="card"><p class="muted">No required trainings found. Add a training in the Training tab and choose the required participants.</p></section>');
@@ -1603,8 +1610,9 @@ function drawTrainingStatus() {
     document.querySelectorAll('[data-tdone]').forEach(b => b.onclick = () => {
         const [tid, uid] = b.dataset.tdone.split('|');
         if (b.dataset.act === 'mark') {
-            if (!trDone(tid, uid))
-                db.trainDone.push({ id: id(), tid, uid, at: Date.now(), by: 'admin' });
+            const ar = trAtt(tid, uid);
+            if (ar) ar.waive = true;
+            else db.trainDone.push({ id: id(), tid, uid, at: Date.now(), by: 'admin', waive: true });
         }
         else
             db.trainDone = db.trainDone.filter(r => !(r.tid === tid && r.uid === uid));
@@ -1612,7 +1620,7 @@ function drawTrainingStatus() {
         drawTrainingStatus();
     });
     document.querySelectorAll('[data-tall]').forEach(b => b.onclick = () => { const t = db.training.find(x => x.id === b.dataset.tall); if (!t || !confirm('Mark all pending participants of "' + t.title + '" as completed?'))
-        return; trStats(t).pending.forEach(u => db.trainDone.push({ id: id(), tid: t.id, uid: u.id, at: Date.now(), by: 'admin' })); save(); drawTrainingStatus(); });
+        return; trStats(t).pending.forEach(u => { const ar = trAtt(t.id, u.id); if (ar) ar.waive = true; else db.trainDone.push({ id: id(), tid: t.id, uid: u.id, at: Date.now(), by: 'admin', waive: true }); }); save(); drawTrainingStatus(); });
 }
 app.addEventListener('submit', e => {
     const i = e.target.id;
@@ -1711,7 +1719,7 @@ function renderParticipant() {
     const ringPct = reqT.length ? (reqT.length - pendT) / reqT.length * 100 : (open.length ? qDone / open.length * 100 : 0);
     app.innerHTML = nav('participant') + `<section class="hero live"><div class="hero-txt"><p class="hello">${greet()}</p><h1>${esc(activeUser.name)}</h1><p>${pendT ? 'You have ' + pendT + ' required training' + (pendT > 1 ? 's' : '') + ' to complete.' : reqT.length ? 'All required trainings are complete.' : 'Pick a quiz below to get started.'}</p><button class="btn ghost" id="refreshBoard" type="button">↻ Refresh</button></div>${ringHtml(ringPct, reqT.length ? 'training done' : 'quizzes done')}</section>
  <div class="tiles three"><button class="tile" data-nav="training"><span class="lb">Trainings pending</span><b data-count="${pendT}">0</b></button><div class="tile static"><span class="lb">Quizzes taken</span><b><span data-count="${qDone}">0</span><small>/${open.length}</small></b></div><div class="tile static"><span class="lb">Average score</span><b><span data-count="${avg}">0</span><small>%</small></b></div></div>
- ${schedBanner()}${cornerTeaser()}<div id="msg" class="msg"></div>
+ ${schedBanner()}${testBanner()}${cornerTeaser()}<div id="msg" class="msg"></div>
  <section class="card">${mine.length ? `<h3>My test results</h3><div class="scroll"><table><thead><tr><th>Quiz</th><th>Attempt</th><th>Marks</th><th>Percent</th><th>Result</th><th>Time</th><th>Date</th><th>Review</th></tr></thead><tbody>${mine.map(a => `<tr><td>${qname(a.quizId)}</td><td>${nOf(a)}</td><td><b>${a.score}/${a.total}</b></td><td>${a.percent}%</td><td class="${a.percent >= pm ? 'ok' : 'err'}"><b>${a.percent >= pm ? 'Pass' : 'Fail'}</b></td><td>${a.duration != null ? fmtT(a.duration) : '—'}</td><td class="small">${new Date(a.submitted).toLocaleDateString()}</td><td>${a.review ? '<button class="btn light" data-review="' + a.id + '">View</button>' : ''}</td></tr>`).join('')}</tbody></table></div>` : ''}<h3 style="margin-top:${mine.length ? '22px' : '0'}">Quizzes</h3><p class="small muted">Enter the quiz PIN to start. Pass mark ${pm}%. A quiz can be retaken only when your administrator allows a retest.</p><div id="quizList"></div></section>`;
     setNav('participant');
     $('#refreshBoard').onclick = async () => { try {
@@ -2277,12 +2285,12 @@ function bState(b, uid) {
     if (b.status === 'cancelled')
         return 'cancelled';
     if (b.status === 'planned') {
-        if (uid && trDone(b.tid, uid))
+        if (uid && trAtt(b.tid, uid))
             return 'done';
         return bEnd(b) < new Date() ? 'overdue' : 'upcoming';
     }
     if (uid) {
-        if (trDone(b.tid, uid))
+        if (trAtt(b.tid, uid))
             return 'done';
         return b.att[uid] === 'no' ? 'missed' : 'done';
     }
@@ -2293,7 +2301,7 @@ const byStart = (a, b) => a.b.start.localeCompare(b.b.start);
 function adminOver() {
     const sessions = entriesFor(null).filter(e => e.state === 'overdue').sort(byStart), missed = [];
     db.batches.forEach(b => { if (isPlanned(b) || b.status === 'cancelled')
-        return; b.ids.forEach(uid => { if (b.att[uid] === 'no' && !trDone(b.tid, uid)) {
+        return; b.ids.forEach(uid => { if (b.att[uid] === 'no' && !trAtt(b.tid, uid)) {
         const u = db.users.find(x => x.id === uid);
         if (u && u.active !== false)
             missed.push({ b: b, u: u, t: db.training.find(x => x.id === b.tid) || {} });
@@ -3082,7 +3090,7 @@ function renderEmployeeInfo(uid) {
  <div style="margin-top:14px"><label style="margin-top:0">Profile photo</label><input type="file" id="eiPhoto" accept="image/*">${hasPhoto(u.photo) ? '<p><button class="btn red tiny" type="button" id="eiPhotoRm" style="margin-top:8px">Remove photo</button></p>' : ''}</div><div id="msg" class="msg"></div></section>
  <div class="tiles"><div class="tile static"><span class="lb">Quizzes taken</span><b>${lb.length}</b></div><div class="tile static"><span class="lb">Average score</span><b>${avg}<small>%</small></b></div><div class="tile static"><span class="lb">Trainings done</span><b>${done}<small>/${req.length}</small></b></div><div class="tile static"><span class="lb">Overdue trainings</span><b class="${over ? 'err' : ''}">${over}</b></div></div>
  <section class="card"><h3>Quiz results</h3>${att.length ? `<div class="scroll"><table><thead><tr><th>Quiz</th><th>Attempt</th><th>Marks</th><th>Percent</th><th>Result</th><th>Time</th><th>Date</th></tr></thead><tbody>${att.map(a => `<tr><td>${qn(a.quizId)}</td><td>${a.attemptNo || 1}</td><td><b>${a.score}/${a.total}</b></td><td>${a.percent}%</td><td class="${a.percent >= pm ? 'ok' : 'err'}"><b>${a.percent >= pm ? 'Pass' : 'Fail'}</b></td><td>${a.duration != null ? fmtT(a.duration) : '—'}</td><td class="small">${esc(fmtDT(a.submitted).slice(0, 10))}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">No quizzes taken yet.</p>'}</section>
- <section class="card"><h3>Required trainings</h3>${req.length ? `<div class="scroll"><table><thead><tr><th>Category</th><th>Training</th><th>Status</th></tr></thead><tbody>${req.map(t => { const d = trDone(t.id, uid); return `<tr><td>${esc(t.subject || '')}</td><td>${esc(t.title)}</td><td>${d ? '<span class="ok"><b>✔ Completed</b></span> <span class="small muted">' + esc(fmtDT(d.at).slice(0, 10)) + '</span>' : '<span class="err"><b>⏳ Pending</b></span>'}</td></tr>`; }).join('')}</tbody></table></div>` : '<p class="muted">No required trainings assigned.</p>'}</section>
+ <section class="card"><h3>Required trainings</h3>${req.length ? `<div class="scroll"><table><thead><tr><th>Category</th><th>Training</th><th>Status</th></tr></thead><tbody>${req.map(t => { const d = trDone(t.id, uid); return `<tr><td>${esc(t.subject || '')}</td><td>${esc(t.title)}</td><td>${d ? '<span class="ok"><b>✔ Completed</b></span> <span class="small muted">' + esc(fmtDT(d.at).slice(0, 10)) + '</span>' : '' + (trAtt(t.id, uid) ? '<span class="err"><b>📝 Test pending</b></span>' : '<span class="err"><b>⏳ Pending</b></span>')}</td></tr>`; }).join('')}</tbody></table></div>` : '<p class="muted">No required trainings assigned.</p>'}</section>
  <section class="card"><h3>Scheduled sessions</h3>${ents.length ? ents.map(e => sitem(e, false)).join('') : '<p class="muted">No sessions scheduled for this employee.</p>'}</section>`;
     setNav('admin');
     loadAvatars($('#app'));
@@ -3395,7 +3403,7 @@ function shPending(tid, mode) {
     const us = done ? s.completed.map(c => c.u) : s.pending;
     us.sort((a, b) => String(a.name).localeCompare(String(b.name)));
     const head = done ? 'Training completed' : 'Training pending';
-    const tx = '*' + (done ? '✅ ' : '⏳ ') + head + '*\n*' + wx(t.title) + '*' + (t.subject ? ' (' + wx(t.subject) + ')' : '') + '\nCompleted ' + s.completed.length + ' of ' + s.total + '\n\n*' + (done ? 'Completed' : 'Pending') + ' (' + us.length + ')*\n' + (us.length ? us.map((u, i) => (i + 1) + '. ' + shUserLine(u)).join('\n') : '–') + (done ? '' : '\n\nPlease complete your training at the earliest.') + shFoot();
+    const tx = '*' + (done ? '✅ ' : '⏳ ') + head + '*\n*' + wx(t.title) + '*' + (t.subject ? ' (' + wx(t.subject) + ')' : '') + '\nCompleted ' + s.completed.length + ' of ' + s.total + '\n\n*' + (done ? 'Completed' : 'Pending') + ' (' + us.length + ')*\n' + (us.length ? us.map((u, i) => (i + 1) + '. ' + shUserLine(u)).join('\n') : '–') + (done ? '' : (t.quizId ? '\n\n_Attended employees must also solve the test quiz._' : '') + '\n\nPlease complete your training at the earliest.') + shFoot();
     return { title: head, sub: wx(t.title) + (t.subject ? ' · ' + wx(t.subject) : ''), accent: done ? '#0a7a4a' : '#b25e09', sections: [{ type: 'facts', rows: [['Training', t.title], ['Category', t.subject], ['Completed', s.completed.length + ' of ' + s.total]].filter(f => f[1]) }, { type: 'list', h: (done ? 'Completed' : 'Pending') + ' (' + us.length + ')', lines: us.map(shUserLine) }], text: tx, fname: head + '-' + wx(t.title).slice(0, 30) };
 }
 function shMonth() {
@@ -3598,6 +3606,7 @@ function alItems() {
         const t = shTr(b.tid), title = b.title || t.title || 'Training', cx = b.status === 'cancelled';
         out.push({ key: 'b|' + b.id + '|' + b.status + '|' + b.start, kind: 'sched', n: 1, html: (cx ? '❌ <b>Training cancelled</b>' : '📅 <b>Training scheduled for you</b>') + '<br>' + esc(title) + ' – ' + esc(b.name) + '<br><span class="small">' + esc(shD(b.start) + ', ' + shT(b.start) + (b.end ? '–' + shT(b.end) : '')) + (b.location ? ' · ' + esc(b.location) : '') + '</span>' });
     });
+    db.training.forEach(t => { if (t.published !== false && trRequired(t, uid) && trTestPend(t, uid)) { const q = trQz(t); out.push({ key: 't|' + t.id + '|' + uid, kind: 'test', n: 2, html: '📝 <b>Test pending</b><br>' + esc(t.title) + '<br><span class="small">Solve the quiz: ' + esc(q.subject) + ' — ' + esc(q.title) + '</span>' }); } });
     liveMsgs().forEach(m => out.push({ key: 'm|' + m.id + '|' + msgStamp(m), kind: 'msg', n: m.prio === 'high' ? 3 : 1, html: (m.prio === 'high' ? '📢 <b>Important message</b>' : '📣 <b>New message</b>') + '<br>' + esc(m.title) }));
     return out;
 }
@@ -3612,13 +3621,13 @@ function alCheck() {
     if (!p) { p = document.createElement('div'); p.id = 'alertPop'; p.setAttribute('role', 'alert'); document.body.appendChild(p); }
     p.dataset.sig = sig;
     const hasS = items.some(i => i.kind === 'sched');
-    p.innerHTML = '<div class="albox"><div class="albody">' + items.slice(0, 4).map(i => '<div class="alitem">' + i.html + '</div>').join('') + (items.length > 4 ? '<div class="small">…and ' + (items.length - 4) + ' more</div>' : '') + '</div><div class="alact"><button class="btn" type="button" data-alview="' + (hasS ? 'schedule' : 'messages') + '">' + (hasS ? 'View schedule' : 'Read') + '</button><button class="btn gray" type="button" data-aldone="1">OK</button></div></div>';
+    p.innerHTML = '<div class="albox"><div class="albody">' + items.slice(0, 4).map(i => '<div class="alitem">' + i.html + '</div>').join('') + (items.length > 4 ? '<div class="small">…and ' + (items.length - 4) + ' more</div>' : '') + '</div><div class="alact"><button class="btn" type="button" data-alview="' + (hasS ? 'schedule' : items.some(i => i.kind === 'test') ? 'quizzes' : 'messages') + '">' + (hasS ? 'View schedule' : items.some(i => i.kind === 'test') ? 'Open quizzes' : 'Read') + '</button><button class="btn gray" type="button" data-aldone="1">OK</button></div></div>';
 }
 document.addEventListener('click', e => {
     const d = e.target.closest('[data-aldone],[data-alview]'); if (!d) return;
     const mp = alMap(); alItems().forEach(i => { mp[i.key] = 2; }); alSave(mp);
     const p = document.getElementById('alertPop'); if (p) p.remove();
-    if (d.dataset.alview === 'schedule') renderSchedule(); else if (d.dataset.alview === 'messages') renderMessages();
+    if (d.dataset.alview === 'schedule') renderSchedule(); else if (d.dataset.alview === 'messages') renderMessages(); else if (d.dataset.alview === 'quizzes') renderParticipant();
 });
 setInterval(() => { try { alCheck(); } catch (e) { } }, 4000);
 
