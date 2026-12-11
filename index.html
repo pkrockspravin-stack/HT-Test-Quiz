@@ -264,7 +264,7 @@ body.has-bb .syncbadge{bottom:calc(120px + env(safe-area-inset-bottom))}
 .albox{pointer-events:auto;background:var(--surface);color:var(--ink);border:2px solid #b25e09;border-left-width:8px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.3);max-width:520px;width:100%;padding:12px 14px;animation:alpop .35s ease}
 .alitem{padding:6px 0;border-bottom:1px solid var(--line3)}.alitem:last-child{border:0}.alact{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
 @keyframes alpop{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
-</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><div id="tickerTop"></div><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v28</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main><div id="tickerBot"></div>
+</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><div id="tickerTop"></div><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v29</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main><div id="tickerBot"></div>
 <script>var __rest = (this && this.__rest) || function (s, e) {
     var t = {};
     for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
@@ -352,6 +352,8 @@ else if (role === 'admin') {
         renderCorner();
     if (n === 'messages')
         renderMessages();
+    if (n === 'birthdays')
+        renderBirthdays();
 }
 else if (n === 'schedule')
     renderSchedule();
@@ -1157,7 +1159,7 @@ function renderEmployees() {
     header();
     const e = editEmp ? db.users.find(u => u.id === editEmp) : null;
     app.innerHTML = nav('admin') + credsCard() + `<section class="card"><h1>Employees</h1><p class="muted">Only people in this list can sign in, take quizzes and view training material. Employees sign in with Employee ID + password.</p>
- <form id="empForm"><div class="row"><div><label>Employee name</label><input name="name" required maxlength="80" value="${esc(e === null || e === void 0 ? void 0 : e.name)}"></div><div><label>Employee ID</label><input name="code" required maxlength="40" value="${esc(e === null || e === void 0 ? void 0 : e.code)}"></div></div><div class="row"><div><label>Department / section (optional)</label><input name="dept" maxlength="60" value="${esc(e === null || e === void 0 ? void 0 : e.dept)}"></div><div><label>${e ? 'New password (leave blank to keep)' : 'Password (blank = auto-generate)'}</label><input name="pw" maxlength="40" autocomplete="off"></div></div><p><button class="btn">${e ? 'Save changes' : 'Add employee'}</button>${e ? ' <button type="button" class="btn gray" id="empCancel">Cancel</button>' : ''}</p></form><div id="msg" class="msg"></div></section>
+ <form id="empForm"><div class="row"><div><label>Employee name</label><input name="name" required maxlength="80" value="${esc(e === null || e === void 0 ? void 0 : e.name)}"></div><div><label>Employee ID</label><input name="code" required maxlength="40" value="${esc(e === null || e === void 0 ? void 0 : e.code)}"></div></div><div class="row"><div><label>Birth date (optional)</label><input name="dob" type="date" value="${esc(e && e.dob)}"></div></div><div class="row"><div><label>Department / section (optional)</label><input name="dept" maxlength="60" value="${esc(e === null || e === void 0 ? void 0 : e.dept)}"></div><div><label>${e ? 'New password (leave blank to keep)' : 'Password (blank = auto-generate)'}</label><input name="pw" maxlength="40" autocomplete="off"></div></div><p><button class="btn">${e ? 'Save changes' : 'Add employee'}</button>${e ? ' <button type="button" class="btn gray" id="empCancel">Cancel</button>' : ''}</p></form><div id="msg" class="msg"></div></section>
  <section class="card"><h2>Import employees from Excel</h2><p class="small muted">Upload an Excel (.xlsx, .xls) or CSV file with columns <b>Employee Name</b>, <b>Employee ID</b> and <b>Department</b> (optional). Passwords are generated automatically. You will see a preview before anything is added.</p><div class="row"><div><input type="file" id="empFile" accept=".xlsx,.xls,.csv"></div><button class="btn light" type="button" id="empTemplate">Download Excel template</button></div><div id="empImportPreview"></div>
  <details style="margin-top:14px"><summary class="small" style="cursor:pointer">Or paste a list instead</summary><p class="small muted">One employee per line: <b>Name, Employee ID, Department</b>. You can paste straight from Excel.</p><form id="bulkForm"><textarea name="list" rows="5" placeholder="Rahul Patil, E1001, Heat Treatment&#10;Sunil More, E1002, Heat Treatment"></textarea><p><button class="btn light">Import pasted list</button></p></form></details></section>
  <section class="card"><h2>Employee list <span class="pill" id="empCount"></span></h2><div class="row"><div><input id="empSearch" placeholder="Search by name, ID or department"></div><button class="btn light" id="empCsv" type="button">Export list (CSV)</button><button class="btn light" id="empGen" type="button">Create passwords for those without one</button></div><div id="empTable"></div></section>`;
@@ -1230,7 +1232,7 @@ function drawEmpTable() {
     });
 }
 async function saveEmployee(form) {
-    const f = new FormData(form), name = f.get('name').trim(), code = f.get('code').trim(), dept = f.get('dept').trim(), pw = f.get('pw').trim();
+    const f = new FormData(form), name = f.get('name').trim(), code = f.get('code').trim(), dept = f.get('dept').trim(), dob = parseDob(f.get('dob')), pw = f.get('pw').trim();
     if (!name || !code)
         return;
     const dup = db.users.find(u => sameCode(u.code, code) && u.id !== editEmp);
@@ -1243,6 +1245,7 @@ async function saveEmployee(form) {
         u.name = name;
         u.code = code;
         u.dept = dept;
+        u.dob = dob;
         db.attempts.filter(a => a.userId === u.id).forEach(a => { a.name = name; a.code = code; });
         lastCreds = [];
         if (pw) {
@@ -1255,7 +1258,7 @@ async function saveEmployee(form) {
         msg('Employee updated.', 'ok');
         return;
     }
-    const u = { id: id(), name, code, dept, active: true, created: Date.now() }, p = pw || genPw();
+    const u = { id: id(), name, code, dept, dob, active: true, created: Date.now() }, p = pw || genPw();
     await setPw(u, p);
     db.users.push(u);
     save();
@@ -1269,12 +1272,12 @@ function parseEmpSheet(rows) {
         const r = rows[i].map(x => x.toLowerCase());
         const code = r.findIndex(x => x && !/name/.test(x) && /(\bid\b|\bcode\b|emp\s*(no|number|id)|staff|token|ticket|badge)/.test(x)), name = r.findIndex(x => /name/.test(x) && !/(\bid\b|code)/.test(x));
         if (name >= 0 && code >= 0) {
-            m = { name, code, dept: r.findIndex(x => /(dept|department|section|unit|shift|line)/.test(x)), pw: r.findIndex(x => /pass/.test(x)) };
+            m = { name, code, dept: r.findIndex(x => /(dept|department|section|unit|shift|line)/.test(x)), pw: r.findIndex(x => /pass/.test(x)), dob: r.findIndex(x => /(birth|dob)/.test(x)) };
             start = i + 1;
             break;
         }
     }
-    return rows.slice(start).map(r => ({ name: r[m.name] || '', code: r[m.code] || '', dept: m.dept >= 0 ? r[m.dept] || '' : '', pw: m.pw >= 0 ? r[m.pw] || '' : '' }));
+    return rows.slice(start).map(r => ({ name: r[m.name] || '', code: r[m.code] || '', dept: m.dept >= 0 ? r[m.dept] || '' : '', pw: m.pw >= 0 ? r[m.pw] || '' : '', dob: m.dob >= 0 ? parseDob(r[m.dob]) : '' }));
 }
 function analyzeEmp(items) { const seen = new Set(); return items.map(r => { let st = 'new'; if (!r.name || !r.code)
     st = 'bad';
@@ -1308,6 +1311,8 @@ async function addEmployeeRows(items, update) {
                 ex.name = r.name;
                 if (r.dept)
                     ex.dept = r.dept;
+                if (r.dob)
+                    ex.dob = r.dob;
                 db.attempts.filter(a => a.userId === ex.id).forEach(a => { a.name = ex.name; });
                 updated.push(ex);
             }
@@ -1315,7 +1320,7 @@ async function addEmployeeRows(items, update) {
                 skipped.push(r.code + ' (already exists)');
             continue;
         }
-        const u = { id: id(), name: r.name, code: r.code, dept: r.dept || '', active: true, created: Date.now() }, pw = (r.pw && r.pw.length >= 4) ? r.pw : genPw();
+        const u = { id: id(), name: r.name, code: r.code, dept: r.dept || '', dob: r.dob || '', active: true, created: Date.now() }, pw = (r.pw && r.pw.length >= 4) ? r.pw : genPw();
         await setPw(u, pw);
         db.users.push(u);
         lastCreds.push({ name: u.name, code: u.code, pw });
@@ -1678,7 +1683,7 @@ window.onCloudChange = () => { if (activeUser) {
     renderParticipant(); };
 function nav(role) {
     const sb = schedBadge(), sl = 'Schedule' + (sb ? ' (' + sb + ')' : ''), pc = pendCount(), mu = msgUnread(), ml = 'Messages' + (mu ? ' (' + mu + ')' : '');
-    const adm = [['home', 'Dashboard', 'home', 0], ['quizzes', 'Quizzes', 'quiz', 0], ['training', 'Training', 'training', 0], ['schedule', sl, 'calendar', 0], ['messages', ml, 'bell', 1], ['corner', 'Motivation', 'star', 1], ['employees', 'Employees', 'employees', 1], ['participants', 'Ranking', 'rank', 1], ['reports', 'Reports', 'report', 1], ['trstatus', 'Training status', 'trstatus', 1], ['settings', 'Settings', 'settings', 1]];
+    const adm = [['home', 'Dashboard', 'home', 0], ['quizzes', 'Quizzes', 'quiz', 0], ['training', 'Training', 'training', 0], ['schedule', sl, 'calendar', 0], ['messages', ml, 'bell', 1], ['corner', 'Motivation', 'star', 1], ['employees', 'Employees', 'employees', 1], ['birthdays', 'Birthdays', 'cake', 1], ['participants', 'Ranking', 'rank', 1], ['reports', 'Reports', 'report', 1], ['trstatus', 'Training status', 'trstatus', 1], ['settings', 'Settings', 'settings', 1]];
     const par = [['home', 'Quizzes', 'quiz', 0], ['training', 'Training' + (pc ? ' (' + pc + ')' : ''), 'training', 0], ['schedule', sl, 'calendar', 0], ['corner', 'Motivation', 'star', 0], ['messages', ml, 'bell', 1], ['account', 'Account', 'account', 1]];
     const list = role === 'admin' ? adm : par;
     return '<nav class="tabs" data-role="' + role + '" aria-label="Main">' + list.map(x => '<button class="tab' + (x[3] ? ' sec' : '') + (window.__tab === x[0] ? ' active' : '') + '" data-nav="' + x[0] + '">' + ico(x[2]) + '<span>' + x[1] + '</span></button>').join('') + '<button class="tab more' + (mu ? ' unread' : '') + '" type="button" data-more="1">' + ico('more') + '<span>More</span></button><button class="tab out" data-nav="logout">' + ico('logout') + '<span>Sign out</span></button></nav>';
@@ -1708,7 +1713,7 @@ function renderAdmin() {
     const tpct = req ? Math.round(done / req * 100) : 0, act = db.users.filter(u => u.active !== false).length, qOn = db.quizzes.filter(q => q.enabled).length;
     const qt = id => { const q = db.quizzes.find(x => x.id === id); return q ? q.title : 'a quiz'; };
     const ev = db.attempts.map(a => ({ t: a.submitted, k: 'q', x: '<b>' + esc(a.name) + '</b> scored ' + a.score + '/' + a.total + ' (' + a.percent + '%) in ' + esc(qt(a.quizId)) })).concat(db.trainDone.map(r => { const u = db.users.find(x => x.id === r.uid), t = db.training.find(x => x.id === r.tid); return u && t ? { t: r.at, k: 't', x: '<b>' + esc(u.name) + '</b> completed ' + esc(t.title) } : null; }).filter(Boolean)).sort((a, b) => b.t - a.t).slice(0, 8);
-    app.innerHTML = nav('admin') + `<section class="hero live compact"><div class="hero-txt"><p class="hello">${greet()}</p><h1>Training overview</h1><p>${new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</p></div></section>${adminAlert()}
+    app.innerHTML = nav('admin') + bdBanner() + `<section class="hero live compact"><div class="hero-txt"><p class="hello">${greet()}</p><h1>Training overview</h1><p>${new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</p></div></section>${adminAlert()}
  <div class="tiles"><button class="tile" data-nav="employees"><span class="ti">${ico('employees', 20)}</span><b data-count="${act}">0</b><span class="lb">Active employees</span></button><button class="tile" data-nav="quizzes"><span class="ti">${ico('quiz', 20)}</span><b><span data-count="${qOn}">0</span><small>/${db.quizzes.length}</small></b><span class="lb">Quizzes open</span></button><button class="tile" data-nav="participants"><span class="ti">${ico('rank', 20)}</span><b data-count="${db.attempts.length}">0</b><span class="lb">Tests submitted</span></button><button class="tile" data-nav="trstatus"><span class="ti">${ico('trstatus', 20)}</span><b data-count="${req - done}">0</b><span class="lb">Trainings pending</span></button></div>
  <div class="grid2"><section class="card"><h3>Training completion</h3>${req ? `<div class="split">${ringHtml(tpct, 'completed')}<div class="legend"><p><i class="dot ok"></i><b>${done}</b> completed</p><p><i class="dot warn"></i><b>${req - done}</b> pending</p><p class="small muted">${tracked.length} required topic${tracked.length > 1 ? 's' : ''}</p><button class="btn light" data-nav="trstatus">See who is pending</button></div></div>` : `<p class="muted">No required trainings yet. Add a training and choose the participants who must complete it.</p><button class="btn" data-nav="training">Add a training</button>`}</section>
  <section class="card"><h3>Quiz results</h3>${last.length ? `<div class="split">${ringHtml(passPct, 'passed')}<div class="legend"><p><b>${passed}</b> of ${last.length} passed</p><p>Average score <b>${avg}%</b></p><p class="small muted">Pass mark ${pm}%</p><button class="btn light" data-nav="participants">Open ranking</button></div></div>` : `<p class="muted">No tests submitted yet. Share a quiz PIN with your team to get started.</p><button class="btn" data-nav="quizzes">Manage quizzes</button>`}</section></div>
@@ -1727,7 +1732,7 @@ function renderParticipant() {
     const ringPct = reqT.length ? (reqT.length - pendT) / reqT.length * 100 : (open.length ? qDone / open.length * 100 : 0);
     app.innerHTML = nav('participant') + `<section class="hero live"><div class="hero-txt"><p class="hello">${greet()}</p><h1>${esc(activeUser.name)}</h1><p>${pendT ? 'You have ' + pendT + ' required training' + (pendT > 1 ? 's' : '') + ' to complete.' : reqT.length ? 'All required trainings are complete.' : 'Pick a quiz below to get started.'}</p><button class="btn ghost" id="refreshBoard" type="button">↻ Refresh</button></div>${ringHtml(ringPct, reqT.length ? 'training done' : 'quizzes done')}</section>
  <div class="tiles three"><button class="tile" data-nav="training"><span class="lb">Trainings pending</span><b data-count="${pendT}">0</b></button><div class="tile static"><span class="lb">Quizzes taken</span><b><span data-count="${qDone}">0</span><small>/${open.length}</small></b></div><div class="tile static"><span class="lb">Average score</span><b><span data-count="${avg}">0</span><small>%</small></b></div></div>
- ${schedBanner()}${testBanner()}${cornerTeaser()}<div id="msg" class="msg"></div>
+ ${bdBanner()}${schedBanner()}${testBanner()}${cornerTeaser()}<div id="msg" class="msg"></div>
  <section class="card">${mine.length ? `<h3>My test results</h3><div class="scroll"><table><thead><tr><th>Quiz</th><th>Attempt</th><th>Marks</th><th>Percent</th><th>Result</th><th>Time</th><th>Date</th><th>Review</th></tr></thead><tbody>${mine.map(a => `<tr><td>${qname(a.quizId)}</td><td>${nOf(a)}</td><td><b>${a.score}/${a.total}</b></td><td>${a.percent}%</td><td class="${a.percent >= pm ? 'ok' : 'err'}"><b>${a.percent >= pm ? 'Pass' : 'Fail'}</b></td><td>${a.duration != null ? fmtT(a.duration) : '—'}</td><td class="small">${new Date(a.submitted).toLocaleDateString()}</td><td>${a.review ? '<button class="btn light" data-review="' + a.id + '">View</button>' : ''}</td></tr>`).join('')}</tbody></table></div>` : ''}<h3 style="margin-top:${mine.length ? '22px' : '0'}">Quizzes</h3><p class="small muted">Enter the quiz PIN to start. Pass mark ${pm}%. A quiz can be retaken only when your administrator allows a retest.</p><div id="quizList"></div></section>`;
     setNav('participant');
     $('#refreshBoard').onclick = async () => { try {
@@ -3074,8 +3079,9 @@ function renderAccount() {
     view = 'participant';
     header();
     const u = db.users.find(x => x.id === activeUser.id) || activeUser;
-    app.innerHTML = nav('participant') + `<section class="card"><h1>My account</h1>${photoControls(u.photo, u.name, u.id, 'phFile', 'phRm')}<p style="margin-top:14px"><b>${esc(u.name)}</b><br><span class="muted">Employee ID: ${esc(u.code)}${u.dept ? ' · ' + esc(u.dept) : ''}</span></p><h3 style="margin-top:20px">Change password</h3><form id="pwForm"><label>Current password</label><input name="cur" type="password" required autocomplete="current-password"><label>New password (at least 6 characters)</label><input name="next" type="password" minlength="6" required autocomplete="new-password"><label>Confirm new password</label><input name="conf" type="password" minlength="6" required autocomplete="new-password"><p><button class="btn">Update password</button></p></form><div id="msg" class="msg"></div></section>`;
+    app.innerHTML = nav('participant') + `<section class="card"><h1>My account</h1>${photoControls(u.photo, u.name, u.id, 'phFile', 'phRm')}<p style="margin-top:14px"><b>${esc(u.name)}</b><br><span class="muted">Employee ID: ${esc(u.code)}${u.dept ? ' · ' + esc(u.dept) : ''}</span></p><h3 style="margin-top:20px">Birth date</h3><form id="dobForm" class="row" style="align-items:flex-end"><div><label>My birth date</label><input name="dob" type="date" value="${esc(u.dob || '')}"></div><button class="btn">Save</button></form><p class="small muted">Your birthday is shown to everyone on your birthday.</p><h3 style="margin-top:20px">Change password</h3><form id="pwForm"><label>Current password</label><input name="cur" type="password" required autocomplete="current-password"><label>New password (at least 6 characters)</label><input name="next" type="password" minlength="6" required autocomplete="new-password"><label>Confirm new password</label><input name="conf" type="password" minlength="6" required autocomplete="new-password"><p><button class="btn">Update password</button></p></form><div id="msg" class="msg"></div></section>`;
     setNav('participant');
+    $('#dobForm').onsubmit = ev => { ev.preventDefault(); u.dob = parseDob(new FormData(ev.target).get('dob')); u.updated = Date.now(); save(); msg(u.dob ? 'Birth date saved.' : 'Birth date cleared.', 'ok'); };
     loadAvatars($('#app'));
     bindPhoto('phFile', 'phRm', () => u.photo, v => { if (v)
         u.photo = v;
@@ -3575,6 +3581,7 @@ document.addEventListener('click', async e => {
         if (k === 'batch') { const bb = db.batches.find(x => x.id === a); return openShare(bb && shBatch(bb)); }
         if (k === 'pending' || k === 'done') return openShare(shPending(a, k));
         if (k === 'month') return openShare(shMonth());
+        if (k === 'bday') return openShare(shBday());
         if (k === 'overdue') return openShare(shOverdue());
         if (k === 'winners') { const q = a.split('_'); return openShare(await shWinners(+q[0], +q[1])); }
         if (k === 'award') { const q = a.split('_'); return openShare(await shWinners(+q[2], +q[1], q[0])); }
@@ -3638,6 +3645,48 @@ document.addEventListener('click', e => {
     if (d.dataset.alview === 'schedule') renderSchedule(); else if (d.dataset.alview === 'messages') renderMessages(); else if (d.dataset.alview === 'quizzes') renderParticipant();
 });
 setInterval(() => { try { alCheck(); } catch (e) { } }, 4000);
+
+
+/* ===== Birthdays ===== */
+IC.cake = '<path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M12 12V8M12 5.5c.8 0 1.2-.6 1.2-1.2S12 2.5 12 2.5s-1.2 1.2-1.2 1.8.4 1.2 1.2 1.2zM5 16c2 1.5 4 1.5 7 0s5-1.5 7 0"/>';
+function parseDob(v) {
+    v = String(v == null ? '' : v).trim(); if (!v) return '';
+    let m = v.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/); if (m) return m[1] + '-' + pad2(+m[2]) + '-' + pad2(+m[3]);
+    m = v.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/); if (m) return m[3] + '-' + pad2(+m[2]) + '-' + pad2(+m[1]);
+    if (/^\d{4,6}$/.test(v) && +v > 1000) { const d = new Date(Math.round((+v - 25569) * 86400000)); if (!isNaN(d)) return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()); }
+    const d = new Date(v); return isNaN(d) ? '' : d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+const bdMD = u => { const m = String(u.dob || '').match(/^\d{4}-(\d{2})-(\d{2})$/); return m ? { m: +m[1] - 1, d: +m[2] } : null; };
+const bdFmt = u => { const x = bdMD(u); return x ? pad2(x.d) + ' ' + MON3[x.m] : ''; };
+function bdNext(u, from) {
+    const x = bdMD(u); if (!x) return null; const t = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+    let n = new Date(t.getFullYear(), x.m, x.d); if (n < t) n = new Date(t.getFullYear() + 1, x.m, x.d);
+    return { date: n, days: Math.round((n - t) / 86400000) };
+}
+const bdUsers = () => db.users.filter(u => u.active !== false && bdMD(u));
+const bdToday = () => bdUsers().filter(u => bdNext(u, new Date()).days === 0).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+function bdBanner() {
+    const L = bdToday(); if (!L.length) return '';
+    return '<section class="alert info" style="border-left:6px solid #d6336c;background:var(--surface)"><div>🎂 <b>Happy Birthday!</b><div style="margin-top:4px;font-size:1.05em"><b>' + L.map(u => esc(u.name)).join(', ') + '</b></div><div class="small muted">Wishing ' + (L.length > 1 ? 'you all' : (activeUser && L[0].id === activeUser.id ? 'you' : 'them')) + ' a wonderful day from the HT team 🎉</div></div>' + (activeUser && activeUser.role === 'admin' ? shBtn('bday', 'x', 'Share wishes') : '') + '</section>';
+}
+function shBday() {
+    const L = bdToday(), up = bdUsers().map(u => ({ u: u, n: bdNext(u, new Date()) })).filter(x => x.n.days > 0 && x.n.days <= 30).sort((a, b) => a.n.days - b.n.days);
+    const tx = L.length ? '*🎂 Happy Birthday!*\n' + L.map(u => '🎉 *' + wx(u.name) + '*' + (u.dept ? ' (' + wx(u.dept) + ')' : '')).join('\n') + '\n\nWishing ' + (L.length > 1 ? 'you all' : 'you') + ' a wonderful year ahead from the whole HT team! 🥳' + shFoot() : '*🎂 Upcoming birthdays*\n' + (up.length ? up.slice(0, 15).map(x => '• ' + wx(x.u.name) + ' – ' + bdFmt(x.u)).join('\n') : 'None in the next 30 days.') + shFoot();
+    const sec = L.length ? [{ type: 'winners', items: L.map(u => ({ h: '🎂 ' + u.name, g: u.dept || '', names: [], img: null })) }] : [{ type: 'list', h: 'Next 30 days', lines: up.slice(0, 15).map(x => x.u.name + ' – ' + bdFmt(x.u)) }];
+    return { title: L.length ? 'Happy Birthday!' : 'Upcoming birthdays', sub: L.length ? shD(Date.now()) : 'Next 30 days', accent: '#d6336c', sections: sec, text: tx, fname: 'Birthday' };
+}
+function renderBirthdays() {
+    view = 'admin'; header(); window.__tab = 'birthdays';
+    const now = new Date(), all = bdUsers().map(u => ({ u: u, n: bdNext(u, now) })).sort((a, b) => a.n.days - b.n.days), today = all.filter(x => x.n.days === 0), soon = all.filter(x => x.n.days > 0 && x.n.days <= 30), none = db.users.filter(u => u.active !== false && !bdMD(u));
+    const row = x => '<tr><td>' + esc(x.u.name) + '</td><td class="small">' + esc(x.u.code) + '</td><td>' + bdFmt(x.u) + '</td><td>' + (x.n.days === 0 ? '<b style="color:#d6336c">Today 🎂</b>' : x.n.days === 1 ? 'Tomorrow' : 'in ' + x.n.days + ' days') + '</td></tr>';
+    const tbl = L => '<div class="scroll"><table><thead><tr><th>Employee</th><th>ID</th><th>Birthday</th><th>When</th></tr></thead><tbody>' + L.map(row).join('') + '</tbody></table></div>';
+    app.innerHTML = nav('admin') + '<section class="card"><h1>🎂 Birthdays</h1><p class="muted">Employees whose birthday is today are shown on everyone\'s home page. Dates come from Employees → birth date, or from each employee\'s own Account page.</p><p>' + shBtn('bday', 'x', today.length ? 'Share today\'s wishes' : 'Share upcoming list') + '</p>' +
+        '<h3>Today (' + today.length + ')</h3>' + (today.length ? tbl(today) : '<p class="small muted">No birthdays today.</p>') +
+        '<h3 style="margin-top:18px">Next 30 days (' + soon.length + ')</h3>' + (soon.length ? tbl(soon) : '<p class="small muted">None.</p>') +
+        '<h3 style="margin-top:18px">All employees by month</h3>' + (all.length ? '<div class="scroll"><table><thead><tr><th>Month</th><th>Employees</th></tr></thead><tbody>' + MONTHS.map((mn, i) => { const L = all.filter(x => bdMD(x.u).m === i).sort((a, b) => bdMD(a.u).d - bdMD(b.u).d); return L.length ? '<tr><td><b>' + mn + '</b></td><td>' + L.map(x => pad2(bdMD(x.u).d) + ' – ' + esc(x.u.name)).join('<br>') + '</td></tr>' : ''; }).join('') + '</tbody></table></div>' : '<p class="small muted">No birth dates added yet.</p>') +
+        (none.length ? '<h3 style="margin-top:18px">Birth date not added (' + none.length + ')</h3><p class="small muted">' + none.map(u => esc(u.name)).join(', ') + '</p>' : '') + '</section>';
+    setNav('admin');
+}
 
 </script><script>(function () {
     const BASE = String(window.CLOUD_DB_URL || '').trim().replace(/\/+$/, '');
