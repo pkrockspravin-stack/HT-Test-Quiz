@@ -264,7 +264,7 @@ body.has-bb .syncbadge{bottom:calc(120px + env(safe-area-inset-bottom))}
 .albox{pointer-events:auto;background:var(--surface);color:var(--ink);border:2px solid #b25e09;border-left-width:8px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.3);max-width:520px;width:100%;padding:12px 14px;animation:alpop .35s ease}
 .alitem{padding:6px 0;border-bottom:1px solid var(--line3)}.alitem:last-child{border:0}.alact{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
 @keyframes alpop{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
-</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><div id="tickerTop"></div><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v29</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main><div id="tickerBot"></div>
+</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><div id="tickerTop"></div><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v30</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main><div id="tickerBot"></div>
 <script>var __rest = (this && this.__rest) || function (s, e) {
     var t = {};
     for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
@@ -3581,7 +3581,7 @@ document.addEventListener('click', async e => {
         if (k === 'batch') { const bb = db.batches.find(x => x.id === a); return openShare(bb && shBatch(bb)); }
         if (k === 'pending' || k === 'done') return openShare(shPending(a, k));
         if (k === 'month') return openShare(shMonth());
-        if (k === 'bday') return openShare(shBday());
+        if (k === 'bday') return openShare(await shBday());
         if (k === 'overdue') return openShare(shOverdue());
         if (k === 'winners') { const q = a.split('_'); return openShare(await shWinners(+q[0], +q[1])); }
         if (k === 'award') { const q = a.split('_'); return openShare(await shWinners(+q[2], +q[1], q[0])); }
@@ -3667,12 +3667,14 @@ const bdUsers = () => db.users.filter(u => u.active !== false && bdMD(u));
 const bdToday = () => bdUsers().filter(u => bdNext(u, new Date()).days === 0).sort((a, b) => String(a.name).localeCompare(String(b.name)));
 function bdBanner() {
     const L = bdToday(); if (!L.length) return '';
-    return '<section class="alert info" style="border-left:6px solid #d6336c;background:var(--surface)"><div>🎂 <b>Happy Birthday!</b><div style="margin-top:4px;font-size:1.05em"><b>' + L.map(u => esc(u.name)).join(', ') + '</b></div><div class="small muted">Wishing ' + (L.length > 1 ? 'you all' : (activeUser && L[0].id === activeUser.id ? 'you' : 'them')) + ' a wonderful day from the HT team 🎉</div></div>' + (activeUser && activeUser.role === 'admin' ? shBtn('bday', 'x', 'Share wishes') : '') + '</section>';
+    setTimeout(() => { try { loadAvatars(document.getElementById('app')); } catch (e) { } }, 0);
+    return '<section class="alert info" style="border-left:6px solid #d6336c;background:var(--surface)"><div>🎂 <b>Happy Birthday!</b><div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:10px">' + L.map(u => '<span style="display:inline-flex;align-items:center;gap:8px">' + avatar(u.photo, u.name, 'av', u.id) + '<b>' + esc(u.name) + '</b></span>').join('') + '</div><div class="small muted">Wishing ' + (L.length > 1 ? 'you all' : (activeUser && L[0].id === activeUser.id ? 'you' : 'them')) + ' a wonderful day from the HT team 🎉</div></div>' + (activeUser && activeUser.role === 'admin' ? shBtn('bday', 'x', 'Share wishes') : '') + '</section>';
 }
-function shBday() {
-    const L = bdToday(), up = bdUsers().map(u => ({ u: u, n: bdNext(u, new Date()) })).filter(x => x.n.days > 0 && x.n.days <= 30).sort((a, b) => a.n.days - b.n.days);
+async function bdImg(u) { try { if (!hasPhoto(u.photo)) return null; const src = await avSrc(u.photo); return await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }); } catch (e) { return null; } }
+async function shBday() {
+    const L = bdToday(), imgs = await Promise.all(L.map(bdImg)), up = bdUsers().map(u => ({ u: u, n: bdNext(u, new Date()) })).filter(x => x.n.days > 0 && x.n.days <= 30).sort((a, b) => a.n.days - b.n.days);
     const tx = L.length ? '*🎂 Happy Birthday!*\n' + L.map(u => '🎉 *' + wx(u.name) + '*' + (u.dept ? ' (' + wx(u.dept) + ')' : '')).join('\n') + '\n\nWishing ' + (L.length > 1 ? 'you all' : 'you') + ' a wonderful year ahead from the whole HT team! 🥳' + shFoot() : '*🎂 Upcoming birthdays*\n' + (up.length ? up.slice(0, 15).map(x => '• ' + wx(x.u.name) + ' – ' + bdFmt(x.u)).join('\n') : 'None in the next 30 days.') + shFoot();
-    const sec = L.length ? [{ type: 'winners', items: L.map(u => ({ h: '🎂 ' + u.name, g: u.dept || '', names: [], img: null })) }] : [{ type: 'list', h: 'Next 30 days', lines: up.slice(0, 15).map(x => x.u.name + ' – ' + bdFmt(x.u)) }];
+    const sec = L.length ? [{ type: 'winners', items: L.map((u, i) => ({ h: '🎂 ' + u.name, g: u.dept || 'Happy Birthday!', names: [], img: imgs[i] })) }] : [{ type: 'list', h: 'Next 30 days', lines: up.slice(0, 15).map(x => x.u.name + ' – ' + bdFmt(x.u)) }];
     return { title: L.length ? 'Happy Birthday!' : 'Upcoming birthdays', sub: L.length ? shD(Date.now()) : 'Next 30 days', accent: '#d6336c', sections: sec, text: tx, fname: 'Birthday' };
 }
 function renderBirthdays() {
