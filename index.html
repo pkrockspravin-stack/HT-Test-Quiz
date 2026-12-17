@@ -265,7 +265,7 @@ body.has-bb .syncbadge{bottom:calc(120px + env(safe-area-inset-bottom))}
 .albox{pointer-events:auto;background:var(--surface);color:var(--ink);border:2px solid #b25e09;border-left-width:8px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.3);max-width:520px;width:100%;padding:12px 14px;animation:alpop .35s ease}
 .alitem{padding:6px 0;border-bottom:1px solid var(--line3)}.alitem:last-child{border:0}.alact{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
 @keyframes alpop{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
-</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><div id="tickerTop"></div><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v31</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main><div id="tickerBot"></div>
+</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><div id="tickerTop"></div><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v32</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main><div id="tickerBot"></div>
 <script>var __rest = (this && this.__rest) || function (s, e) {
     var t = {};
     for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
@@ -3001,22 +3001,31 @@ const hasPhoto = p => !!(p && (p.fileId || p.data));
 async function squarePhoto(file, size) {
     size = size || 320;
     const url = URL.createObjectURL(file);
-    const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('bad image')); im.src = url; });
+    let img = null;
+    try { img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('bad image')); im.src = url; }); }
+    catch (e0) {
+        if (!window.createImageBitmap) { URL.revokeObjectURL(url); throw new Error('This picture format is not supported. Please choose a JPG or PNG photo.'); }
+        try { const bm = await createImageBitmap(file); img = { naturalWidth: bm.width, naturalHeight: bm.height, bm: bm }; }
+        catch (e1) { URL.revokeObjectURL(url); throw new Error('This picture format is not supported. Please choose a JPG or PNG photo.'); }
+    }
     const s = Math.min(img.naturalWidth, img.naturalHeight), sx = (img.naturalWidth - s) / 2, sy = (img.naturalHeight - s) / 2, cv = document.createElement('canvas');
     cv.width = cv.height = size;
     const cx = cv.getContext('2d');
     cx.fillStyle = '#fff';
     cx.fillRect(0, 0, size, size);
-    cx.drawImage(img, sx, sy, s, s, 0, 0, size, size);
+    cx.drawImage(img.bm || img, sx, sy, s, s, 0, 0, size, size);
     URL.revokeObjectURL(url);
     return new Promise(r => cv.toBlob(r, 'image/jpeg', 0.85));
 }
 async function makePhoto(blob, old) {
     if (FB) {
-        const fid = await uploadFile(blob, () => { });
-        if (old && old.fileId)
-            fb('/files/' + old.fileId, { method: 'DELETE' }).catch(() => { });
-        return { fileId: fid, mime: 'image/jpeg' };
+        try {
+            const fid = await uploadFile(blob, () => { });
+            if (old && old.fileId)
+                fb('/files/' + old.fileId, { method: 'DELETE' }).catch(() => { });
+            return { fileId: fid, mime: 'image/jpeg' };
+        }
+        catch (e) { /* upload failed – keep the small photo inside the profile record instead */ }
     }
     return { data: await blobToDataUrl(blob) };
 }
@@ -3056,7 +3065,7 @@ function bindPhoto(fileId, rmId, get, set, after) {
             const file = e.target.files[0];
             if (!file)
                 return;
-            if (!/^image\//.test(file.type))
+            if (file.type && !/^image\//.test(file.type))
                 return msg('Please choose a picture file.', 'err');
             msg('Saving photo…', 'ok');
             try {
@@ -3068,7 +3077,7 @@ function bindPhoto(fileId, rmId, get, set, after) {
                 msg('Photo saved.', 'ok');
             }
             catch (x) {
-                msg('Could not save the photo. Check your internet connection and try again.', 'err');
+                msg(x && x.message && /format/.test(x.message) ? x.message : 'Could not save the photo. Please try again, or choose a smaller JPG or PNG photo.', 'err');
             }
         };
     const r = $('#' + rmId);
@@ -3082,12 +3091,13 @@ function renderAccount() {
     const u = db.users.find(x => x.id === activeUser.id) || activeUser;
     app.innerHTML = nav('participant') + `<section class="card"><h1>My account</h1>${photoControls(u.photo, u.name, u.id, 'phFile', 'phRm')}<p style="margin-top:14px"><b>${esc(u.name)}</b><br><span class="muted">Employee ID: ${esc(u.code)}${u.dept ? ' · ' + esc(u.dept) : ''}</span></p><h3 style="margin-top:20px">Birth date</h3><form id="dobForm" class="row" style="align-items:flex-end"><div><label>My birth date</label><input name="dob" type="date" value="${esc(u.dob || '')}"></div><button class="btn">Save</button></form><p class="small muted">Your birthday is shown to everyone on your birthday.</p><h3 style="margin-top:20px">Change password</h3><form id="pwForm"><label>Current password</label><input name="cur" type="password" required autocomplete="current-password"><label>New password (at least 6 characters)</label><input name="next" type="password" minlength="6" required autocomplete="new-password"><label>Confirm new password</label><input name="conf" type="password" minlength="6" required autocomplete="new-password"><p><button class="btn">Update password</button></p></form><div id="msg" class="msg"></div></section>`;
     setNav('participant');
-    $('#dobForm').onsubmit = ev => { ev.preventDefault(); u.dob = parseDob(new FormData(ev.target).get('dob')); u.updated = Date.now(); save(); msg(u.dob ? 'Birth date saved.' : 'Birth date cleared.', 'ok'); };
+    $('#dobForm').onsubmit = ev => { ev.preventDefault(); const x = db.users.find(z => z.id === activeUser.id) || u; x.dob = parseDob(new FormData(ev.target).get('dob')); x.updated = Date.now(); save(); msg(x.dob ? 'Birth date saved.' : 'Birth date cleared.', 'ok'); };
     loadAvatars($('#app'));
-    bindPhoto('phFile', 'phRm', () => u.photo, v => { if (v)
-        u.photo = v;
+    const U = () => db.users.find(x => x.id === activeUser.id) || u;
+    bindPhoto('phFile', 'phRm', () => U().photo, v => { const x = U(); if (v)
+        x.photo = v;
     else
-        delete u.photo; }, renderAccount);
+        delete x.photo; x.updated = Date.now(); }, renderAccount);
 }
 function adminProfileCard() { return '<section class="card"><h2>My profile</h2>' + photoControls(db.adminPhoto, 'Administrator', 'admin', 'adPhoto', 'adPhotoRm') + '</section>'; }
 function bindAdminPhoto() { loadAvatars($('#app')); bindPhoto('adPhoto', 'adPhotoRm', () => db.adminPhoto, v => { db.adminPhoto = v; }, renderSettings); }
@@ -3113,10 +3123,11 @@ function renderEmployeeInfo(uid) {
     $('#eiEdit').onclick = () => { editEmp = u.id; renderEmployees(); window.scrollTo(0, 0); };
     $('#eiReset').onclick = async () => { if (!confirm('Create a new password for ' + u.name + '?'))
         return; const pw = genPw(); await setPw(u, pw); save(); lastCreds = [{ name: u.name, code: u.code, pw }]; renderEmployees(); window.scrollTo(0, 0); };
-    bindPhoto('eiPhoto', 'eiPhotoRm', () => u.photo, v => { if (v)
-        u.photo = v;
+    const UU = () => db.users.find(x => x.id === uid) || u;
+    bindPhoto('eiPhoto', 'eiPhotoRm', () => UU().photo, v => { const x = UU(); if (v)
+        x.photo = v;
     else
-        delete u.photo; }, () => renderEmployeeInfo(uid));
+        delete x.photo; x.updated = Date.now(); }, () => renderEmployeeInfo(uid));
 }
 /* ===== reschedule / postpone / cancel a scheduled training ===== */
 let baBack = 'sched';
