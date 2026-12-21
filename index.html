@@ -265,7 +265,7 @@ body.has-bb .syncbadge{bottom:calc(120px + env(safe-area-inset-bottom))}
 .albox{pointer-events:auto;background:var(--surface);color:var(--ink);border:2px solid #b25e09;border-left-width:8px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.3);max-width:520px;width:100%;padding:12px 14px;animation:alpop .35s ease}
 .alitem{padding:6px 0;border-bottom:1px solid var(--line3)}.alitem:last-child{border:0}.alact{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
 @keyframes alpop{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
-</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><div id="tickerTop"></div><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v32</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main><div id="tickerBot"></div>
+</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><div id="tickerTop"></div><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v33</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main><div id="tickerBot"></div>
 <script>var __rest = (this && this.__rest) || function (s, e) {
     var t = {};
     for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
@@ -1608,7 +1608,7 @@ function drawTrainingStatus() {
             html += `<h2 style="margin:22px 4px 8px">${esc(t.subject || 'Others')}</h2>`;
             last = t.subject;
         }
-        html += `<section class="card"><div class="row"><div><b>${esc(t.title)}</b> ${t.published === false ? '<span class="pill err">Hidden</span>' : ''}<br><span class="small muted">${typeLabel(t)} · ${trMode(t) === 'all' ? 'All employees' : 'Selected employees'} · ${R.on ? comp.length + ' completed in the selected dates' : 'Completed ' + st.completed.length + ' of ' + st.total + ' (' + pct + '%)'}</span></div><div class="sact">${shBtn('pending', t.id, 'Pending')}${shBtn('done', t.id, 'Completed')}</div></div>${R.on ? '' : '<div style="margin:8px 0 14px">' + tbar(pct) + '</div>'}`
+        html += `<section class="card"><div class="row"><div><b>${esc(t.title)}</b> ${t.published === false ? '<span class="pill err">Hidden</span>' : ''}<br><span class="small muted">${typeLabel(t)} · ${trMode(t) === 'all' ? 'All employees' : 'Selected employees'} · ${R.on ? comp.length + ' completed in the selected dates' : 'Completed ' + st.completed.length + ' of ' + st.total + ' (' + pct + '%)'}</span></div><div class="sact">${shBtn('pending', t.id, 'Pending')}${shBtn('done', t.id, 'Completed')}<button class="btn wa tiny" type="button" data-trlist="pdf|${t.id}" title="All employees with Pending / Completed status – for hard copy">📄 Full list PDF</button><button class="btn wa tiny" type="button" data-trlist="docx|${t.id}">Word</button></div></div>${R.on ? '' : '<div style="margin:8px 0 14px">' + tbar(pct) + '</div>'}`
             + batchSection(t, R.on ? R.inB : null)
             + (tsF.stat !== 'pending' ? `<h4 style="margin:6px 0;color:var(--green)">✅ Training completed (${st.completed.length})</h4>${comp.length ? `<div class="scroll"><table><tbody>${comp.map(c => `<tr><td>${esc(c.u.name)}</td><td class="small">${esc(c.u.code)}</td><td class="small">${dshort(c.r.at)}${c.r.by === 'self' ? ' · <span style="color:var(--amber)">marked by employee (not verified)</span>' : ' · by admin'}</td><td><button class="btn gray" data-tdone="${t.id}|${c.u.id}" data-act="undo">Undo</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="small muted">Nobody yet.</p>'}` : '')
             + (tsF.stat !== 'completed' && !R.on ? `<h4 style="margin:12px 0 6px;color:var(--red)">⏳ Training pending (${st.pending.length})</h4>${pend.length ? `<div class="scroll"><table><tbody>${pend.map(u => `<tr><td>${esc(u.name)}</td><td class="small">${esc(u.code)}</td><td class="small">${trAtt(t.id, u.id) ? '<span style="color:var(--amber)">📝 attended – test pending</span>' : esc(u.dept || '')}</td><td><button class="btn light" data-tdone="${t.id}|${u.id}" data-act="mark">Mark completed</button></td></tr>`).join('')}</tbody></table></div>${st.pending.length > 1 && !q ? `<p><button class="btn gray" data-tall="${t.id}">Mark all pending as completed</button></p>` : ''}` : '<p class="small muted">No pending participants. 🎉</p>'}` : '')
@@ -3769,6 +3769,64 @@ document.addEventListener('click', e => {
     } catch (err) { alert('Could not open the view. ' + (err && err.message || '')); }
 }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') vwClose(); });
+
+
+/* ===== Full employee list (Pending + Completed) of one training – PDF / Word for hard-copy record ===== */
+function trListModel(t) {
+    const s = trStats(t), rows = [];
+    s.completed.forEach(c => rows.push({ u: c.u, st: 'Completed', rank: 2, date: fmtDT(c.r.at).slice(0, 10), rem: '' }));
+    s.pending.forEach(u => { const att = trAtt(t.id, u.id); rows.push({ u: u, st: att ? 'Test pending' : 'Pending', rank: att ? 1 : 0, date: att ? fmtDT(att.at).slice(0, 10) : '', rem: att ? 'Attended – quiz not solved' : '' }); });
+    rows.sort((a, b) => a.rank - b.rank || String(a.u.name).localeCompare(String(b.u.name)));
+    const q = trQz(t);
+    return { t: t, rows: rows, done: s.completed.length, pend: s.pending.length, total: s.total, pct: s.total ? Math.round(100 * s.completed.length / s.total) : 0, q: q, title: t.title, sub: (t.subject || 'Others') + ' · ' + (q ? 'Test: ' + q.title : 'No test linked'), stamp: fmtDT(new Date()) };
+}
+const TLCOL = { Completed: '#0a7a4a', Pending: '#b42318', 'Test pending': '#b25e09' };
+function buildTrListPdf(M) {
+    const W = 2339, H = 1654, K = W / 1290, cvs = [];
+    const newPage = () => { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); cvs.push(cv); return kit(c, K); };
+    const cols = [60, 330, 130, 230, 160, 130, 166], head = ['Sr.', 'Employee name', 'Employee ID', 'Department', 'Status', 'Date', 'Remarks'];
+    let k = newPage(), y = 0;
+    const first = () => {
+        k.T('Training status – full employee list', 42, 56, 18, { c: '#555', b: true });
+        k.T(M.title, 42, 96, 30, { b: true, max: 1200 });
+        k.T(M.sub, 42, 122, 15, { c: '#444' });
+        k.T('Required: ' + M.total + '     Completed: ' + M.done + '     Pending: ' + M.pend + '     Completion: ' + M.pct + '%     Generated: ' + M.stamp, 42, 152, 15, { b: true });
+        y = 172;
+    };
+    const hd = () => { k.R(42, y, 1206, 30, '#e5eaf1'); let x = 42; head.forEach((h, i) => { k.T(h, x + 7, y + 20, 13, { b: true, max: cols[i] - 10 }); x += cols[i]; }); k.L(42, y + 30, 1248, y + 30, 1, '#555'); y += 30; };
+    first(); hd();
+    M.rows.forEach((r, i) => {
+        if (y + 30 > 872) { k = newPage(); y = 60; hd(); }
+        const v = [String(i + 1), r.u.name, r.u.code, r.u.dept || '', r.st, r.date, r.rem]; let x = 42;
+        v.forEach((c, j) => { k.T(c, x + 7, y + 20, 13, { max: cols[j] - 12, b: j === 4, c: j === 4 ? TLCOL[r.st] : '#000' }); x += cols[j]; });
+        k.L(42, y + 30, 1248, y + 30, .6, '#bbb'); y += 30;
+    });
+    cvs.forEach((cv, i) => { const kk = kit(cv.getContext('2d'), K); kk.T('HT Training · ' + M.title + ' · page ' + (i + 1) + ' of ' + cvs.length, 645, 900, 11, { al: 'center', c: '#666' }); });
+    return pdfAssemble(cvs.map(cv => { const b64 = cv.toDataURL('image/jpeg', 0.92).split(',')[1], bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++)
+        u[i] = bin.charCodeAt(i); return { bytes: u, w: W, h: H }; }));
+}
+function buildTrListDocx(M) {
+    const WID = [600, 3500, 1500, 2400, 1700, 1500, 2800], head = ['Sr.', 'Employee name', 'Employee ID', 'Department', 'Status', 'Date', 'Remarks'], SC = { Completed: '0A7A4A', Pending: 'B42318', 'Test pending': 'B25E09' };
+    const hdr = '<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="400" w:hRule="atLeast"/><w:tblHeader/></w:trPr>' + head.map((c, i) => wCell(WID[i], wPara(wRun(c, { b: true, sz: 20 })), { shd: 'E5EAF1' })).join('') + '</w:tr>';
+    const row = (r, i) => { const v = [String(i + 1), r.u.name, r.u.code, r.u.dept || '', r.st, r.date, r.rem]; return '<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="380" w:hRule="atLeast"/></w:trPr>' + v.map((c, j) => wCell(WID[j], wPara(wRun(String(c), { sz: 19, b: j === 4, c: j === 4 ? SC[r.st] : undefined })), {})).join('') + '</w:tr>'; };
+    const body = wPara(wRun('Training status – full employee list', { sz: 22, b: true }), { after: 20 }) + wPara(wRun(M.title, { b: true, sz: 36 }), { after: 40 }) + wPara(wRun(M.sub, { sz: 20 }), { after: 40 })
+        + wPara(wRun('Required: ' + M.total + '   Completed: ' + M.done + '   Pending: ' + M.pend + '   Completion: ' + M.pct + '%   Generated: ' + M.stamp, { sz: 20, b: true }), { after: 120 })
+        + wTbl(WID, [hdr].concat(M.rows.map(row)), true) + wPara('', { sz: 8 });
+    return docxPack(body, wPara(wRun('Generated from the HT Training app · ' + M.stamp, { sz: 16 }), { jc: 'center' }));
+}
+document.addEventListener('click', e => {
+    const b = e.target.closest('[data-trlist]'); if (!b) return;
+    e.preventDefault();
+    const p = b.dataset.trlist.split('|'), t = db.training.find(x => x.id === p[1]); if (!t) return;
+    const old = b.innerHTML; b.disabled = true; b.textContent = '…';
+    setTimeout(() => {
+        try {
+            const M = trListModel(t), nm = 'Training-Full-List_' + String(t.title).replace(/[^A-Za-z0-9\-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);
+            if (p[0] === 'docx') saveBlob(buildTrListDocx(M), nm + '.docx'); else saveBlob(buildTrListPdf(M), nm + '.pdf');
+        } catch (err) { alert('Could not create the file: ' + (err && err.message || err)); }
+        b.disabled = false; b.innerHTML = old;
+    }, 30);
+});
 
 </script><script>(function () {
     const BASE = String(window.CLOUD_DB_URL || '').trim().replace(/\/+$/, '');
