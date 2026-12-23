@@ -265,7 +265,7 @@ body.has-bb .syncbadge{bottom:calc(120px + env(safe-area-inset-bottom))}
 .albox{pointer-events:auto;background:var(--surface);color:var(--ink);border:2px solid #b25e09;border-left-width:8px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.3);max-width:520px;width:100%;padding:12px 14px;animation:alpop .35s ease}
 .alitem{padding:6px 0;border-bottom:1px solid var(--line3)}.alitem:last-child{border:0}.alact{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
 @keyframes alpop{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
-</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><div id="tickerTop"></div><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v35</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main><div id="tickerBot"></div>
+</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><div id="tickerTop"></div><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v36</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main><div id="tickerBot"></div>
 <script>var __rest = (this && this.__rest) || function (s, e) {
     var t = {};
     for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
@@ -1409,7 +1409,7 @@ function renderTrainingAdmin() {
  <div id="trFileBox"><label>File (maximum 15 MB)</label><input type="file" id="trFile" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.csv,.txt,image/*"><p class="small muted">Employees can only <b>view</b> the file inside the app (no download). PDF and pictures show best; Word (.docx) and Excel are shown in a simple view. PowerPoint cannot be shown – please save it as PDF first.</p><label class="checkrow"><input type="checkbox" name="dlOn" id="trDlOn"${t && t.dlOn ? ' checked' : ''}> Allow employees to download this file after entering a password</label><div id="trDlBox" class="hidden"><label>Download password</label><input name="dlPw" id="trDlPw" maxlength="40" autocomplete="off" placeholder="${t && t.dlHash ? 'A password is set – type a new one to change it' : 'Set a password to share with employees'}"><p class="small muted">Employees can view the file without a password. They need this password only to download it. Share it only with the people who should be able to download.</p></div>${FB ? '' : '<p class="small err">Online sync is not set up, so file upload is not available.</p>'}${t && t.type === 'file' ? `<p class="small muted">Current file: ${esc(t.fileName)} (${fmtSize(t.fileSize)}). Choose a new file only if you want to replace it.</p>` : ''}</div>
  <div id="trTextBox"><label id="trLab">Content</label><textarea name="content" id="trContent" rows="6">${esc(t === null || t === void 0 ? void 0 : t.content)}</textarea></div>
  <h3 style="margin-top:18px">Training content (Course content)</h3>
- <textarea name="course" rows="3" maxlength="180" placeholder="Short description of what the training covers – printed on the Proof of Participation sheet">${esc(t && t.course || '')}</textarea><p class="small muted">Up to 180 characters. It is printed after the <b>Trainer</b> line as <b>Course content</b> in the attendance form (Word and PDF).</p>
+ <textarea name="course" rows="5" maxlength="500" placeholder="Short description of what the training covers – printed on the Proof of Participation sheet">${esc(t && t.course || '')}</textarea><p class="small muted">Up to 500 characters. It is printed after the <b>Trainer</b> line as <b>Course content</b> in the attendance form (Word and PDF).</p>
  <h3 style="margin-top:18px">Test after training (optional)</h3>
  <select name="quizId" id="trQuiz"><option value="">No test – completed when attendance is recorded</option>${db.quizzes.map(q => `<option value="${q.id}"${t && t.quizId === q.id ? ' selected' : ''}>${esc(q.subject)} — ${esc(q.title)}</option>`).join('')}</select><p class="small muted">If you choose a quiz, the employee's training stays <b>pending (test pending)</b> after attendance is recorded, and becomes <b>completed</b> only after the employee solves that quiz.</p>
  <h3 style="margin-top:18px">Required participants</h3>
@@ -1481,7 +1481,7 @@ async function saveTraining(form) {
     const mode = f.get('mode'), users = mode === 'selected' ? [...trPick] : [];
     if (mode === 'selected' && !users.length)
         return msg('Add at least one participant for this required training (or choose "All employees").', 'err');
-    const o = { title: f.get('title').trim(), subject: cat, type, content: type === 'file' ? '' : f.get('content').trim(), published: !!f.get('published'), assign: { mode, users }, selfDone: false, quizId: String(f.get('quizId') || ''), course: String(f.get('course') || '').replace(/\s+/g, ' ').trim().slice(0, 180) };
+    const o = { title: f.get('title').trim(), subject: cat, type, content: type === 'file' ? '' : f.get('content').trim(), published: !!f.get('published'), assign: { mode, users }, selfDone: false, quizId: String(f.get('quizId') || ''), course: String(f.get('course') || '').replace(/\s+/g, ' ').trim().slice(0, 500) };
     if (!o.title)
         return;
     if (type !== 'file' && !o.content)
@@ -2048,10 +2048,17 @@ function saveBatch(form) {
 function batchModel(b) {
     const t = db.training.find(x => x.id === b.tid) || {};
     const rows = b.ids.map(u => db.users.find(x => x.id === u)).filter(Boolean).map(u => ({ name: nameFmt(u.name), code: u.code || '', att: b.status === 'planned' ? '' : (b.att[u.id] === 'no' ? 'no' : 'yes') })).sort((a, c) => a.name.localeCompare(c.name));
-    return { classId: b.classId || '', course: String(t.course || '').replace(/\s+/g, ' ').trim().slice(0, 180), title: b.title || t.title || '', start: fmtDT(b.start), end: fmtDT(b.end), location: b.location || '', delivery: b.delivery || '', hours: b.hours ? String(b.hours) : '', room: b.room || '', trainer: b.trainer || '', rows: rows };
+    return { classId: b.classId || '', course: String(t.course || '').replace(/\s+/g, ' ').trim().slice(0, 500), title: b.title || t.title || '', start: fmtDT(b.start), end: fmtDT(b.end), location: b.location || '', delivery: b.delivery || '', hours: b.hours ? String(b.hours) : '', room: b.room || '', trainer: b.trainer || '', rows: rows };
 }
-function planPages(n, hasCourse) {
-    const fr = hasCourse ? 8 : 9, base = fr + 6, R = n <= base ? base : base + 13 * Math.ceil((n - base) / 13), pages = [];
+function wrapCourse(txt, w) {
+    const ln = []; let cur = '';
+    String(txt || '').split(' ').forEach(x => { const tr = cur ? cur + ' ' + x : x; if (tr.length > w && cur) { ln.push(cur); cur = x; } else cur = tr; });
+    if (cur) ln.push(cur);
+    return ln;
+}
+function planPages(n, nl) {
+    nl = +nl || 0;
+    const fr = Math.max(4, Math.floor((359 - nl * 21.2) / 39.2)), base = fr + 6, R = n <= base ? base : base + 13 * Math.ceil((n - base) / 13), pages = [];
     let i = 0;
     const take = c => { const a = []; for (let k = 1; k <= c; k++)
         a.push(i + k); i += c; return a; };
@@ -2110,7 +2117,7 @@ function wHeadRow() {
 }
 function wDataRow(n, r) { return '<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="510" w:hRule="atLeast"/></w:trPr>' + wCell(PCOLS[0], wPara(wRun(n + '.'), { jc: 'right' }), { va: 'bottom' }) + wCell(PCOLS[1], wPara(r ? wRun(r.name) : '')) + wCell(PCOLS[2], wPara(r ? wRun(r.code) : '')) + wCell(PCOLS[3], wPara('')) + wCell(PCOLS[4], wPara(r ? wRun(r.att) : '')) + '</w:tr>'; }
 function buildDocx(m) {
-    const pages = planPages(m.rows.length, !!m.course), body = [];
+    const pages = planPages(m.rows.length, m.course ? wrapCourse(m.course, 78).length : 0), body = [];
     const logoRun = '<w:r><w:drawing><wp:anchor xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="251659264" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="margin"><wp:align>right</wp:align></wp:positionH><wp:positionV relativeFrom="paragraph"><wp:posOffset>36000</wp:posOffset></wp:positionV><wp:extent cx="1422000" cy="160000"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="1" name="Logo"/><wp:cNvGraphicFramePr/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="logo.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId3"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1422000" cy="160000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>';
     const top = (pb) => wPara(wRun('Proof of Participation', { b: true, u: true, sz: 36 }) + logoRun, { pb: pb, after: 60 }) + wFieldTable([['Training ID (class ID):', m.classId], ['Course Title:', m.title], ['Start (Date and Time):', m.start], ['End (Date and Time):', m.end]], 6200);
     pages.forEach((pg, pi) => {
@@ -2197,12 +2204,7 @@ function drawFormPage(ctx, K, m, pg) {
         [['Location:', m.location], ['Delivery Method:', m.delivery], ['Duration in hours:', m.hours], ['Room:', m.room], ['Trainer:', m.trainer]].forEach((p, i) => { const y = 258 + i * 21.2; T(p[0], 42, y, 19); L(262, y + 3, 640, y + 3, 1); T(p[1], 266, y - 1, 19, { max: 370 }); });
         let sh = 0;
         if (m.course) {
-            const ln = [], words = m.course.split(' ');
-            let cur = '';
-            words.forEach(w => { const tr = cur ? cur + ' ' + w : w; if (tr.length > 74 && cur) { ln.push(cur); cur = w; } else cur = tr; });
-            if (cur) ln.push(cur);
-            const use = ln.slice(0, 2);
-            if (ln.length > 2) use[1] = use[1].replace(/.{0,3}$/, '') + '…';
+            const use = wrapCourse(m.course, 96);
             T('Course content:', 42, 364, 19);
             use.forEach((l, i) => { const y = 364 + i * 21.2; L(262, y + 3, 1160, y + 3, 1); T(l, 266, y - 1, 19, { max: 890 }); });
             sh = use.length * 21.2;
@@ -2258,7 +2260,7 @@ function pdfAssemble(jp) {
     return new Blob(ch, { type: 'application/pdf' });
 }
 function buildPdfForm(m) {
-    const pages = planPages(m.rows.length, !!m.course), W = 2339, H = 1654, K = W / 1290, jp = [];
+    const pages = planPages(m.rows.length, m.course ? wrapCourse(m.course, 96).length : 0), W = 2339, H = 1654, K = W / 1290, jp = [];
     pages.forEach(pg => {
         const cv = document.createElement('canvas');
         cv.width = W;
