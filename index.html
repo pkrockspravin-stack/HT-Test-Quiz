@@ -265,7 +265,7 @@ body.has-bb .syncbadge{bottom:calc(120px + env(safe-area-inset-bottom))}
 .albox{pointer-events:auto;background:var(--surface);color:var(--ink);border:2px solid #b25e09;border-left-width:8px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.3);max-width:520px;width:100%;padding:12px 14px;animation:alpop .35s ease}
 .alitem{padding:6px 0;border-bottom:1px solid var(--line3)}.alitem:last-child{border:0}.alact{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
 @keyframes alpop{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
-</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><div id="tickerTop"></div><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v36</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main><div id="tickerBot"></div>
+</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><div id="tickerTop"></div><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v37</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main><div id="tickerBot"></div>
 <script>var __rest = (this && this.__rest) || function (s, e) {
     var t = {};
     for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
@@ -1090,8 +1090,12 @@ const trRequired = (t, uid) => { const m = trMode(t); if (m === 'open')
 const trVisible = (t, uid) => t.published !== false && (trMode(t) === 'open' || trRequired(t, uid));
 const trAtt = (tid, uid) => db.trainDone.find(r => r.tid === tid && r.uid === uid);
 const trQz = t => t && t.quizId ? db.quizzes.find(q => q.id === t.quizId) : null;
-const trTested = (t, uid) => !trQz(t) || db.attempts.some(a => a.userId === uid && a.quizId === t.quizId);
-const trDone = (tid, uid) => { const r = trAtt(tid, uid); if (!r) return undefined; if (r.waive) return r; const t = db.training.find(x => x.id === tid); return trTested(t, uid) ? r : undefined; };
+const trTested = (t, uid) => {
+    const q = trQz(t); if (!q) return true;
+    const u = db.users.find(x => x.id === uid), sameQ = id => { if (id === q.id) return true; const o = db.quizzes.find(x => x.id === id); return !!o && o.title === q.title && o.subject === q.subject; };
+    return db.attempts.some(a => (a.userId === uid || (u && a.code && String(a.code).trim().toLowerCase() === String(u.code || '').trim().toLowerCase())) && sameQ(a.quizId));
+};
+const trDone = (tid, uid) => { const r = trAtt(tid, uid); if (!r) return undefined; if (r.waive || r.tested) return r; const t = db.training.find(x => x.id === tid); return trTested(t, uid) ? r : undefined; };
 const trTestPend = (t, uid) => !!(trAtt(t.id, uid) && !trDone(t.id, uid));
 function testBanner() { if (!activeUser || activeUser.role === 'admin') return ''; const L = db.training.filter(t => t.published !== false && trRequired(t, activeUser.id) && trTestPend(t, activeUser.id)); return L.length ? '<section class="alert warn" style="border-left:6px solid var(--amber)"><div>📝 <b>Test pending</b><div class="small">' + L.map(t => esc(t.title) + ' → solve the quiz <b>' + esc(trQz(t).subject) + ' — ' + esc(trQz(t).title) + '</b>').join('<br>') + '</div><div class="small muted">Your training is marked completed only after you solve the test. Ask your administrator for the quiz PIN if you do not have it.</div></div></section>' : ''; }
 function trStats(t) { const as = trAssigned(t), completed = [], pending = []; as.forEach(u => { const r = trDone(t.id, u.id); r ? completed.push({ u, r }) : pending.push(u); }); return { total: as.length, completed, pending }; }
@@ -3843,6 +3847,17 @@ document.addEventListener('click', e => {
         b.disabled = false; b.innerHTML = old;
     }, 30);
 });
+
+
+
+/* Once the linked test has been solved, remember it on the attendance record so the training never goes back to "pending" */
+function stampTests() {
+    if (!activeUser || !db.trainDone) return;
+    let ch = false;
+    db.trainDone.forEach(r => { if (r.waive || r.tested) return; const t = db.training.find(x => x.id === r.tid); if (t && trQz(t) && trTested(t, r.uid)) { r.tested = Date.now(); ch = true; } });
+    if (ch) save();
+}
+setInterval(() => { try { stampTests(); } catch (e) { } }, 5000);
 
 </script><script>(function () {
     const BASE = String(window.CLOUD_DB_URL || '').trim().replace(/\/+$/, '');
