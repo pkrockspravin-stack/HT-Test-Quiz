@@ -265,7 +265,7 @@ body.has-bb .syncbadge{bottom:calc(120px + env(safe-area-inset-bottom))}
 .albox{pointer-events:auto;background:var(--surface);color:var(--ink);border:2px solid #b25e09;border-left-width:8px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.3);max-width:520px;width:100%;padding:12px 14px;animation:alpop .35s ease}
 .alitem{padding:6px 0;border-bottom:1px solid var(--line3)}.alitem:last-child{border:0}.alact{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
 @keyframes alpop{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
-</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><div id="tickerTop"></div><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v37</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main><div id="tickerBot"></div>
+</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><div id="tickerTop"></div><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v39</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main><div id="tickerBot"></div>
 <script>var __rest = (this && this.__rest) || function (s, e) {
     var t = {};
     for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
@@ -1164,7 +1164,7 @@ function renderEmployees() {
     header();
     const e = editEmp ? db.users.find(u => u.id === editEmp) : null;
     app.innerHTML = nav('admin') + credsCard() + `<section class="card"><h1>Employees</h1><p class="muted">Only people in this list can sign in, take quizzes and view training material. Employees sign in with Employee ID + password.</p>
- <form id="empForm"><div class="row"><div><label>Employee name</label><input name="name" required maxlength="80" value="${esc(e === null || e === void 0 ? void 0 : e.name)}"></div><div><label>Employee ID</label><input name="code" required maxlength="40" value="${esc(e === null || e === void 0 ? void 0 : e.code)}"></div></div><div class="row"><div><label>Birth date (optional)</label><input name="dob" type="date" value="${esc(e && e.dob)}"></div></div><div class="row"><div><label>Department / section (optional)</label><input name="dept" maxlength="60" value="${esc(e === null || e === void 0 ? void 0 : e.dept)}"></div><div><label>${e ? 'New password (leave blank to keep)' : 'Password (blank = auto-generate)'}</label><input name="pw" maxlength="40" autocomplete="off"></div></div><p><button class="btn">${e ? 'Save changes' : 'Add employee'}</button>${e ? ' <button type="button" class="btn gray" id="empCancel">Cancel</button>' : ''}</p></form><div id="msg" class="msg"></div></section>
+ <form id="empForm"><div class="row"><div><label>Employee name</label><input name="name" required maxlength="80" value="${esc(e === null || e === void 0 ? void 0 : e.name)}"></div><div><label>Employee ID</label><input name="code" required maxlength="40" value="${esc(e === null || e === void 0 ? void 0 : e.code)}"></div></div><div class="row"><div><label>Mobile number for WhatsApp reminders (optional)</label><input name="phone" type="tel" inputmode="tel" maxlength="15" placeholder="10-digit mobile" value="${esc(e && e.phone)}"></div></div><div class="row"><div><label>Birth date (optional)</label><input name="dob" type="date" value="${esc(e && e.dob)}"></div></div><div class="row"><div><label>Department / section (optional)</label><input name="dept" maxlength="60" value="${esc(e === null || e === void 0 ? void 0 : e.dept)}"></div><div><label>${e ? 'New password (leave blank to keep)' : 'Password (blank = auto-generate)'}</label><input name="pw" maxlength="40" autocomplete="off"></div></div><p><button class="btn">${e ? 'Save changes' : 'Add employee'}</button>${e ? ' <button type="button" class="btn gray" id="empCancel">Cancel</button>' : ''}</p></form><div id="msg" class="msg"></div></section>
  <section class="card"><h2>Import employees from Excel</h2><p class="small muted">Upload an Excel (.xlsx, .xls) or CSV file with columns <b>Employee Name</b>, <b>Employee ID</b> and <b>Department</b> (optional). Passwords are generated automatically. You will see a preview before anything is added.</p><div class="row"><div><input type="file" id="empFile" accept=".xlsx,.xls,.csv"></div><button class="btn light" type="button" id="empTemplate">Download Excel template</button></div><div id="empImportPreview"></div>
  <details style="margin-top:14px"><summary class="small" style="cursor:pointer">Or paste a list instead</summary><p class="small muted">One employee per line: <b>Name, Employee ID, Department</b>. You can paste straight from Excel.</p><form id="bulkForm"><textarea name="list" rows="5" placeholder="Rahul Patil, E1001, Heat Treatment&#10;Sunil More, E1002, Heat Treatment"></textarea><p><button class="btn light">Import pasted list</button></p></form></details></section>
  <section class="card"><h2>Employee list <span class="pill" id="empCount"></span></h2><div class="row"><div><input id="empSearch" placeholder="Search by name, ID or department"></div><button class="btn light" id="empCsv" type="button">Export list (CSV)</button><button class="btn light" id="empGen" type="button">Create passwords for those without one</button></div><div id="empTable"></div></section>`;
@@ -1237,7 +1237,7 @@ function drawEmpTable() {
     });
 }
 async function saveEmployee(form) {
-    const f = new FormData(form), name = f.get('name').trim(), code = f.get('code').trim(), dept = f.get('dept').trim(), dob = parseDob(f.get('dob')), pw = f.get('pw').trim();
+    const f = new FormData(form), name = f.get('name').trim(), code = f.get('code').trim(), dept = f.get('dept').trim(), dob = parseDob(f.get('dob')), phone = String(f.get('phone') || '').replace(/[^\d+]/g, ''), pw = f.get('pw').trim();
     if (!name || !code)
         return;
     const dup = db.users.find(u => sameCode(u.code, code) && u.id !== editEmp);
@@ -1251,6 +1251,7 @@ async function saveEmployee(form) {
         u.code = code;
         u.dept = dept;
         u.dob = dob;
+        u.phone = phone;
         db.attempts.filter(a => a.userId === u.id).forEach(a => { a.name = name; a.code = code; });
         lastCreds = [];
         if (pw) {
@@ -1263,7 +1264,7 @@ async function saveEmployee(form) {
         msg('Employee updated.', 'ok');
         return;
     }
-    const u = { id: id(), name, code, dept, dob, active: true, created: Date.now() }, p = pw || genPw();
+    const u = { id: id(), name, code, dept, dob, phone, active: true, created: Date.now() }, p = pw || genPw();
     await setPw(u, p);
     db.users.push(u);
     save();
@@ -1614,10 +1615,10 @@ function drawTrainingStatus() {
             html += `<h2 style="margin:22px 4px 8px">${esc(t.subject || 'Others')}</h2>`;
             last = t.subject;
         }
-        html += `<section class="card"><div class="row"><div><b>${esc(t.title)}</b> ${t.published === false ? '<span class="pill err">Hidden</span>' : ''}<br><span class="small muted">${typeLabel(t)} · ${trMode(t) === 'all' ? 'All employees' : 'Selected employees'} · ${R.on ? comp.length + ' completed in the selected dates' : 'Completed ' + st.completed.length + ' of ' + st.total + ' (' + pct + '%)'}</span></div><div class="sact">${shBtn('pending', t.id, 'Pending')}${shBtn('done', t.id, 'Completed')}<button class="btn wa tiny" type="button" data-trlist="pdf|${t.id}" title="All employees with Pending / Completed status – for hard copy">📄 Full list PDF</button><button class="btn wa tiny" type="button" data-trlist="docx|${t.id}">Word</button></div></div>${R.on ? '' : '<div style="margin:8px 0 14px">' + tbar(pct) + '</div>'}`
+        html += `<section class="card"><div class="row"><div><b>${esc(t.title)}</b> ${t.published === false ? '<span class="pill err">Hidden</span>' : ''}<br><span class="small muted">${typeLabel(t)} · ${trMode(t) === 'all' ? 'All employees' : 'Selected employees'} · ${R.on ? comp.length + ' completed in the selected dates' : 'Completed ' + st.completed.length + ' of ' + st.total + ' (' + pct + '%)'}</span></div><div class="sact">${shBtn('pending', t.id, 'Pending')}${trQz(t) ? shBtn('testp', t.id, 'Test pending') : ''}${shBtn('done', t.id, 'Completed')}<button class="btn wa tiny" type="button" data-trlist="pdf|${t.id}" title="All employees with Pending / Completed status – for hard copy">📄 Full list PDF</button><button class="btn wa tiny" type="button" data-trlist="docx|${t.id}">Word</button></div></div>${R.on ? '' : '<div style="margin:8px 0 14px">' + tbar(pct) + '</div>'}`
             + batchSection(t, R.on ? R.inB : null)
             + (tsF.stat !== 'pending' ? `<h4 style="margin:6px 0;color:var(--green)">✅ Training completed (${st.completed.length})</h4>${comp.length ? `<div class="scroll"><table><tbody>${comp.map(c => `<tr><td>${esc(c.u.name)}</td><td class="small">${esc(c.u.code)}</td><td class="small">${dshort(c.r.at)}${c.r.by === 'self' ? ' · <span style="color:var(--amber)">marked by employee (not verified)</span>' : ' · by admin'}</td><td><button class="btn gray" data-tdone="${t.id}|${c.u.id}" data-act="undo">Undo</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="small muted">Nobody yet.</p>'}` : '')
-            + (tsF.stat !== 'completed' && !R.on ? `<h4 style="margin:12px 0 6px;color:var(--red)">⏳ Training pending (${st.pending.length})</h4>${pend.length ? `<div class="scroll"><table><tbody>${pend.map(u => `<tr><td>${esc(u.name)}</td><td class="small">${esc(u.code)}</td><td class="small">${trAtt(t.id, u.id) ? '<span style="color:var(--amber)">📝 attended – test pending</span>' : esc(u.dept || '')}</td><td><button class="btn light" data-tdone="${t.id}|${u.id}" data-act="mark">Mark completed</button></td></tr>`).join('')}</tbody></table></div>${st.pending.length > 1 && !q ? `<p><button class="btn gray" data-tall="${t.id}">Mark all pending as completed</button></p>` : ''}` : '<p class="small muted">No pending participants. 🎉</p>'}` : '')
+            + (tsF.stat !== 'completed' && !R.on ? `<h4 style="margin:12px 0 6px;color:var(--red)">⏳ Training pending (${st.pending.length})</h4>${pend.length ? `<div class="scroll"><table><tbody>${pend.map(u => `<tr><td>${esc(u.name)}</td><td class="small">${esc(u.code)}</td><td class="small">${trAtt(t.id, u.id) ? '<span style="color:var(--amber)">📝 attended – test pending</span>' : esc(u.dept || '')}</td><td>${shBtn('remind', t.id + '|' + u.id, 'Remind')} <button class="btn light" data-tdone="${t.id}|${u.id}" data-act="mark">Mark completed</button></td></tr>`).join('')}</tbody></table></div>${st.pending.length > 1 && !q ? `<p><button class="btn gray" data-tall="${t.id}">Mark all pending as completed</button></p>` : ''}` : '<p class="small muted">No pending participants. 🎉</p>'}` : '')
             + '</section>';
     });
     $('#tsList').innerHTML = selfNote() + (R.on ? '<section class="alert info"><div>📅 Showing trainings from <b>' + esc(tsF.from ? fmtDT(tsF.from + 'T00:00').slice(0, 10) : 'the beginning') + '</b> to <b>' + esc(tsF.to ? fmtDT(tsF.to + 'T00:00').slice(0, 10) : 'today onwards') + '</b>. Pending lists are hidden while dates are selected.</div></section>' : '') + (html || '<section class="card"><p class="muted">No required trainings found. Add a training in the Training tab and choose the required participants.</p></section>');
@@ -1728,13 +1729,18 @@ function renderAdmin() {
  <section class="card"><h3>Quick actions</h3><div class="actions"><button class="btn" data-nav="quizzes">${ico('plus', 18)} New quiz</button><button class="btn light" data-nav="employees">Add employees</button><button class="btn light" data-nav="training">Add training</button><button class="btn light" data-nav="messages">Post message</button><button class="btn light" data-nav="corner">Motivational Corner</button><button class="btn light" data-nav="reports">Reports</button><button class="btn light" data-nav="settings">Settings</button></div></section>`;
     setNav('admin');
 }
+/* An employee sees a quiz only when it is the linked test of a training that is planned / scheduled / held for him (or admin gave him a retest). */
+function quizForUser(q, uid) {
+    if (db.grants.some(g => g.quizId === q.id && g.userId === uid && !g.used)) return true;
+    return db.training.some(t => t.quizId === q.id && t.published !== false && (trAtt(t.id, uid) || db.batches.some(b => b.tid === t.id && b.status !== 'cancelled' && b.ids.indexOf(uid) >= 0)));
+}
 function renderParticipant() {
     view = 'participant';
     header();
     const uid = activeUser.id, pm = rpPass(), mine = db.attempts.filter(a => a.userId === uid).sort((a, b) => b.submitted - a.submitted);
     const qname = qid => { const q = db.quizzes.find(x => x.id === qid); return q ? esc(q.subject) + ' — ' + esc(q.title) : '(removed quiz)'; };
     const nOf = a => a.attemptNo || db.attempts.filter(x => x.userId === a.userId && x.quizId === a.quizId && x.submitted <= a.submitted).length;
-    const reqT = db.training.filter(t => t.published !== false && trRequired(t, uid)), pendT = reqT.filter(t => !trDone(t.id, uid)).length, open = db.quizzes.filter(q => q.enabled);
+    const reqT = db.training.filter(t => t.published !== false && trRequired(t, uid)), pendT = reqT.filter(t => !trDone(t.id, uid)).length, open = db.quizzes.filter(q => q.enabled && quizForUser(q, uid));
     const taken = new Set(mine.map(a => a.quizId)), qDone = open.filter(q => taken.has(q.id)).length, lb = latestAttempts(mine), avg = lb.length ? Math.round(lb.reduce((s, a) => s + a.percent, 0) / lb.length) : 0;
     const ringPct = reqT.length ? (reqT.length - pendT) / reqT.length * 100 : (open.length ? qDone / open.length * 100 : 0);
     app.innerHTML = nav('participant') + `<section class="hero live"><div class="hero-txt"><p class="hello">${greet()}</p><h1>${esc(activeUser.name)}</h1><p>${pendT ? 'You have ' + pendT + ' required training' + (pendT > 1 ? 's' : '') + ' to complete.' : reqT.length ? 'All required trainings are complete.' : 'Pick a quiz below to get started.'}</p><button class="btn ghost" id="refreshBoard" type="button">↻ Refresh</button></div>${ringHtml(ringPct, reqT.length ? 'training done' : 'quizzes done')}</section>
@@ -1752,7 +1758,7 @@ function renderParticipant() {
         const status = !my.length ? '<button class="btn" data-unlock="' + q.id + '">Enter quiz PIN</button>' : grant ? '<span class="pill">Retest allowed</span> <button class="btn" data-unlock="' + q.id + '">Enter PIN for retest</button>' : '<span class="pill">Completed</span>';
         const info = last ? `<p class="small">Latest marks: <b>${last.score}/${last.total} (${last.percent}%)</b> — <span class="${last.percent >= pm ? 'ok' : 'err'}"><b>${last.percent >= pm ? 'Pass' : 'Fail'}</b></span> · Attempts: ${my.length}${!grant && last.percent < pm ? '<br>Need another try? Ask your administrator to allow a retest, then tap Refresh.' : ''}</p>` : '';
         return `<article class="quiz ${!my.length ? 'st-new' : grant ? 'st-retest' : 'st-done'}"><div class="row"><div><h3>${esc(q.subject)} — ${esc(q.title)}</h3><span class="pill">${q.questions.length} questions</span>${q.timeLimit > 0 ? ` <span class="pill">${q.timeLimit} min limit</span>` : ''}</div><div>${status}</div></div><p class="small muted">${esc(q.description || '')}</p>${info}<div id="unlock-${q.id}"></div></article>`;
-    }).join('') : '<p class="muted">No quizzes are open right now. Your administrator will open one soon.</p>';
+    }).join('') : '<p class="muted">No test quiz is open for you right now. A quiz appears here after a training with a test is planned, scheduled or held for you.</p>';
     document.querySelectorAll('[data-unlock]').forEach(b => b.onclick = () => { let q = db.quizzes.find(x => x.id === b.dataset.unlock); document.querySelector('#unlock-' + q.id).innerHTML = `<form class="pinForm" data-id="${q.id}"><label>Quiz access PIN</label><div class="row"><div><input name="pin" required type="password" inputmode="numeric" placeholder="PIN"></div><button class="btn">Unlock quiz</button></div></form><div class="small msg"></div>`; });
 }
 function renderTakeQuiz(q) {
@@ -3584,7 +3590,7 @@ async function openShare(sp) {
     if (blob) { shState.url = URL.createObjectURL(blob); prev.innerHTML = '<img alt="Preview" src="' + shState.url + '">'; } else prev.innerHTML = '<p class="err small" style="padding:20px">Could not make the picture. You can still share the text.</p>';
     const fname = (sp.fname || 'HT-Training').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') + '.png';
     const dl = () => { if (!blob) return; const a = document.createElement('a'); a.href = shState.url; a.download = fname; a.style.display = 'none'; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 800); };
-    const waText = () => { window.open('https://wa.me/?text=' + encodeURIComponent(tx.value), '_blank', 'noopener'); };
+    const ph = String(sp.phone || '').replace(/\D/g, ''), phn = ph.length === 10 ? '91' + ph : ph, waText = () => { window.open('https://wa.me/' + phn + '?text=' + encodeURIComponent(tx.value), '_blank', 'noopener'); };
     m.querySelector('#shImg').onclick = async () => {
         if (!blob) return waText();
         const f = new File([blob], fname, { type: 'image/png' });
@@ -3613,6 +3619,8 @@ document.addEventListener('click', async e => {
         if (k === 'batch') { const bb = db.batches.find(x => x.id === a); return openShare(bb && shBatch(bb)); }
         if (k === 'pending' || k === 'done') return openShare(shPending(a, k));
         if (k === 'month') return openShare(shMonth());
+        if (k === 'testp') return openShare(shTestPend(a));
+        if (k === 'remind') { const q = a.split('|'); return openShare(shRemind(q[0], q[1])); }
         if (k === 'bday') return openShare(await shBday());
         if (k === 'overdue') return openShare(shOverdue());
         if (k === 'winners') { const q = a.split('_'); return openShare(await shWinners(+q[0], +q[1])); }
@@ -3858,6 +3866,22 @@ function stampTests() {
     if (ch) save();
 }
 setInterval(() => { try { stampTests(); } catch (e) { } }, 5000);
+
+
+/* ===== Test-pending share and individual reminders ===== */
+function shTestPend(tid) {
+    const t = shTr(tid), q = trQz(t); if (!q) return null;
+    const us = trStats(t).pending.filter(u => trAtt(tid, u.id)).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+    const tx = '*📝 Test pending*\nTraining: *' + wx(t.title) + '*\nTest quiz: *' + wx(q.subject) + ' – ' + wx(q.title) + '*\n\nThe following employees attended the training but have not yet solved the test (' + us.length + '):\n' + (us.length ? us.map((u, i) => (i + 1) + '. ' + shUserLine(u)).join('\n') : '–') + '\n\nPlease open the HT Training app, login and solve the quiz. Your training is marked *completed* only after the test.' + shFoot();
+    return { title: 'Test pending', sub: wx(t.title) + ' · ' + wx(q.title), accent: '#b25e09', sections: [{ type: 'facts', rows: [['Training', t.title], ['Test quiz', q.subject + ' – ' + q.title], ['Attended, test pending', String(us.length)]] }, { type: 'list', h: 'Please solve the test (' + us.length + ')', lines: us.map(shUserLine) }], text: tx, fname: 'Test-pending-' + wx(t.title).slice(0, 30) };
+}
+function shRemind(tid, uid) {
+    const t = shTr(tid), u = db.users.find(x => x.id === uid), q = trQz(t); if (!u) return null;
+    const att = trAtt(tid, uid), tp = !!(att && q && !trDone(tid, uid));
+    const tx = tp ? 'Hello ' + wx(u.name) + ',\n\n📝 *Reminder – test pending*\nYou attended the training *' + wx(t.title) + '*. Please complete the test quiz *' + wx(q.subject) + ' – ' + wx(q.title) + '* in the HT Training app as early as possible. Your training will be marked completed only after you solve the test.\n\nThank you.' + shFoot()
+        : 'Hello ' + wx(u.name) + ',\n\n⏳ *Reminder – training pending*\nYour training *' + wx(t.title) + '* is still pending. Please attend the training / contact your trainer at the earliest.\n\nThank you.' + shFoot();
+    return { title: tp ? 'Test reminder' : 'Training reminder', sub: shUserLine(u), accent: tp ? '#b25e09' : '#b42318', phone: u.phone || '', sections: [{ type: 'facts', rows: [['Employee', u.name], ['Training', t.title], tp ? ['Test quiz', q.subject + ' – ' + q.title] : ['Status', 'Pending']] }, { type: 'para', h: tp ? 'Please complete your test' : 'Please complete your training', lines: [tp ? 'You attended this training. Solve the quiz in the HT Training app to complete it.' : 'This training is still pending for you.'] }], text: tx, fname: 'Reminder-' + wx(u.name).slice(0, 20) };
+}
 
 </script><script>(function () {
     const BASE = String(window.CLOUD_DB_URL || '').trim().replace(/\/+$/, '');
