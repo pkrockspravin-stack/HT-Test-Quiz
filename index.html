@@ -265,7 +265,7 @@ body.has-bb .syncbadge{bottom:calc(120px + env(safe-area-inset-bottom))}
 .albox{pointer-events:auto;background:var(--surface);color:var(--ink);border:2px solid #b25e09;border-left-width:8px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.3);max-width:520px;width:100%;padding:12px 14px;animation:alpop .35s ease}
 .alitem{padding:6px 0;border-bottom:1px solid var(--line3)}.alitem:last-child{border:0}.alact{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
 @keyframes alpop{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
-</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><div id="tickerTop"></div><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v42</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main><div id="tickerBot"></div>
+</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><div id="tickerTop"></div><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v43</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main><div id="tickerBot"></div>
 <script>var __rest = (this && this.__rest) || function (s, e) {
     var t = {};
     for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
@@ -2184,7 +2184,7 @@ function drawFormPage(ctx, K, m, pg) {
         ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(LOGO, 1053 * K, 80.5 * K, 171.6 * K, 19.3 * K);
     }
-    [['Training ID (class ID):', m.classId], ['Course Title:', m.title], ['Start (Date and Time):', m.start], ['End (Date and Time):', m.end]].forEach((p, i) => { const y = 137 + i * 24.5; T(p[0], 42, y, 19); L(262, y + 2, 644, y + 2, 1); T(p[1], 266, y - 2, 19, { max: 372 }); });
+    [['Training ID (class ID):', m.classId], ['Course Title:', m.title], ['Start (Date and Time):', m.start], ['End (Date and Time):', m.end]].forEach((p, i) => { const y = 137 + i * 24.5; T(p[0], 42, y, 19); const tw = T(p[1], 266, y - 2, 19, { max: 972 }); L(262, y + 2, Math.max(644, Math.min(1240, 266 + tw + 8)), y + 2, 1); });
     const col = [42, 152, 607, 746, 1100, 1240];
     const head = (y) => {
         L(col[0], y, col[5], y, 1.2);
