@@ -265,7 +265,7 @@ body.has-bb .syncbadge{bottom:calc(120px + env(safe-area-inset-bottom))}
 .albox{pointer-events:auto;background:var(--surface);color:var(--ink);border:2px solid #b25e09;border-left-width:8px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.3);max-width:520px;width:100%;padding:12px 14px;animation:alpop .35s ease}
 .alitem{padding:6px 0;border-bottom:1px solid var(--line3)}.alitem:last-child{border:0}.alact{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
 @keyframes alpop{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
-</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><div id="tickerTop"></div><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v40</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main><div id="tickerBot"></div>
+</style></head><body><noscript><p style="padding:20px;font:16px Arial">Please turn on JavaScript to use this app.</p></noscript><header><strong class="hdrlogo"><span class="htl" id="hdrLogo"></span>HT Training</strong><div class="hright"><div id="headerUser"></div><button id="themeBtn" title="Theme settings" aria-label="Theme settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg></button></div></header><div id="tickerTop"></div><main><div id="app"></div><footer class="small">HT Training · Subject quiz portal · <span id="appVer">v41</span> · <a href="#" id="refreshApp">Refresh app</a></footer></main><div id="tickerBot"></div>
 <script>var __rest = (this && this.__rest) || function (s, e) {
     var t = {};
     for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
@@ -881,7 +881,7 @@ function downloadBackup(showAlert = true) { let a = document.createElement('a');
     msg('Backup downloaded. Store it safely.', 'ok'); }
 function rpPass() { var _a; return Number((_a = db.passMark) !== null && _a !== void 0 ? _a : 60); }
 function rpData(subject) { let qs = db.quizzes.filter(q => subject === 'all' || q.subject === subject); let ids = new Set(qs.map(q => q.id)); let at = latestAttempts(db.attempts.filter(a => ids.has(a.quizId))); return { qs, at }; }
-function renderReports() { view = 'admin'; header(); let subjects = [...new Set(db.quizzes.map(q => q.subject))].sort(); app.innerHTML = nav('admin') + `<section class="card"><h1>Reports</h1><p class="muted">Progress and evaluation of participants across subject-wise training quizzes.</p><div class="row"><div><label>Subject</label><select id="rpSubject"><option value="all">All subjects</option>${subjects.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select></div><div><label>Pass mark (%)</label><input id="rpPass" type="number" min="0" max="100" value="${rpPass()}"></div><button class="btn light" type="button" id="rpCsv">Export participant report (CSV)</button><button class="btn gray" type="button" onclick="window.print()">Print</button></div><div id="rpBody"></div></section>`; setNav('admin'); $('#rpSubject').onchange = drawReports; $('#rpPass').onchange = e => { let v = Math.min(100, Math.max(0, Number(e.target.value) || 0)); db.passMark = v; e.target.value = v; save(); drawReports(); }; $('#rpCsv').onclick = exportReportCsv; drawReports(); }
+function renderReports() { view = 'admin'; header(); let subjects = [...new Set(db.quizzes.map(q => q.subject))].sort(); app.innerHTML = nav('admin') + `<section class="card"><h1>Reports</h1><p class="muted">Progress and evaluation of participants across subject-wise training quizzes.</p><div class="row"><div><label>Subject</label><select id="rpSubject"><option value="all">All subjects</option>${subjects.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select></div><div><label>Pass mark (%)</label><input id="rpPass" type="number" min="0" max="100" value="${rpPass()}"></div><button class="btn light" type="button" id="rpCsv">Export participant report (CSV)</button><button class="btn gray" type="button" onclick="window.print()">Print</button></div><div id="rpBody"></div>${rcBlock()}</section>`; setNav('admin'); $('#rpSubject').onchange = drawReports; $('#rpPass').onchange = e => { let v = Math.min(100, Math.max(0, Number(e.target.value) || 0)); db.passMark = v; e.target.value = v; save(); drawReports(); }; $('#rpCsv').onclick = exportReportCsv; drawReports(); }
 function participantRows(subject) { let { qs, at } = rpData(subject), pm = rpPass(); return db.users.map(u => { let mine = at.filter(a => a.userId === u.id); let done = new Set(mine.map(a => a.quizId)).size; let avg = mine.length ? Math.round(mine.reduce((s, a) => s + a.percent, 0) / mine.length) : null; let passed = mine.filter(a => a.percent >= pm).length; let last = mine.length ? Math.max(...mine.map(a => a.submitted)) : null; let prog = qs.length ? Math.round(done / qs.length * 100) : 0; let status = !mine.length ? 'Not started' : done < qs.length ? 'In progress' : passed === mine.length ? 'Completed – Passed' : 'Completed – Needs improvement'; return { u, done, total: qs.length, prog, avg, passed, failed: mine.length - passed, last, status }; }); }
 function bar(p) { return `<div style="background:var(--line3);border-radius:99px;height:8px;min-width:90px"><div style="width:${p}%;background:${p >= 100 ? 'var(--green)' : 'var(--blue)'};height:8px;border-radius:99px"></div></div><span class="small muted">${p}%</span>`; }
 function drawReports() {
@@ -2253,9 +2253,9 @@ function pdfAssemble(jp) {
     offs[2] = len;
     add('2 0 obj\n<< /Type /Pages /Kids [' + jp.map((_, i) => (3 + 3 * i) + ' 0 R').join(' ') + '] /Count ' + n + ' >>\nendobj\n');
     jp.forEach((j, i) => {
-        const p = 3 + 3 * i, c = p + 1, im = p + 2, cs = 'q 841.89 0 0 595.28 0 0 cm /Im0 Do Q';
+        const p = 3 + 3 * i, c = p + 1, im = p + 2, pw = j.pw || 841.89, ph = j.ph || 595.28, cs = 'q ' + pw + ' 0 0 ' + ph + ' 0 0 cm /Im0 Do Q';
         offs[p] = len;
-        add(p + ' 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 841.89 595.28] /Resources << /XObject << /Im0 ' + im + ' 0 R >> >> /Contents ' + c + ' 0 R >>\nendobj\n');
+        add(p + ' 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources << /XObject << /Im0 ' + im + ' 0 R >> >> /Contents ' + c + ' 0 R >>\nendobj\n');
         offs[c] = len;
         add(c + ' 0 obj\n<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream\nendobj\n');
         offs[im] = len;
@@ -3883,6 +3883,112 @@ function shRemind(tid, uid) {
         : 'Hello ' + wx(u.name) + ',\n\n⏳ *Reminder – training pending*\nYour training *' + wx(t.title) + '* is still pending. Please attend the training / contact your trainer at the earliest.\n\nThank you.' + shFoot();
     return { title: tp ? 'Test reminder' : 'Training reminder', sub: shUserLine(u), accent: tp ? '#b25e09' : '#b42318', phone: u.phone || '', sections: [{ type: 'facts', rows: [['Employee', u.name], ['Training', t.title], tp ? ['Test quiz', q.subject + ' – ' + q.title] : ['Status', 'Pending']] }, { type: 'para', h: tp ? 'Please complete your test' : 'Please complete your training', lines: [tp ? 'You attended this training. Solve the quiz in the HT Training app to complete it.' : 'This training is still pending for you.'] }], text: tx, fname: 'Reminder-' + wx(u.name).slice(0, 20) };
 }
+
+
+/* ===== Employee report card (category-wise evaluation, retest marked *) ===== */
+function rcCatOfQuiz(qids) { const t = db.training.find(x => x.quizId && qids.indexOf(x.quizId) >= 0); return (t && t.subject) || null; }
+function rcModel(u, catSel) {
+    const pm = rpPass(), code = String(u.code || '').trim().toLowerCase(), groups = new Map();
+    db.quizzes.forEach(q => { const k = (q.title || '') + '|' + (q.subject || ''); if (!groups.has(k)) groups.set(k, { title: q.title, qsub: q.subject, ids: [] }); groups.get(k).ids.push(q.id); });
+    const cats = new Map(), get = c => { if (!cats.has(c)) cats.set(c, { name: c, rows: [], tr: 0, trDone: 0 }); return cats.get(c); };
+    groups.forEach(g => {
+        const mine = db.attempts.filter(a => g.ids.indexOf(a.quizId) >= 0 && (a.userId === u.id || (a.code && String(a.code).trim().toLowerCase() === code))).sort((a, b) => a.submitted - b.submitted);
+        const cat = rcCatOfQuiz(g.ids) || g.qsub || 'Others';
+        const lt = db.training.find(x => x.quizId && g.ids.indexOf(x.quizId) >= 0 && trAtt(x.id, u.id));
+        if (!mine.length && !lt) return;
+        const row = { title: g.title, n: mine.length };
+        if (!mine.length) { row.state = 'testpend'; }
+        else {
+            const f = mine[0]; row.first = f.percent;
+            if (f.percent >= pm) { row.state = 'pass1'; row.counted = f.percent; row.res = 'Pass'; }
+            else if (mine.length > 1) { const l = mine[mine.length - 1]; row.state = 'retest'; row.counted = l.percent; row.res = l.percent >= pm ? 'Pass' : 'Fail'; row.rt = mine.length - 1; }
+            else { row.state = 'retestpend'; }
+        }
+        get(cat).rows.push(row);
+    });
+    db.training.forEach(t => { if (t.published === false || !trRequired(t, u.id)) return; const c = get(t.subject || 'Others'); c.tr++; if (trDone(t.id, u.id)) c.trDone++; });
+    let list = [...cats.values()].filter(c => c.rows.length || c.tr);
+    if (catSel && catSel !== 'all') list = list.filter(c => c.name === catSel);
+    list.forEach(c => { const v = c.rows.filter(r => r.counted != null).map(r => r.counted); c.avg = v.length ? Math.round(v.reduce((s, x) => s + x, 0) / v.length) : null; c.rows.sort((a, b) => String(a.title).localeCompare(String(b.title))); });
+    list.sort((a, b) => catIdx(a.name) - catIdx(b.name) || a.name.localeCompare(b.name));
+    const all = [].concat.apply([], list.map(c => c.rows)).filter(r => r.counted != null).map(r => r.counted);
+    const overall = all.length ? Math.round(all.reduce((s, x) => s + x, 0) / all.length) : null;
+    return { u, cats: list, overall, counted: all.length, pending: [].concat.apply([], list.map(c => c.rows)).filter(r => r.state === 'retestpend' || r.state === 'testpend').length, grade: rcGrade(overall, pm), pm };
+}
+function rcGrade(a, pm) { if (a == null) return { g: '—', t: 'Not evaluated', c: '#6b7280' }; if (a >= 90) return { g: 'A', t: 'Excellent', c: '#0a7a4a' }; if (a >= 75) return { g: 'B', t: 'Good', c: '#1849a9' }; if (a >= pm) return { g: 'C', t: 'Satisfactory', c: '#b54708' }; return { g: 'D', t: 'Needs improvement', c: '#b42318' }; }
+async function buildReportCardPdf(users, catSel) {
+    await LOGO_READY;
+    const W = 1654, H = 2339, K = W / 595, cvs = [], pm = rpPass(), models = users.map(u => rcModel(u, catSel));
+    const today = fmtDT(new Date()).slice(0, 10), pageTotal = [];
+    let k, pg = 0;
+    const newPage = (title) => { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); cv.__ctx = c; cvs.push(cv); k = kit(c, K); pg++; k.R(0, 0, 595, 6, '#1849a9'); try { c.imageSmoothingQuality = 'high'; c.drawImage(LOGO, 595 * K - 42 * K - 120 * K, 22 * K, 120 * K, 13.5 * K); } catch (e) { } k.T(title || 'EMPLOYEE EVALUATION REPORT CARD', 42, 38, 16, { b: true, c: '#12263f' }); k.T('Heat Treatment department · Training test evaluation · ' + today, 42, 54, 9, { c: '#555' }); return k; };
+    const foot = (o) => { k.L(42, 800, 553, 800, .6, '#aab4c3'); k.T('* Retest mark: first attempt was below the pass mark (' + pm + '%), so its marks are NOT counted; the retest marks are used. Average = mean of counted marks.', 42, 812, 7.2, { c: '#555', max: 511 }); if (o && o.sign) { k.L(60, 780, 200, 780, .8, '#000'); k.T('Trainer', 130, 791, 8, { al: 'center' }); k.L(395, 780, 535, 780, .8, '#000'); k.T('HT Department Head', 465, 791, 8, { al: 'center' }); } k.T('Page ' + pg, 553, 828, 7.5, { al: 'right', c: '#777' }); };
+    models.forEach(m => {
+        newPage();
+        const u = m.u;
+        k.R(42, 66, 511, 50, '#f2f5fa'); k.L(42, 66, 553, 66, .8, '#9aa5b4'); k.L(42, 116, 553, 116, .8, '#9aa5b4');
+        k.T('Name:', 52, 84, 9, { c: '#555' }); k.T(u.name, 90, 84, 11, { b: true, max: 200 }); k.T('Employee ID:', 310, 84, 9, { c: '#555' }); k.T(u.code || '—', 372, 84, 11, { b: true, max: 170 });
+        k.T('Department:', 52, 104, 9, { c: '#555' }); k.T(u.dept || '—', 112, 104, 10, { b: true, max: 180 }); k.T('Pass mark:', 310, 104, 9, { c: '#555' }); k.T(pm + '%', 362, 104, 10, { b: true });
+        let y = 134;
+        const need = h => { if (y + h > 770) { foot(); newPage('EMPLOYEE EVALUATION REPORT CARD (contd.) — ' + u.name); y = 74; } };
+        if (!m.cats.length) { k.T('No training or test records found for this employee' + (catSel && catSel !== 'all' ? ' in category “' + catSel + '”.' : '.'), 42, y + 14, 10, { c: '#555' }); y += 30; }
+        m.cats.forEach(c => {
+            need(22 + 18 + 20); k.R(42, y, 511, 20, '#1f3a5f'); k.T(c.name, 50, y + 14, 10.5, { b: true, c: '#fff', max: 250 });
+            k.T((c.tr ? 'Trainings ' + c.trDone + '/' + c.tr + '   ·   ' : '') + 'Category average: ' + (c.avg == null ? '—' : c.avg + '%'), 547, y + 14, 9.5, { b: true, c: '#fff', al: 'right' }); y += 20;
+            if (!c.rows.length) { k.T('No test taken yet in this category.', 50, y + 14, 9, { c: '#777' }); y += 22; return; }
+            k.R(42, y, 511, 16, '#e5eaf1'); [['#', 48], ['Test', 66], ['1st attempt', 330], ['Counted marks', 400], ['Result', 480]].forEach(h => k.T(h[0], h[1], y + 11.5, 8, { b: true })); y += 16;
+            c.rows.forEach((r, i) => {
+                need(20); if (i % 2) k.R(42, y, 511, 19, '#fafbfd');
+                k.T(i + 1, 48, y + 13, 9); k.T(r.title, 66, y + 13, 9.2, { max: 255 });
+                if (r.first != null) k.T(r.first + '%', 330, y + 13, 9, { c: r.state === 'pass1' ? '#000' : '#b42318' }); else k.T('—', 330, y + 13, 9);
+                if (r.state === 'pass1') { k.T(r.counted + '%', 400, y + 13, 9.5, { b: true }); k.T('Pass', 480, y + 13, 9, { b: true, c: '#0a7a4a' }); }
+                else if (r.state === 'retest') { k.T(r.counted + '% *', 400, y + 13, 9.5, { b: true, c: '#b54708' }); k.T(r.res + (r.rt > 1 ? ' (retest ' + r.rt + ')' : ''), 480, y + 13, 9, { b: true, c: r.res === 'Pass' ? '#0a7a4a' : '#b42318', max: 70 }); }
+                else if (r.state === 'retestpend') { k.T('—', 400, y + 13, 9); k.T('Retest pending', 480, y + 13, 8.5, { b: true, c: '#b54708' }); }
+                else k.T('—', 400, y + 13, 9), k.T('Test pending', 480, y + 13, 8.5, { b: true, c: '#b54708' });
+                k.L(42, y + 19, 553, y + 19, .4, '#d5dbe5'); y += 19;
+            });
+            y += 12;
+        });
+        need(70); y += 4; k.R(42, y, 511, 58, '#f2f5fa'); k.L(42, y, 553, y, 1, '#1f3a5f'); k.L(42, y + 58, 553, y + 58, 1, '#1f3a5f');
+        k.T('OVERALL EVALUATION', 52, y + 17, 10, { b: true, c: '#12263f' });
+        k.T('Overall average: ' + (m.overall == null ? '—' : m.overall + '%') + '     Tests counted: ' + m.counted + '     Pending (not counted): ' + m.pending, 52, y + 36, 9.5, { b: true });
+        k.T('Grade: ' + m.grade.g + ' — ' + m.grade.t, 52, y + 51, 10, { b: true, c: m.grade.c });
+        k.T('A ≥ 90%   B ≥ 75%   C ≥ ' + pm + '%   D below pass mark', 547, y + 51, 7.5, { al: 'right', c: '#666' });
+        foot({ sign: true });
+    });
+    if (models.length > 1) {
+        const catNames = []; models.forEach(m => m.cats.forEach(c => { if (catNames.indexOf(c.name) < 0) catNames.push(c.name); })); catNames.sort((a, b) => catIdx(a) - catIdx(b) || a.localeCompare(b));
+        const cn = catNames.slice(0, 7), cw = Math.min(52, 250 / Math.max(1, cn.length)), per = 36;
+        for (let s = 0; s < models.length; s += per) {
+            newPage('EVALUATION SUMMARY — ALL EMPLOYEES'); let y = 70;
+            k.R(42, y, 511, 30, '#e5eaf1'); k.T('Employee', 48, y + 19, 8.5, { b: true }); k.T('ID', 190, y + 19, 8.5, { b: true });
+            cn.forEach((c, i) => k.T(c, 250 + i * cw + cw / 2, y + 19, 7.5, { b: true, al: 'center', max: cw - 2 }));
+            k.T('Overall', 470, y + 19, 8.5, { b: true, al: 'center' }); k.T('Grade', 522, y + 19, 8.5, { b: true, al: 'center' }); y += 30;
+            models.slice(s, s + per).forEach((m, i) => {
+                if (i % 2) k.R(42, y, 511, 18, '#fafbfd');
+                k.T(m.u.name, 48, y + 12.5, 8.5, { max: 138 }); k.T(m.u.code || '', 190, y + 12.5, 8.5, { max: 56 });
+                cn.forEach((c, j) => { const cc = m.cats.find(x => x.name === c); k.T(cc && cc.avg != null ? cc.avg + '%' : '—', 250 + j * cw + cw / 2, y + 12.5, 8.5, { al: 'center' }); });
+                k.T(m.overall == null ? '—' : m.overall + '%', 470, y + 12.5, 9, { b: true, al: 'center' }); k.T(m.grade.g, 522, y + 12.5, 9, { b: true, al: 'center', c: m.grade.c });
+                k.L(42, y + 18, 553, y + 18, .3, '#d5dbe5'); y += 18;
+            });
+            foot();
+        }
+    }
+    return pdfAssemble(cvs.map(cv => { const b64 = cv.toDataURL('image/jpeg', 0.92).split(',')[1], bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return { bytes: u, w: W, h: H, pw: 595.28, ph: 841.89 }; }));
+}
+function rcBlock() {
+    const cats = [...new Set(db.training.map(t => t.subject).filter(Boolean))].sort((a, b) => catIdx(a) - catIdx(b) || a.localeCompare(b));
+    return '<div id="rcBox" style="margin-top:18px;padding:14px;border:1px solid var(--line3);border-radius:12px"><h2 style="margin-top:0">🧾 Employee report card (evaluation)</h2><p class="muted small">Category-wise test results for printing. If an employee failed the first attempt, those marks are <b>not counted</b>; the retest marks are used and shown with <b>*</b>.</p><div class="row"><div><label>Employee</label><select id="rcEmp"><option value="all">All employees (one page each + summary)</option>' + db.users.filter(u => u.active !== false).map(u => '<option value="' + esc(u.id) + '">' + esc(u.name) + ' (' + esc(u.code || '') + ')</option>').join('') + '</select></div><div><label>Category</label><select id="rcCat"><option value="all">All categories</option>' + cats.map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('') + '</select></div><button class="btn" type="button" id="rcGo">Report card PDF (print)</button></div></div>';
+}
+document.addEventListener('click', async e => {
+    const b = e.target.closest && e.target.closest('#rcGo'); if (!b) return;
+    const v = $('#rcEmp').value, cat = $('#rcCat').value, users = v === 'all' ? db.users.filter(u => u.active !== false) : db.users.filter(u => u.id === v);
+    if (!users.length) return alert('No employees.');
+    const old = b.textContent; b.disabled = true; b.textContent = 'Creating…';
+    try { saveBlob(buildReportCardPdf ? await buildReportCardPdf(users, cat) : null, 'Report-card-' + (v === 'all' ? 'all-employees' : String(users[0].name).replace(/[^A-Za-z0-9]+/g, '-')) + '.pdf'); }
+    catch (err) { alert('Could not create report card: ' + (err && err.message || err)); }
+    b.disabled = false; b.textContent = old;
+});
 
 </script><script>(function () {
     const BASE = String(window.CLOUD_DB_URL || '').trim().replace(/\/+$/, '');
